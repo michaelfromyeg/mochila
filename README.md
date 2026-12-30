@@ -66,7 +66,7 @@ harnesses signed in (Dec 2026).
 | Cursor (cursor-agent) | 2026.12.15 | pass | pass | pass | pass | pass |
 | GitHub Copilot CLI | 1.0.129 | pass | pass | pass | pass | pass |
 | OpenCode | 2.5.1 | pass | pass | - (2) | pass | - (3) |
-| Antigravity (agy) | 1.5.27 | pass | pass | pass | pass | pass |
+| Antigravity (agy) | 1.6.6 | pass | pass | pass | pass | pass |
 
 1. Codex removed custom commands in 0.118.
 2. OpenCode has no command hooks; its plugins are JavaScript modules.

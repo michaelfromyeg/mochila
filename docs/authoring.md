@@ -351,7 +351,8 @@ Each run loads only the component under test, and never touches your harness con
 | codex    | `weft apply --scope project` into `~/.weft/eval/codex`               |
 
 A case whose prompt starts with `/` runs that command: Claude Code, Cursor and Copilot
-take `/name args` as the prompt. Command evals are UNTESTED on Codex, which has no custom
+take `/name args` as the prompt, and for Antigravity weft sends `/plugin:name args`, the only
+form agy runs a plugin's command by. Command evals are UNTESTED on Codex, which has no custom
 commands, and on OpenCode, whose `opencode run` can't run one. OpenCode evals need
 OpenCode 2; with OpenCode 1 installed they are UNTESTED.
 

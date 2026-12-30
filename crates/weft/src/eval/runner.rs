@@ -286,7 +286,11 @@ pub(super) fn load_into_scratch(
     if let Load::ProjectPlugins(dir) = driver.load {
         let dest = path::join(&[project.as_str(), dir, name]);
         fsx::copy_tree(&plugin_root, &dest, &|_| true)?;
-        return Ok((Loaded::default(), project));
+        let loaded = Loaded {
+            plugin_root: Some(dest),
+            dir_lock: None,
+        };
+        return Ok((loaded, project));
     }
     let loaded = Loaded {
         plugin_root: Some(plugin_root),

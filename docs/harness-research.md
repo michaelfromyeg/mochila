@@ -511,6 +511,8 @@ Where a newer version behaved as the sections above say:
   every flag weft uses is still in `--help`. Not run signed in.
 - Antigravity 1.6.3, signed out: `agy plugin validate --strict`, install, list and
   uninstall. `agy -p` and project plugins need a sign-in and weren't run.
+  Antigravity 1.6.6, signed in (2026-12-30): `weft eval fixtures/eval-probe` passes for the
+  skill, MCP server, hook, sub-agent and command.
 - pi 1.11.0: prompts, `.agents/skills` and `.pi/mcp.json` load; a project's files load only
   once the project is trusted (`--approve`).
 - omp 19.8.12: `omp config list` read every setting weft writes, and a `.omp/commands`
@@ -588,10 +590,13 @@ subagents), `agy plugin validate`, and `agy changelog`. weft's output is checked
   same way (`agy plugin list`, no sign-in needed).
 - Verified live (agy 1.5.27, signed in): a plugin in a project's `.agents/plugins/<name>`
   loads for `agy -p` in that project, with its skills, MCP servers, subagents, command
-  skills (`/name` runs one) and hooks. An MCP command inside the plugin runs as
+  skills and hooks. An MCP command inside the plugin runs as
   `./<path>` with `cwd: ${PLUGIN_ROOT}`. Hooks run with `PWD` and `PLUGIN_ROOT` set to
   the plugin directory and no project variable; the project is `cwd` in the stdin JSON,
   so weft exports it as `CLAUDE_PROJECT_DIR` for a hook that reads it.
+- A plugin's command skill runs as `/<plugin>:<name>` (agy 1.6.6). `agy -p "/<name>"` sends
+  the model plain text: it may find and read the skill's file, or not. A skill that
+  `weft apply` puts in `.agents/skills` does run as `/<name>`.
 - `agy -p --output-format stream-json`: `step_update` events (`state` ACTIVE/DONE,
   `step_type` tool | subagent | agent_response, `tool_name`; an MCP call is
   `call_mcp_tool` with `ServerName` and `ToolName`; a subagent is `invoke_subagent`),

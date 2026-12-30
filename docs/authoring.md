@@ -227,7 +227,8 @@ only `tui.vim_mode_default`, so the other keys Codex keeps under `[tui]` stay, a
 
 The `server.json` is the MCP-standard ServerJSON (the same shape the official MCP Registry
 serves). The adapter derives the harness's runnable config from `packages[]` /`remotes[]`
-/ a bare `command`, using the first of those the file has. For example an npm package becomes `npx -y <identifier>@<version>`.
+/ a bare `command`, using the first of those the file has. For example an npm package becomes `npx -y <identifier>@<version>`,
+and an OCI one `docker run -i --rm -e <variable>... <identifier>`.
 
 ### Dependencies
 

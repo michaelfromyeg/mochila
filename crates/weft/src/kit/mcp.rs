@@ -19,7 +19,8 @@ pub fn server_name(server: &Value) -> String {
     if after.is_empty() { "server" } else { after }.to_string()
 }
 
-/// How the first package runs: `docker run` for OCI images, `uvx` for PyPI, else
+/// How the first package runs: `docker run` for OCI images (passing each of the package's
+/// environment variables into the container, which docker does only when told), `uvx` for PyPI, else
 /// `npx -y`, with `@version` pinned when one is given. `None` without a package that
 /// has an identifier.
 pub fn package_command(server: &Value) -> Option<(String, Vec<String>)> {
@@ -30,8 +31,12 @@ pub fn package_command(server: &Value) -> Option<(String, Vec<String>)> {
         .filter(|i| !i.is_empty())?;
     let registry = pkg.get("registryType").and_then(Value::as_str);
     if registry == Some("oci") {
-        let args = ["run", "-i", "--rm", identifier];
-        return Some(("docker".into(), args.map(String::from).to_vec()));
+        let mut args = ["run", "-i", "--rm"].map(String::from).to_vec();
+        for name in package_env_names(pkg) {
+            args.extend(["-e".into(), name]);
+        }
+        args.push(identifier.into());
+        return Some(("docker".into(), args));
     }
     let ident = match pkg.get("version").and_then(Value::as_str) {
         Some(v) if !v.is_empty() => format!("{identifier}@{v}"),
@@ -41,6 +46,17 @@ pub fn package_command(server: &Value) -> Option<(String, Vec<String>)> {
         "pypi" => ("uvx".into(), vec![ident]),
         _ => ("npx".into(), vec!["-y".into(), ident]),
     })
+}
+
+/// The names of a package's `environmentVariables`, including those with no value here,
+/// which the user sets in the harness's environment.
+fn package_env_names(pkg: &Value) -> Vec<String> {
+    pkg.get("environmentVariables")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v.get("name")?.as_str().map(String::from))
+        .collect()
 }
 
 /// The environment the first package's `environmentVariables` give it: each one's
@@ -207,6 +223,23 @@ mod tests {
                     "acme/img".to_string()
                 ]
             ))
+        );
+    }
+
+    #[test]
+    fn an_oci_package_gets_its_environment_variables_by_name() {
+        let server = json!({ "packages": [{
+            "registryType": "oci",
+            "identifier": "acme/img",
+            "environmentVariables": [
+                { "name": "MODE", "value": "ro" },
+                { "name": "TOKEN", "isSecret": true }
+            ]
+        }] });
+
+        assert_eq!(
+            crate::json::to_js_string(&run_config(&server, |_, _| Value::Null)),
+            r#"{"command":"docker","args":["run","-i","--rm","-e","MODE","-e","TOKEN","acme/img"],"env":{"MODE":"ro"}}"#
         );
     }
 

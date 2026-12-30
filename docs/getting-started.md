@@ -18,6 +18,9 @@ To run it from a checkout of this repo instead, with a Rust toolchain:
 cargo build -p mochila          # then use target/debug/mochila wherever this guide says mochila
 ```
 
+The macOS and Linux packages install it as `moch` too, for less typing. On Windows, add
+`Set-Alias moch mochila` to your `$PROFILE`.
+
 Homebrew installs tab completion for bash, zsh and fish with the binary. Otherwise, load it
 from your shell's startup file:
 

@@ -54,3 +54,20 @@ fn bash_offers_the_scopes_install_takes() {
         ["user", "project"]
     );
 }
+
+/// Packages install the same binary as `moch`.
+#[test]
+fn bash_completes_the_short_name_too() {
+    let out = Command::new("bash")
+        .args([
+            "--norc",
+            "-c",
+            r#"eval "$("$MOCHILA" completions bash)"; complete -p moch"#,
+        ])
+        .env("MOCHILA", env!("CARGO_BIN_EXE_mochila"))
+        .output()
+        .unwrap();
+
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    assert!(stdout.contains("-F _mochila"), "{stdout}");
+}

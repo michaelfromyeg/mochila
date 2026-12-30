@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build release `mochila` binaries and package each as
-# <out-dir>/mochila-<version>-<os>-<arch>.tar.gz (.zip with mochila.exe for Windows). Linux
+# <out-dir>/mochila-<version>-<os>-<arch>.tar.gz, with `moch` as a symlink to it (.zip
+# with only mochila.exe for Windows, whose zips have no symlinks). Linux
 # builds are static (musl), so they run on any distribution; the Windows build links
 # the C runtime statically, so it needs no Visual C++ redistributable. Each platform
 # builds on a runner of its OS.
@@ -44,7 +45,8 @@ for platform in "$@"; do
   else
     cargo build --release --locked -p mochila --target "$target" --manifest-path "$repo_root/Cargo.toml"
     archive="$out_dir/mochila-$version-$platform.tar.gz"
-    tar -czf "$archive" -C "$repo_root/target/$target/release" mochila
+    ln -sf mochila "$repo_root/target/$target/release/moch"
+    tar -czf "$archive" -C "$repo_root/target/$target/release" mochila moch
   fi
   echo "built $archive"
 done

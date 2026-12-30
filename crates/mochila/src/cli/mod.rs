@@ -388,6 +388,33 @@ pub fn main() {
     crate::core::fsx::remove_scratch();
 }
 
+/// The completion script for `mochila` and for `moch`, the short name packages install it
+/// under too.
+fn completions(shell: clap_complete::Shell) -> String {
+    use clap_complete::Shell;
+    let mut script = Vec::new();
+    clap_complete::generate(shell, &mut Cli::command(), "mochila", &mut script);
+    let script = String::from_utf8(script).expect("a completion script is UTF-8");
+    match shell {
+        Shell::Bash => script.replace("-o default mochila\n", "-o default mochila moch\n"),
+        Shell::Zsh => script
+            .replacen("#compdef mochila\n", "#compdef mochila moch\n", 1)
+            .replace(
+                "compdef _mochila mochila\n",
+                "compdef _mochila mochila moch\n",
+            ),
+        Shell::Fish => script + "complete -c moch -w mochila\n",
+        Shell::PowerShell => {
+            script.replace("-CommandName 'mochila' ", "-CommandName 'mochila', 'moch' ")
+        }
+        Shell::Elvish => {
+            script
+                + "set edit:completion:arg-completer[moch] = $edit:completion:arg-completer[mochila]\n"
+        }
+        _ => script,
+    }
+}
+
 fn run(command: Command) -> Result<()> {
     match command {
         Command::Init {
@@ -398,12 +425,7 @@ fn run(command: Command) -> Result<()> {
         Command::Validate { dir } => validate::validate(&dir),
         Command::Docs { out } => docs(out.as_deref()),
         Command::Completions { shell } => {
-            clap_complete::generate(
-                shell,
-                &mut Cli::command(),
-                "mochila",
-                &mut std::io::stdout(),
-            );
+            print!("{}", completions(shell));
             Ok(())
         }
         Command::Build(args) => build::build(&args),

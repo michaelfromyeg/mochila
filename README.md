@@ -32,6 +32,8 @@ Mochila is a compiler plus conventions (not a hosted platform) that fixes this:
 brew install michaelfromyeg/tap/mochila    # macOS and Linux; one small static binary
 ```
 
+It's installed as `moch` too, for less typing.
+
 On Windows, download `mochila-<version>-windows-x64.zip` from the
 [releases](https://github.com/michaelfromyeg/mochila/releases) and put `mochila.exe` on your
 PATH. Every platform's binary is there too, or build from source with

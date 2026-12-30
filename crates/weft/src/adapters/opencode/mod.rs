@@ -104,6 +104,7 @@ impl HarnessAdapter for Opencode {
                 Ok(Vec::new())
             }
             "hook" => Ok(Vec::new()),
+            "file" => crate::kit::place_file(ctx, reference, ArtifactKind::Hook),
             // A passthrough is an executable plugin.
             "passthrough" => place_passthrough(ctx, reference, "plugins"),
             // A verbatim provenance copy; the runnable config goes into opencode.json.

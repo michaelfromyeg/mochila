@@ -84,7 +84,7 @@ exit 0
 |   codex: 11 files (catalog at .weft-out/codex)
 |   cursor: 10 files (catalog at .weft-out/cursor)
 |   copilot: 10 files (catalog at .weft-out/copilot)
-|   opencode: 8 files (catalog at .weft-out/opencode)
+|   opencode: 10 files (catalog at .weft-out/opencode)
 + work/.weft-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "servers",
@@ -437,6 +437,10 @@ exit 0
 | import words
 + work/.weft-out/cursor/plugins/servers/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
++ work/.weft-out/opencode/plugins/servers/dist/helper.js
+| module.exports = {};
++ work/.weft-out/opencode/plugins/servers/dist/search.js
+| require("./helper.js");
 + work/.weft-out/opencode/plugins/servers/mcp/gone/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
@@ -781,12 +785,15 @@ $ weft import .weft-out/opencode/plugins/servers --from opencode --out from-open
 exit 0
 -- stdout
 | Imported plugin "servers" -> from-opencode/weft.yaml
-|   6 component file(s)
+|   8 component file(s)
 |   next: weft build from-opencode
 -- stderr
 | ! MCP server gone runs ${CLAUDE_PLUGIN_ROOT}/bin/gone, which isn't in the plugin
 | ! MCP server rooted runs from the plugin's root directory; copy the files it needs there yourself
-| ! MCP server search runs ${CLAUDE_PLUGIN_ROOT}/dist/search.js, which isn't in the plugin
++ work/from-opencode/dist/helper.js
+| module.exports = {};
++ work/from-opencode/dist/search.js
+| require("./helper.js");
 + work/from-opencode/mcp/gone/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
@@ -848,4 +855,5 @@ exit 0
 |   - mcp: mcp/gone
 |   - mcp: mcp/rooted
 |   - mcp: mcp/search
+|   - file: dist
 |   - mcp: mcp/vault

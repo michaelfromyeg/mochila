@@ -88,9 +88,10 @@ try {
 
     # The completion script loads in PowerShell and offers mochila's commands.
     Invoke-Mochila completions powershell | Out-String | Invoke-Expression
-    $line = "mochila una"
-    $offered = (TabExpansion2 $line $line.Length).CompletionMatches.CompletionText
-    if ($offered -notcontains "unapply") { throw "completing '$line' offered: $offered" }
+    foreach ($line in "mochila una", "moch una") {
+        $offered = (TabExpansion2 $line $line.Length).CompletionMatches.CompletionText
+        if ($offered -notcontains "unapply") { throw "completing '$line' offered: $offered" }
+    }
 
     Write-Output "windows smoke test passed"
 } finally {

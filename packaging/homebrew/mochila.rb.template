@@ -29,6 +29,7 @@ class Mochila < Formula
 
   def install
     bin.install "mochila"
+    bin.install_symlink "mochila" => "moch"
     generate_completions_from_executable(bin/"mochila", "completions")
   end
 

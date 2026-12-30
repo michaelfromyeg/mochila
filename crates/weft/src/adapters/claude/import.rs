@@ -201,6 +201,7 @@ fn import_plugin(dir: &str, opts: &ImportOptions) -> Result<Option<ImportResult>
     for (server_name, cfg) in servers {
         let server = run_config_server(namespace, &server_name, &cfg);
         parts.add_mcp_server(&server_name, &server);
+        parts.ship_server_files(dir, &server_name, &server)?;
     }
 
     if parts.is_empty() {

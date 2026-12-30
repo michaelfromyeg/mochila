@@ -4,7 +4,10 @@ use std::fs;
 
 use serde_json::{Map, Value, json};
 
-use super::{ImportResult, copy_tree, dir_name, files_with_ext, read_file, subdirs_with};
+use super::hooks::{plugin_paths_in, ship_plugin_path};
+use super::{
+    ImportResult, copy_tree, dir_name, files_with_ext, read_file, read_json, subdirs_with,
+};
 use crate::core::diagnostics::Result;
 use crate::kit::{Artifact, ArtifactKind};
 use crate::path;
@@ -177,16 +180,72 @@ impl Components {
         self.files.extend(files);
     }
 
-    /// Each `mcp/<leaf>` of a plugin weft built, whose `server.json` is the original.
+    /// Each `mcp/<leaf>` of a plugin weft built, whose `server.json` is the original, with
+    /// the plugin files its server runs.
     pub fn add_verbatim_mcp(&mut self, dir: &str) -> Result<()> {
         let mcp_dir = path::join2(dir, "mcp");
         for leaf in subdirs_with(&mcp_dir, "server.json")? {
-            let file = Artifact::new(
-                format!("mcp/{leaf}/server.json"),
-                read_file(&path::join(&[&mcp_dir, &leaf, "server.json"]))?,
-                ArtifactKind::Mcp,
-            );
-            self.add_mcp(&leaf, vec![file]);
+            let src = path::join2(&mcp_dir, &leaf);
+            let files = copy_tree(&src, &format!("mcp/{leaf}"), ArtifactKind::Mcp)?;
+            self.add_mcp(&leaf, files);
+            if let Some(server) = read_json(&path::join2(&src, "server.json")) {
+                self.ship_server_files(dir, &leaf, &server)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Ship the plugin files a local server reaches through `${CLAUDE_PLUGIN_ROOT}`. Those
+    /// in `mcp/<leaf>` join that component; others become `file` components.
+    pub fn ship_server_files(&mut self, dir: &str, leaf: &str, server: &Value) -> Result<()> {
+        let texts = |v: Option<&Value>| -> Vec<String> {
+            let strings: Vec<&Value> = match v {
+                Some(Value::Array(items)) => items.iter().collect(),
+                Some(Value::Object(map)) => map.values().collect(),
+                Some(one) => vec![one],
+                None => Vec::new(),
+            };
+            strings
+                .into_iter()
+                .filter_map(|s| s.as_str().map(String::from))
+                .collect()
+        };
+        let mut run = texts(server.get("command"));
+        run.extend(texts(server.get("args")));
+        if run.iter().any(|t| {
+            let t = t.trim_end_matches('/');
+            t.ends_with("${CLAUDE_PLUGIN_ROOT}") || t.ends_with("$CLAUDE_PLUGIN_ROOT")
+        }) {
+            self.warn(format!(
+                "MCP server {leaf} runs from the plugin's root directory; copy the files it needs there yourself"
+            ));
+        }
+        let own = format!("mcp/{leaf}");
+        // The server may create what its environment names (a data directory), so only a
+        // missing file it runs is worth a warning.
+        for (text, runs) in run
+            .iter()
+            .map(|t| (t.clone(), true))
+            .chain(texts(server.get("env")).into_iter().map(|t| (t, false)))
+        {
+            for rel in plugin_paths_in(&text) {
+                let own_dir = path::join2(dir, &own);
+                if rel.starts_with(&format!("{own}/"))
+                    && !self.has_file_at(&rel)
+                    && crate::core::fsx::exists(&own_dir)
+                {
+                    for f in copy_tree(&own_dir, &own, ArtifactKind::Mcp)? {
+                        if !self.has_file_at(&f.rel_path) {
+                            self.files.push(f);
+                        }
+                    }
+                }
+                if !ship_plugin_path(dir, &rel, "file", self)? && runs {
+                    self.warn(format!(
+                        "MCP server {leaf} runs ${{CLAUDE_PLUGIN_ROOT}}/{rel}, which isn't in the plugin"
+                    ));
+                }
+            }
         }
         Ok(())
     }

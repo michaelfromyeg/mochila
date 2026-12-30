@@ -18,6 +18,40 @@
     - weft: build from-copilot --target copilot --out again-copilot --no-harness-check
     - weft: build from-opencode --target opencode --out again-opencode --no-harness-check
 
+# A server's own files come along: beside its server.json, elsewhere in the plugin (with
+# their neighbours), and through each harness's build of the plugin.
+- name: mcp-server-files
+  files:
+    work/native/.claude-plugin/plugin.json: |
+      {
+        "name": "servers",
+        "mcpServers": {
+          "vault": { "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/vault/server.py"] },
+          "search": {
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/dist/search.js"],
+            "env": { "CACHE": "${CLAUDE_PLUGIN_ROOT}/cache" }
+          },
+          "gone": { "command": "${CLAUDE_PLUGIN_ROOT}/bin/gone" },
+          "rooted": { "command": "bun", "args": ["run", "--cwd", "${CLAUDE_PLUGIN_ROOT}", "start"] }
+        }
+      }
+    work/native/mcp/vault/server.py: |
+      import words
+    work/native/mcp/vault/words.py: |
+      CODEWORD = "VAULT-7"
+    work/native/dist/search.js: |
+      require("./helper.js");
+    work/native/dist/helper.js: |
+      module.exports = {};
+  steps:
+    - weft: import native --out imported --namespace com.me
+    - weft: build imported --target codex,cursor,copilot,opencode --no-harness-check
+    - weft: import .weft-out/codex/plugins/servers --from codex --out from-codex
+    - weft: import .weft-out/cursor/plugins/servers --from cursor --out from-cursor
+    - weft: import .weft-out/copilot/plugins/servers --from copilot --out from-copilot
+    - weft: import .weft-out/opencode/plugins/servers --from opencode --out from-opencode
+
 - name: single-plugin-dir
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:

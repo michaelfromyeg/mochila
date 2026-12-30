@@ -1,0 +1,8 @@
+# apply/mcp-shared-login-with-headers
+
+$ weft apply dots --target claude
+exit 1
+-- stderr
+|
+| validation failed:
+|   error components[0]: shared_login is for a server reached at a streamable HTTP URL without its own headers

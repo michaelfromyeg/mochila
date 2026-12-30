@@ -19,6 +19,7 @@ Commands:
   unapply      Remove everything `weft apply` placed for a plugin (by id, e.g. com.me/dots)
   update       Re-resolve refs, recompile, and re-place only artifacts whose hash changed
   import       Reverse-compile an existing native plugin/marketplace into a Weft plugin
+  mcp          Sign in to remote MCP servers once, for every harness
   marketplace  Drive each harness's native marketplace CLI (register/install everywhere)
   eval         Run a component's evals against the real harnesses (reports UNTESTED honestly)
   publish      Run the deterministic publish gate (static valid + trace/output evals)
@@ -303,6 +304,107 @@ Arguments:
 Options:
       --target <TARGET>  Comma-separated targets (default: all registered)
   -h, --help             Print help
+```
+
+## `weft mcp`
+
+Sign in to remote MCP servers once, for every harness
+
+```
+Sign in to remote MCP servers once, for every harness
+
+Usage: weft mcp <COMMAND>
+
+Commands:
+  login    Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+  logout   Forget a server's sign-in on this machine
+  list     List the servers signed in to
+  connect  Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+```
+
+## `weft mcp connect`
+
+Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
+
+```
+Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
+
+Usage: weft mcp connect <URL>
+
+Arguments:
+  <URL>  The server's URL
+
+Options:
+  -h, --help  Print help
+```
+
+## `weft mcp help`
+
+Print this message or the help of the given subcommand(s)
+
+```
+Print this message or the help of the given subcommand(s)
+
+Usage: weft mcp help [COMMAND]
+
+Commands:
+  login    Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+  logout   Forget a server's sign-in on this machine
+  list     List the servers signed in to
+  connect  Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
+  help     Print this message or the help of the given subcommand(s)
+```
+
+## `weft mcp list`
+
+List the servers signed in to
+
+```
+List the servers signed in to
+
+Usage: weft mcp list
+
+Options:
+  -h, --help  Print help
+```
+
+## `weft mcp login`
+
+Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+
+```
+Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+
+Usage: weft mcp login [OPTIONS] <URL>
+
+Arguments:
+  <URL>  The server's URL
+
+Options:
+      --client-id <CLIENT_ID>  Client id registered with the server by hand, for one that doesn't register clients itself
+      --scope <SCOPE>          Scope to ask for; repeat for more (default: what the server suggests)
+      --no-browser             Print the sign-in page's address without opening it
+  -h, --help                   Print help
+```
+
+## `weft mcp logout`
+
+Forget a server's sign-in on this machine
+
+```
+Forget a server's sign-in on this machine
+
+Usage: weft mcp logout <URL>
+
+Arguments:
+  <URL>  The server's URL
+
+Options:
+  -h, --help  Print help
 ```
 
 ## `weft publish`

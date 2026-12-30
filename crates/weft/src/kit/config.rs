@@ -644,7 +644,19 @@ pub fn read_mcp_server(ctx: &ConfigCtx, reference: &str) -> Result<Option<McpSer
         None => raw,
     };
     let root = applied_plugin_root(ctx, "");
+    let shared_login = ctx.plugin.components.iter().any(|c| {
+        c.kind() == "mcp" && c.reference() == reference && c.bool("shared_login") == Some(true)
+    });
     let launch = mcp_launch(&server).map(|launch| match launch {
+        // Validation allows `shared_login` only on a server this can stand in for.
+        McpLaunch::Remote { url, .. } if shared_login => {
+            let (command, args) = crate::mcp::connect_command(&url);
+            McpLaunch::Stdio {
+                command,
+                args: args.into_iter().map(Value::String).collect(),
+                env: Map::new(),
+            }
+        }
         // A server in the plugin is reached the way applied hooks reach their files.
         McpLaunch::Stdio {
             command,

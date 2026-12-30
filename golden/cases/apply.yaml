@@ -783,3 +783,31 @@
   steps:
     - weft: apply --scope project --target claude,codex
       cwd: work/repo
+
+- name: mcp-shared-login
+  files:
+    work/dots/weft.yaml: |
+      name: dots
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - mcp: mcp/notes
+          shared_login: true
+    work/dots/mcp/notes/server.json: |
+      { "name": "com.me/notes", "description": "Reads and writes your notes.", "remotes": [{ "type": "streamable-http", "url": "https://notes.example/mcp" }] }
+  steps:
+    - weft: apply dots --target claude,codex,cursor,opencode
+
+- name: mcp-shared-login-with-headers
+  files:
+    work/dots/weft.yaml: |
+      name: dots
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - mcp: mcp/notes
+          shared_login: true
+    work/dots/mcp/notes/server.json: |
+      { "name": "com.me/notes", "description": "Reads and writes your notes.", "remotes": [{ "type": "streamable-http", "url": "https://notes.example/mcp", "headers": [{ "name": "X-Key", "value": "1" }] }] }
+  steps:
+    - weft: apply dots --target claude

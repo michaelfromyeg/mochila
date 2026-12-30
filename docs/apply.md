@@ -85,6 +85,37 @@ and in a project most of them read the same `AGENTS.md` and `.agents/skills`:
 At the user scope each harness has its own instructions file, so only skills are shared
 (`~/.agents/skills`, read by Codex, OpenCode and pi).
 
+### One sign-in for every harness
+
+Each harness keeps its own sign-in to a remote MCP server, so five harnesses mean five
+trips through the browser. With `shared_login` weft keeps one for all of them:
+
+```yaml
+- mcp: mcp/linear
+  shared_login: true
+```
+
+```sh
+weft mcp login https://mcp.linear.app/mcp   # once
+weft apply ~/code/dotfiles
+```
+
+`weft apply` then writes each harness an entry that runs `weft mcp connect <url>`, which
+passes messages to the server with the stored sign-in and refreshes it as needed. Nothing
+stays running: each harness starts its own, and they take turns refreshing. `weft mcp
+list` shows the servers you're signed in to, and `weft mcp logout <url>` forgets one on
+this machine (it doesn't revoke the tokens at the server).
+
+- The tokens are in `~/.weft/mcp`, in files only you can read. They aren't encrypted, so
+  anything running as you can use them.
+- weft must be on the `PATH` each harness starts servers with. An app opened from the Dock
+  may not have your shell's.
+- It is for servers at a streamable HTTP URL that take no headers of their own. A server
+  that doesn't register clients by itself needs `--client-id`; one that also needs a client
+  secret isn't supported.
+- Only `weft apply` does this. A plugin from `weft build` keeps the server's own URL, since
+  whoever installs it may not have weft.
+
 A plugin's hooks reach its own files through `${CLAUDE_PLUGIN_ROOT}`, which a harness
 sets only for a plugin it installed. `weft apply` points those commands at the plugin's
 directory instead: by absolute path for the user and for `--scope local`, and relative

@@ -9,6 +9,7 @@ mod index;
 mod install;
 mod log;
 mod marketplace;
+mod mcp;
 mod report;
 mod scaffold;
 mod sign;
@@ -157,6 +158,9 @@ enum Command {
         #[arg(long)]
         namespace: Option<String>,
     },
+    /// Sign in to remote MCP servers once, for every harness
+    #[command(subcommand)]
+    Mcp(McpCommand),
     /// Drive each harness's native marketplace CLI (register/install everywhere)
     #[command(subcommand)]
     Marketplace(MarketplaceCommand),
@@ -239,6 +243,39 @@ impl ValueEnum for ApplyScope {
     fn to_possible_value(&self) -> Option<PossibleValue> {
         Some(PossibleValue::new(self.as_str()))
     }
+}
+
+#[derive(Subcommand)]
+enum McpCommand {
+    /// Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+    Login {
+        /// The server's URL
+        #[arg(value_hint = ValueHint::Url)]
+        url: String,
+        /// Client id registered with the server by hand, for one that doesn't register clients itself
+        #[arg(long)]
+        client_id: Option<String>,
+        /// Scope to ask for; repeat for more (default: what the server suggests)
+        #[arg(long)]
+        scope: Vec<String>,
+        /// Print the sign-in page's address without opening it
+        #[arg(long)]
+        no_browser: bool,
+    },
+    /// Forget a server's sign-in on this machine
+    Logout {
+        /// The server's URL
+        #[arg(value_hint = ValueHint::Url)]
+        url: String,
+    },
+    /// List the servers signed in to
+    List,
+    /// Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
+    Connect {
+        /// The server's URL
+        #[arg(value_hint = ValueHint::Url)]
+        url: String,
+    },
 }
 
 #[derive(Subcommand)]
@@ -394,6 +431,17 @@ fn run(command: Command) -> Result<()> {
             scope,
             into,
         } => apply::unapply(id.as_deref(), dry_run, scope, into.as_deref()),
+        Command::Mcp(command) => match command {
+            McpCommand::Login {
+                url,
+                client_id,
+                scope,
+                no_browser,
+            } => mcp::login(&url, client_id.as_deref(), scope, no_browser),
+            McpCommand::Logout { url } => mcp::logout(&url),
+            McpCommand::List => mcp::list(),
+            McpCommand::Connect { url } => crate::mcp::connect(&url),
+        },
         Command::Sign { dir } => sign::sign(&dir),
         Command::Verify { dir } => sign::verify(&dir),
         Command::Update {

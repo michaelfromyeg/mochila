@@ -1,0 +1,48 @@
+//! `weft mcp`: one sign-in per remote MCP server, shared by every harness.
+
+use serde_json::{Value, json};
+
+use super::log;
+use crate::core::diagnostics::Result;
+use crate::mcp::{self, LoginOptions};
+
+pub(super) fn login(
+    url: &str,
+    client_id: Option<&str>,
+    scopes: Vec<String>,
+    no_browser: bool,
+) -> Result<()> {
+    let options = LoginOptions {
+        url,
+        client_id,
+        scopes,
+        open_browser: !no_browser,
+    };
+    mcp::login(&options, |page| {
+        log::warn(&format!("Sign in at:\n  {page}"));
+    })?;
+    log::info(&format!("Signed in to {url}"));
+    Ok(())
+}
+
+pub(super) fn logout(url: &str) -> Result<()> {
+    if mcp::sign_out(url)? {
+        log::info(&format!("Forgot the sign-in for {url}"));
+    } else {
+        log::info(&format!("Not signed in to {url}"));
+    }
+    Ok(())
+}
+
+pub(super) fn list() -> Result<()> {
+    let sign_ins = mcp::sign_ins()?;
+    let urls: Vec<Value> = sign_ins.iter().map(|s| json!({ "url": s.url })).collect();
+    log::data(&Value::Array(urls));
+    if sign_ins.is_empty() {
+        log::info("Not signed in to any MCP server. Sign in with: weft mcp login <url>");
+    }
+    for sign_in in sign_ins {
+        log::info(&sign_in.url);
+    }
+    Ok(())
+}

@@ -103,6 +103,10 @@ replaces it.
     copilot: { tools: [get_issue] }
 ```
 
+An `mcp` component also takes `shared_login: true`, for a remote server that wants a
+sign-in: you sign in once instead of once per harness. See
+[One sign-in for every harness](apply.md#one-sign-in-for-every-harness).
+
 `skill`, `agent` and `command` components also take `projects`: the projects they load
 in, instead of everywhere. A user-scope `weft apply` places them in each checkout of
 those projects (git worktrees included) and not in the user's config. See

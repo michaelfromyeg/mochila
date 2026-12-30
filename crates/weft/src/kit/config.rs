@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 
 use crate::core::diagnostics::{Error, Result};
 use crate::core::loader::FetchedPlugin;
-use crate::kit::{HarnessCompat, strings};
+use crate::kit::{HarnessCompat, mcp, strings};
 use crate::path;
 use crate::schema::{Component, Plugin, defs};
 
@@ -623,76 +623,36 @@ pub fn read_mcp_server(ctx: &ConfigCtx, reference: &str) -> Result<Option<McpSer
     Ok(launch.map(|launch| McpServer { name, launch }))
 }
 
+/// How a server runs, chosen as `mcp::run_config` chooses for plugins: its first package,
+/// else its first remote, else its bare `command`.
 pub fn mcp_launch(server: &Value) -> Option<McpLaunch> {
-    let truthy = |v: Option<&Value>| crate::js::truthy(v);
-    if truthy(server.get("command")) {
+    if let Some((command, args)) = mcp::package_command(server) {
         return Some(McpLaunch::Stdio {
-            command: crate::js::to_string(&server["command"]),
-            args: server
-                .get("args")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default(),
-            env: server
-                .get("env")
-                .and_then(Value::as_object)
-                .cloned()
-                .unwrap_or_default(),
+            command,
+            args: args.into_iter().map(Value::String).collect(),
+            env: mcp::package_env(server),
         });
     }
-    let remote = server.get("remotes").and_then(|r| r.get(0));
-    if let Some(remote) = remote
-        && truthy(remote.get("url"))
-    {
-        let headers = remote
-            .get("headers")
-            .and_then(Value::as_array)
-            .map(|hs| {
-                hs.iter()
-                    .filter_map(|h| {
-                        let name = h
-                            .get("name")
-                            .map_or("undefined".into(), crate::js::to_string);
-                        Some((name, h.get("value")?.clone()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+    if let Some((remote, url)) = mcp::remote(server) {
         return Some(McpLaunch::Remote {
-            transport: super::mcp::transport(remote),
-            url: crate::js::to_string(&remote["url"]),
-            headers,
+            transport: mcp::transport(remote),
+            url: url.to_string(),
+            headers: mcp::remote_headers(remote).unwrap_or_default(),
         });
     }
-    let pkg = server.get("packages").and_then(|p| p.get(0))?;
-    if !truthy(pkg.get("identifier")) {
-        return None;
-    }
-    let identifier = crate::js::to_string(&pkg["identifier"]);
-    let registry = pkg
-        .get("registryType")
-        .and_then(Value::as_str)
-        .unwrap_or("npm");
-    let version = pkg
-        .get("version")
-        .filter(|v| truthy(Some(v)))
-        .map(crate::js::to_string);
-    let ident = match version {
-        Some(v) if registry != "oci" => format!("{identifier}@{v}"),
-        _ => identifier,
-    };
-    let (command, args): (&str, Vec<String>) = match registry {
-        "pypi" => ("uvx", vec![ident]),
-        "oci" => (
-            "docker",
-            vec!["run".into(), "-i".into(), "--rm".into(), ident],
-        ),
-        _ => ("npx", vec!["-y".into(), ident]),
-    };
+    let command = mcp::truthy_field(server, "command")?;
     Some(McpLaunch::Stdio {
-        command: command.into(),
-        args: args.into_iter().map(Value::String).collect(),
-        env: super::mcp::package_env(server),
+        command: crate::js::to_string(command),
+        args: server
+            .get("args")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default(),
+        env: server
+            .get("env")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default(),
     })
 }
 

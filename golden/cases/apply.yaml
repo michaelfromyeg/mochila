@@ -641,3 +641,33 @@
     - weft: validate scoped
     - sh: sed -i.bak -e '/skills\/relative/d' -e '/\[code\/app\]/d' scoped/weft.yaml && rm scoped/weft.yaml.bak
     - weft: apply scoped --scope project --target claude
+
+# A server that can run several ways runs the same way however it's delivered: its
+# package, else its remote, else its command.
+- name: mcp-launch-order
+  files:
+    work/p/weft.yaml: |
+      name: p
+      version: 1.0.0
+      owner: { name: Me, namespace: com.me }
+      components:
+        - mcp: mcp/both
+        - mcp: mcp/hosted
+    work/p/mcp/both/server.json: |
+      {
+        "name": "com.me/both",
+        "description": "A server with a package, a remote and a command.",
+        "packages": [{ "registryType": "npm", "identifier": "@me/both", "version": "1.0.0" }],
+        "remotes": [{ "type": "streamable-http", "url": "https://both.example/mcp" }],
+        "command": "both-dev"
+      }
+    work/p/mcp/hosted/server.json: |
+      {
+        "name": "com.me/hosted",
+        "description": "A server with a remote and a command.",
+        "remotes": [{ "type": "streamable-http", "url": "https://hosted.example/mcp" }],
+        "command": "hosted-dev"
+      }
+  steps:
+    - weft: build p --target claude,antigravity --no-harness-check
+    - weft: apply p --scope project --into proj --target claude,antigravity

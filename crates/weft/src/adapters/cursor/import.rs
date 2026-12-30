@@ -8,7 +8,7 @@ use crate::core::fsx;
 use crate::js;
 use crate::kit::ArtifactKind;
 use crate::kit::import::{
-    Components, ImportOptions, ImportResult, add_canonical_hooks, copy_tree, description, dir_name,
+    Components, ImportOptions, ImportResult, add_canonical_hooks, description, dir_name,
     from_plugin_root, hook_sources, marketplace, mcp_servers, owner, plugin_source, read_json,
     run_config_server, scalar_string, subdirs_with,
 };
@@ -92,17 +92,8 @@ fn import_plugin(dir: &str, manifest: &Value, namespace: &str) -> Result<ImportR
 
     // Prefer a verbatim mcp/<leaf>/ (a weft-built plugin keeps it); only without one is
     // server.json reconstructed from the native `mcpServers` config.
-    let mcp_root = path::join2(dir, "mcp");
-    let verbatim = subdirs_with(&mcp_root, "server.json")?;
-    if !verbatim.is_empty() {
-        for leaf in verbatim {
-            let files = copy_tree(
-                &path::join2(&mcp_root, &leaf),
-                &format!("mcp/{leaf}"),
-                ArtifactKind::Mcp,
-            )?;
-            parts.add_mcp(&leaf, files);
-        }
+    if !subdirs_with(&path::join2(dir, "mcp"), "server.json")?.is_empty() {
+        parts.add_verbatim_mcp(dir)?;
     } else {
         for (server_name, cfg) in mcp_servers(dir, Some(manifest), "mcp.json") {
             let server = run_config_server(namespace, &server_name, &cfg);

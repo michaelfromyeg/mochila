@@ -182,19 +182,26 @@ pub fn inside_plugin(rel: &str, parts: &mut Components) -> bool {
     !escapes
 }
 
-/// Ship a plugin file a hook command reaches, unless an imported component already
-/// carries it: the directory it is in (scripts often source their neighbours), or the
-/// file alone at the plugin root.
+/// Ship a plugin file a hook command reaches (see `ship_plugin_path`).
 pub fn ship_hook_path(dir: &str, rel: &str, parts: &mut Components) -> Result<()> {
-    if !inside_plugin(rel, parts) || parts.has_file_at(rel) {
-        return Ok(());
-    }
-    let abs = path::join2(dir, rel);
-    if !crate::core::fsx::exists(&abs) {
+    if !ship_plugin_path(dir, rel, "hook", parts)? {
         parts.warn(format!(
             "a hook runs ${{CLAUDE_PLUGIN_ROOT}}/{rel}, which isn't in the plugin"
         ));
-        return Ok(());
+    }
+    Ok(())
+}
+
+/// Ship a plugin file a component reaches as a `key` component, unless an imported one
+/// already carries it: the directory it is in (scripts often source their neighbours), or
+/// the file alone at the plugin root. False when the plugin has no such file.
+pub fn ship_plugin_path(dir: &str, rel: &str, key: &str, parts: &mut Components) -> Result<bool> {
+    if !inside_plugin(rel, parts) || parts.has_file_at(rel) {
+        return Ok(true);
+    }
+    let abs = path::join2(dir, rel);
+    if !crate::core::fsx::exists(&abs) {
+        return Ok(false);
     }
     let parent = path::dirname(rel);
     // A harness's manifest directory holds the native manifests weft writes itself, so
@@ -203,18 +210,15 @@ pub fn ship_hook_path(dir: &str, rel: &str, parts: &mut Components) -> Result<()
         .iter()
         .any(|d| parent == *d || parent.starts_with(&format!("{d}/")));
     // A JSON file is data the hook reads; as a `hook` it would be a hooks file.
-    let key = if rel.ends_with(".json") {
-        "file"
-    } else {
-        "hook"
-    };
+    let file_key = if rel.ends_with(".json") { "file" } else { key };
     if is_dir(&abs) {
-        parts.add_source_dir("hook", dir, rel, ArtifactKind::Hook)
+        parts.add_source_dir(key, dir, rel, ArtifactKind::Hook)?;
     } else if parent == "." || parent.is_empty() || in_manifest_dir || parts.has_file_at(&parent) {
-        parts.add_source_file(key, rel.to_string(), &abs, ArtifactKind::Hook)
+        parts.add_source_file(file_key, rel.to_string(), &abs, ArtifactKind::Hook)?;
     } else {
-        parts.add_source_dir("hook", dir, &parent, ArtifactKind::Hook)
+        parts.add_source_dir(key, dir, &parent, ArtifactKind::Hook)?;
     }
+    Ok(true)
 }
 
 /// Where each harness keeps its plugin manifest.
@@ -256,10 +260,18 @@ pub fn command_group(group: &Value, event: &str, parts: &mut Components) -> Opti
     Some(Value::Object(out))
 }
 
-/// The plugin files hook commands reach through `${CLAUDE_PLUGIN_ROOT}`, in order.
-pub fn plugin_paths(events: &Map<String, Value>) -> Vec<String> {
+/// The plugin files a string reaches through `${CLAUDE_PLUGIN_ROOT}`, in order.
+pub fn plugin_paths_in(text: &str) -> Vec<String> {
     static PLUGIN_PATH: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r#"\$\{?CLAUDE_PLUGIN_ROOT\}?"?/([^\s"';|&)]+)"#).unwrap());
+    PLUGIN_PATH
+        .captures_iter(text)
+        .map(|caps| path::normalize(&caps[1]))
+        .collect()
+}
+
+/// The plugin files hook commands reach through `${CLAUDE_PLUGIN_ROOT}`, in order.
+pub fn plugin_paths(events: &Map<String, Value>) -> Vec<String> {
     let mut seen: Vec<String> = Vec::new();
     for groups in events.values() {
         for handler in groups
@@ -282,8 +294,7 @@ pub fn plugin_paths(events: &Map<String, Value>) -> Vec<String> {
                     .filter_map(Value::as_str),
             );
             for text in texts {
-                for caps in PLUGIN_PATH.captures_iter(text) {
-                    let rel = path::normalize(&caps[1]);
+                for rel in plugin_paths_in(text) {
                     if !seen.contains(&rel) {
                         seen.push(rel);
                     }

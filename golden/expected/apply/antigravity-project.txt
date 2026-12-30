@@ -1,13 +1,13 @@
 # apply/antigravity-project
 
-$ weft apply --scope project --target antigravity --verbose
+$ mochila apply --scope project --target antigravity --verbose
 exit 0
 -- stdout
 |   found  Antigravity CLI (not installed)
 |   link   .agents/skills/lint
 |   write  .agents/agents/planner.md
 |   write  .agents/skills/ship/SKILL.md
-|   write  .agents/weft-hooks/repo.sh
+|   write  .agents/mochila-hooks/repo.sh
 |   add    .agents/hooks.json repo.PreToolUse
 |   set    .agents/mcp_config.json mcpServers.docs
 | com.acme/repo: made 6 change(s)
@@ -32,7 +32,7 @@ exit 0
 |         "hooks": [
 |           {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/repo.sh PreToolUse '../agents/hooks/guard.sh'"
+|             "command": "sh ./mochila-hooks/repo.sh PreToolUse '../agents/hooks/guard.sh'"
 |           }
 |         ]
 |       }
@@ -47,17 +47,9 @@ exit 0
 |     }
 |   }
 | }
-+ work/repo/.agents/skills/lint -> ../../agents/skills/lint
-+ work/repo/.agents/skills/ship/SKILL.md
-| ---
-| name: ship
-| description: Opens a pull request for the current branch.
-| disable-model-invocation: true
-| ---
-| Open a pull request.
-+ work/repo/.agents/weft-hooks/repo.sh
++ work/repo/.agents/mochila-hooks/repo.sh
 | #!/bin/sh
-| # Written by weft. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
 | # JSON on stdin and answer in other JSON on stdout:
 | #   sh claude-hook.sh <event> <command>
 | # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
@@ -230,7 +222,15 @@ exit 0
 |     ;;
 |   *) echo '{}' ;;
 | esac
-+ work/repo/.weft/applied.json
++ work/repo/.agents/skills/lint -> ../../agents/skills/lint
++ work/repo/.agents/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Opens a pull request for the current branch.
+| disable-model-invocation: true
+| ---
+| Open a pull request.
++ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -273,7 +273,7 @@ exit 0
 |             "hooks": [
 |               {
 |                 "type": "command",
-|                 "command": "sh ./weft-hooks/repo.sh PreToolUse '../agents/hooks/guard.sh'"
+|                 "command": "sh ./mochila-hooks/repo.sh PreToolUse '../agents/hooks/guard.sh'"
 |               }
 |             ]
 |           },
@@ -283,8 +283,8 @@ exit 0
 |         },
 |         {
 |           "kind": "file",
-|           "path": ".agents/weft-hooks/repo.sh",
-|           "hash": "f7ec01c9a0c75849c2fac83db496e8e1c46e83dc63c733be26d6a50bf5e69e64",
+|           "path": ".agents/mochila-hooks/repo.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
 |           "targets": [
 |             "antigravity"
 |           ]
@@ -309,7 +309,7 @@ exit 0
 |   }
 | }
 
-$ weft apply --scope project --target antigravity,codex
+$ mochila apply --scope project --target antigravity,codex
 exit 0
 -- stdout
 |   delete .agents/skills/ship/SKILL.md
@@ -350,7 +350,7 @@ exit 0
 |     ]
 |   }
 | }
-~ work/repo/.weft/applied.json
+~ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -430,7 +430,7 @@ exit 0
 |             "hooks": [
 |               {
 |                 "type": "command",
-|                 "command": "sh ./weft-hooks/repo.sh PreToolUse '../agents/hooks/guard.sh'"
+|                 "command": "sh ./mochila-hooks/repo.sh PreToolUse '../agents/hooks/guard.sh'"
 |               }
 |             ]
 |           },
@@ -440,8 +440,8 @@ exit 0
 |         },
 |         {
 |           "kind": "file",
-|           "path": ".agents/weft-hooks/repo.sh",
-|           "hash": "f7ec01c9a0c75849c2fac83db496e8e1c46e83dc63c733be26d6a50bf5e69e64",
+|           "path": ".agents/mochila-hooks/repo.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
 |           "targets": [
 |             "antigravity"
 |           ]
@@ -466,12 +466,12 @@ exit 0
 |   }
 | }
 
-$ weft apply --only AGENTS,guard --target antigravity --verbose
+$ mochila apply --only AGENTS,guard --target antigravity --verbose
 exit 0
 -- stdout
 |   found  Antigravity CLI (not installed)
 |   write  ~/.gemini/GEMINI.md
-|   write  ~/.gemini/config/weft-hooks/repo.sh
+|   write  ~/.gemini/config/mochila-hooks/repo.sh
 |   add    ~/.gemini/config/hooks.json repo.PreToolUse
 | com.acme/repo: made 3 change(s)
 -- stderr
@@ -487,16 +487,16 @@ exit 0
 |         "hooks": [
 |           {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/repo.sh PreToolUse '<SB>/work/repo/agents/hooks/guard.sh'"
+|             "command": "sh ./mochila-hooks/repo.sh PreToolUse '<SB>/work/repo/agents/hooks/guard.sh'"
 |           }
 |         ]
 |       }
 |     ]
 |   }
 | }
-+ home/.gemini/config/weft-hooks/repo.sh
++ home/.gemini/config/mochila-hooks/repo.sh
 | #!/bin/sh
-| # Written by weft. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
 | # JSON on stdin and answer in other JSON on stdout:
 | #   sh claude-hook.sh <event> <command>
 | # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
@@ -669,7 +669,7 @@ exit 0
 |     ;;
 |   *) echo '{}' ;;
 | esac
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -696,7 +696,7 @@ exit 0
 |             "hooks": [
 |               {
 |                 "type": "command",
-|                 "command": "sh ./weft-hooks/repo.sh PreToolUse '<SB>/work/repo/agents/hooks/guard.sh'"
+|                 "command": "sh ./mochila-hooks/repo.sh PreToolUse '<SB>/work/repo/agents/hooks/guard.sh'"
 |               }
 |             ]
 |           },
@@ -706,8 +706,8 @@ exit 0
 |         },
 |         {
 |           "kind": "file",
-|           "path": ".gemini/config/weft-hooks/repo.sh",
-|           "hash": "f7ec01c9a0c75849c2fac83db496e8e1c46e83dc63c733be26d6a50bf5e69e64",
+|           "path": ".gemini/config/mochila-hooks/repo.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
 |           "targets": [
 |             "antigravity"
 |           ]

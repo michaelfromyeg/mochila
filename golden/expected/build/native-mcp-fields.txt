@@ -1,18 +1,28 @@
 # build/native-mcp-fields
 
-$ weft build p --no-harness-check
+$ mochila build p --no-harness-check
 exit 0
 -- stdout
-| Built com.me/gh -> .weft-out/
-|   claude: 3 files (catalog at .weft-out/claude)
-|   codex: 4 files (catalog at .weft-out/codex)
-|   cursor: 3 files (catalog at .weft-out/cursor)
-|   copilot: 3 files (catalog at .weft-out/copilot)
-|   opencode: 3 files (catalog at .weft-out/opencode)
-|   antigravity: 4 files (catalog at .weft-out/antigravity)
+| Built com.me/gh -> .mochila-out/
+|   claude: 3 files (catalog at .mochila-out/claude)
+|   codex: 4 files (catalog at .mochila-out/codex)
+|   cursor: 3 files (catalog at .mochila-out/cursor)
+|   copilot: 3 files (catalog at .mochila-out/copilot)
+|   opencode: 3 files (catalog at .mochila-out/opencode)
+|   antigravity: 4 files (catalog at .mochila-out/antigravity)
 -- stderr
 |   warn  components[0].mcp: description is very short; harnesses route on it -- make it specific
-+ work/.weft-out/antigravity/plugins/gh/.antigravity-plugin/plugin.json
++ work/.mochila-out/antigravity/mochila-marketplace.json
+| {
+|   "name": "gh",
+|   "plugins": [
+|     {
+|       "name": "gh",
+|       "source": "./plugins/gh"
+|     }
+|   ]
+| }
++ work/.mochila-out/antigravity/plugins/gh/.antigravity-plugin/plugin.json
 | {
 |   "name": "gh",
 |   "version": "1.0.0",
@@ -20,9 +30,9 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/gh/mcp/github/server.json
++ work/.mochila-out/antigravity/plugins/gh/mcp/github/server.json
 | { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
-+ work/.weft-out/antigravity/plugins/gh/mcp_config.json
++ work/.mochila-out/antigravity/plugins/gh/mcp_config.json
 | {
 |   "mcpServers": {
 |     "github": {
@@ -35,17 +45,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/antigravity/weft-marketplace.json
-| {
-|   "name": "gh",
-|   "plugins": [
-|     {
-|       "name": "gh",
-|       "source": "./plugins/gh"
-|     }
-|   ]
-| }
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "gh",
 |   "owner": {
@@ -59,7 +59,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/gh/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/gh/.claude-plugin/plugin.json
 | {
 |   "name": "gh",
 |   "version": "1.0.0",
@@ -79,9 +79,9 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/claude/plugins/gh/mcp/github/server.json
++ work/.mochila-out/claude/plugins/gh/mcp/github/server.json
 | { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "gh",
 |   "interface": {
@@ -102,7 +102,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/gh/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/gh/.codex-plugin/plugin.json
 | {
 |   "name": "gh",
 |   "version": "1.0.0",
@@ -114,7 +114,7 @@ exit 0
 |     "displayName": "gh"
 |   }
 | }
-+ work/.weft-out/codex/plugins/gh/.mcp.json
++ work/.mochila-out/codex/plugins/gh/.mcp.json
 | {
 |   "mcpServers": {
 |     "github": {
@@ -127,9 +127,9 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/codex/plugins/gh/mcp/github/server.json
++ work/.mochila-out/codex/plugins/gh/mcp/github/server.json
 | { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "gh",
 |   "owner": {
@@ -143,9 +143,9 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/gh/mcp/github/server.json
++ work/.mochila-out/copilot/plugins/gh/mcp/github/server.json
 | { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
-+ work/.weft-out/copilot/plugins/gh/plugin.json
++ work/.mochila-out/copilot/plugins/gh/plugin.json
 | {
 |   "name": "gh",
 |   "version": "1.0.0",
@@ -166,7 +166,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "gh",
 |   "owner": {
@@ -180,7 +180,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/gh/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/gh/.cursor-plugin/plugin.json
 | {
 |   "name": "gh",
 |   "version": "1.0.0",
@@ -198,25 +198,9 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/plugins/gh/mcp/github/server.json
++ work/.mochila-out/cursor/plugins/gh/mcp/github/server.json
 | { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
-+ work/.weft-out/opencode/plugins/gh/mcp/github/server.json
-| { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
-+ work/.weft-out/opencode/plugins/gh/opencode.json
-| {
-|   "mcp": {
-|     "github": {
-|       "type": "local",
-|       "command": [
-|         "npx",
-|         "-y",
-|         "@acme/github-mcp@1.2.0"
-|       ],
-|       "enabled": false
-|     }
-|   }
-| }
-+ work/.weft-out/opencode/weft-marketplace.json
++ work/.mochila-out/opencode/mochila-marketplace.json
 | {
 |   "name": "gh",
 |   "owner": {
@@ -230,4 +214,20 @@ exit 0
 |       "version": "1.0.0"
 |     }
 |   ]
+| }
++ work/.mochila-out/opencode/plugins/gh/mcp/github/server.json
+| { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
++ work/.mochila-out/opencode/plugins/gh/opencode.json
+| {
+|   "mcp": {
+|     "github": {
+|       "type": "local",
+|       "command": [
+|         "npx",
+|         "-y",
+|         "@acme/github-mcp@1.2.0"
+|       ],
+|       "enabled": false
+|     }
+|   }
 | }

@@ -1,6 +1,6 @@
 # build/glob-matches-nothing
 
-$ weft build plugin --target claude --no-harness-check
+$ mochila build plugin --target claude --no-harness-check
 exit 1
 -- stderr
 |

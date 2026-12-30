@@ -1,6 +1,6 @@
 # apply/harness-text-project
 
-$ weft apply --scope project --target claude,codex,cursor --verbose
+$ mochila apply --scope project --target claude,codex,cursor --verbose
 exit 0
 -- stdout
 |   found  Claude Code (not installed)
@@ -12,8 +12,8 @@ exit 0
 |   write  .agents/skills/review/SKILL.md
 | com.me/repo: made 4 change(s)
 -- stderr
-|   skip   com.me/repo:AGENTS for cursor: Cursor reads CLAUDE.md too, so it also gets Claude Code's weft:only text
-|   skip   com.me/repo:review for cursor: cursor reads another harness's copy of this, so it gets that harness's weft:only text
+|   skip   com.me/repo:AGENTS for cursor: Cursor reads CLAUDE.md too, so it also gets Claude Code's mochila:only text
+|   skip   com.me/repo:review for cursor: cursor reads another harness's copy of this, so it gets that harness's mochila:only text
 + work/repo/.agents/skills/review/SKILL.md
 | ---
 | name: review
@@ -23,7 +23,7 @@ exit 0
 |
 | Review the files one at a time.
 |
-| Write `<!-- weft:only claude -->` to mark text for one harness.
+| Write `<!-- mochila:only claude -->` to mark text for one harness.
 + work/repo/.claude/skills/review/SKILL.md
 | ---
 | name: review
@@ -33,8 +33,8 @@ exit 0
 |
 | Review each file with the Task tool.
 |
-| Write `<!-- weft:only claude -->` to mark text for one harness.
-+ work/repo/.weft/applied.json
+| Write `<!-- mochila:only claude -->` to mark text for one harness.
++ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -51,7 +51,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".claude/skills/review/SKILL.md",
-|           "hash": "07e4be91cf1d988e4505899fd97a5d53573ea0f85717b61ae1b17a35ea6764bd",
+|           "hash": "22e4689dbb6f465ca5e9a316eae3b2e070400fdb9610b0f56fee3beb53d5fe7d",
 |           "targets": [
 |             "claude"
 |           ]
@@ -68,7 +68,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".agents/skills/review/SKILL.md",
-|           "hash": "7047ef625597cdd06770078b15e014c1a66213dc16171e98197b69a2228abfc7",
+|           "hash": "587c01f57fafc2990ed5da0be285ef951f2203e43a3bbd6049281a9189ab7cf7",
 |           "targets": [
 |             "codex"
 |           ]
@@ -88,10 +88,10 @@ exit 0
 |
 | Run the tests.
 
-$ weft apply --scope project --target claude,codex,cursor --check
+$ mochila apply --scope project --target claude,codex,cursor --check
 exit 0
 -- stdout
 | com.me/repo: would make 0 change(s)
 -- stderr
-|   skip   com.me/repo:AGENTS for cursor: Cursor reads CLAUDE.md too, so it also gets Claude Code's weft:only text
-|   skip   com.me/repo:review for cursor: cursor reads another harness's copy of this, so it gets that harness's weft:only text
+|   skip   com.me/repo:AGENTS for cursor: Cursor reads CLAUDE.md too, so it also gets Claude Code's mochila:only text
+|   skip   com.me/repo:review for cursor: cursor reads another harness's copy of this, so it gets that harness's mochila:only text

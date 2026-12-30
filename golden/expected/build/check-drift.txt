@@ -1,6 +1,6 @@
 # build/check-drift
 
-$ weft build plugin --target claude --out out --check --no-harness-check
+$ mochila build plugin --target claude --out out --check --no-harness-check
 exit 1
 -- stderr
 |   + missing plugins/sample-plugin/skills/code-review/SKILL.md
@@ -10,7 +10,7 @@ exit 1
 |
 | out is out of date with source (4 missing, 0 stale); rerun the same build without --check and commit the result
 
-$ weft build plugin --target claude --out out --no-harness-check
+$ mochila build plugin --target claude --out out --no-harness-check
 exit 0
 -- stdout
 | Built com.acme/sample-plugin -> out/
@@ -26,11 +26,11 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 | }
 + work/out/claude/plugins/sample-plugin/.claude-plugin/plugin.json
 | {
@@ -40,7 +40,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "command": "npx",
@@ -80,7 +80,7 @@ exit 0
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
 
-$ weft build plugin --target claude --out out --check --no-harness-check
+$ mochila build plugin --target claude --out out --check --no-harness-check
 exit 0
 -- stdout
 | out is up to date (4 files)
@@ -91,7 +91,7 @@ $ sh: printf '{}\n' > out/claude/plugins/sample-plugin/.claude-plugin/plugin.jso
 | {}
 - work/out/claude/plugins/sample-plugin/skills/code-review/SKILL.md
 
-$ weft build plugin --target claude --out out --check --no-harness-check
+$ mochila build plugin --target claude --out out --check --no-harness-check
 exit 1
 -- stderr
 |   + missing plugins/sample-plugin/skills/code-review/SKILL.md
@@ -99,7 +99,7 @@ exit 1
 |
 | out is out of date with source (1 missing, 1 stale); rerun the same build without --check and commit the result
 
-$ weft build plugin --target claude --out out --check --no-harness-check --json
+$ mochila build plugin --target claude --out out --check --no-harness-check --json
 exit 1
 -- stdout
 | {"check":true,"out":"out","clean":false,"missing":["plugins/sample-plugin/skills/code-review/SKILL.md"],"stale":["plugins/sample-plugin/.claude-plugin/plugin.json"],"checked":4}

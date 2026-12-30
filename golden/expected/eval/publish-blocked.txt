@@ -1,6 +1,6 @@
 # eval/publish-blocked
 
-$ weft publish p --snapshot
+$ mochila publish p --snapshot
 exit 1
 -- stdout
 | Publish check: com.acme/sample-plugin@0.1.0
@@ -25,7 +25,7 @@ exit 1
 |   "score": 0
 | }
 
-$ weft publish p --json
+$ mochila publish p --json
 exit 1
 -- stdout
 | {"id":"com.acme/sample-plugin","version":"0.1.0","ok":false,"valid":true,"scanClean":true,"badges":["valid","scanned"],"harnessCoverage":[]}

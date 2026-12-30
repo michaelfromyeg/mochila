@@ -1,6 +1,6 @@
 # apply/native-mcp-fields
 
-$ weft apply p --target claude,codex,cursor
+$ mochila apply p --target claude,codex,cursor
 exit 0
 -- stdout
 |   set    ~/.claude.json mcpServers.github
@@ -39,7 +39,7 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

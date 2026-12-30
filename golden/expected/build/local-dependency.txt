@@ -1,11 +1,11 @@
 # build/local-dependency
 
-$ weft build app --target claude --no-harness-check
+$ mochila build app --target claude --no-harness-check
 exit 0
 -- stdout
-| Built com.me/app -> .weft-out/
-|   claude: 4 files (catalog at .weft-out/claude)
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
+| Built com.me/app -> .mochila-out/
+|   claude: 4 files (catalog at .mochila-out/claude)
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "app",
 |   "owner": {
@@ -19,7 +19,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/app/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/app/.claude-plugin/plugin.json
 | {
 |   "name": "app",
 |   "version": "1.0.0",
@@ -27,13 +27,13 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/claude/plugins/app/skills/own/SKILL.md
++ work/.mochila-out/claude/plugins/app/skills/own/SKILL.md
 | ---
 | name: own
 | description: The app plugin's own skill, next to a vendored one.
 | ---
 | Own.
-+ work/.weft-out/claude/plugins/app/skills/shared/SKILL.md
++ work/.mochila-out/claude/plugins/app/skills/shared/SKILL.md
 | ---
 | name: shared
 | description: A skill the app plugin vendors from its dependency.

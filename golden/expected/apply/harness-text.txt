@@ -1,6 +1,6 @@
 # apply/harness-text
 
-$ weft apply dots --target claude,codex,cursor --verbose
+$ mochila apply dots --target claude,codex,cursor --verbose
 exit 0
 -- stdout
 |   found  Claude Code (not installed)
@@ -13,7 +13,7 @@ exit 0
 |   skip   com.me/dots:AGENTS (instructions): no place in cursor
 | com.me/dots: made 4 change(s)
 -- stderr
-|   skip   com.me/dots:review for cursor: cursor reads another harness's copy of this, so it gets that harness's weft:only text
+|   skip   com.me/dots:review for cursor: cursor reads another harness's copy of this, so it gets that harness's mochila:only text
 + home/.agents/skills/review/SKILL.md
 | ---
 | name: review
@@ -23,7 +23,7 @@ exit 0
 |
 | Review the files one at a time.
 |
-| Write `<!-- weft:only claude -->` to mark text for one harness.
+| Write `<!-- mochila:only claude -->` to mark text for one harness.
 + home/.claude/CLAUDE.md
 | Use tabs.
 |
@@ -39,12 +39,12 @@ exit 0
 |
 | Review each file with the Task tool.
 |
-| Write `<!-- weft:only claude -->` to mark text for one harness.
+| Write `<!-- mochila:only claude -->` to mark text for one harness.
 + home/.codex/AGENTS.md
 | Use tabs.
 |
 | Run the tests.
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -61,7 +61,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".claude/skills/review/SKILL.md",
-|           "hash": "07e4be91cf1d988e4505899fd97a5d53573ea0f85717b61ae1b17a35ea6764bd",
+|           "hash": "22e4689dbb6f465ca5e9a316eae3b2e070400fdb9610b0f56fee3beb53d5fe7d",
 |           "targets": [
 |             "claude"
 |           ]
@@ -77,7 +77,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".agents/skills/review/SKILL.md",
-|           "hash": "7047ef625597cdd06770078b15e014c1a66213dc16171e98197b69a2228abfc7",
+|           "hash": "587c01f57fafc2990ed5da0be285ef951f2203e43a3bbd6049281a9189ab7cf7",
 |           "targets": [
 |             "codex"
 |           ]

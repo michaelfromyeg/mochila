@@ -1,6 +1,6 @@
 # apply/number-like-keys
 
-$ weft apply dots --target claude --only tldraw
+$ mochila apply dots --target claude --only tldraw
 exit 0
 -- stdout
 |   set    ~/.claude.json mcpServers.tldraw
@@ -21,7 +21,7 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

@@ -1,11 +1,11 @@
 # apply/user-dots-windows
 
-$ weft apply dots --target claude-desktop
+$ mochila apply dots --target claude-desktop
 exit 0
 -- stdout
 |   set    ~/AppData/Roaming/Claude/claude_desktop_config.json mcpServers.weather
 | com.me/dots: made 1 change(s)
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

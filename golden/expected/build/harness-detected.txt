@@ -1,22 +1,22 @@
 # build/harness-detected
 
-$ weft build plugin
+$ mochila build plugin
 exit 0
 -- stdout
-| Built com.acme/sample-plugin -> .weft-out/
-|   claude: 4 files (catalog at .weft-out/claude)
-|   codex: 6 files (catalog at .weft-out/codex)
-|   cursor: 4 files (catalog at .weft-out/cursor)
-|   copilot: 4 files (catalog at .weft-out/copilot)
-|   opencode: 4 files (catalog at .weft-out/opencode)
-|   antigravity: 5 files (catalog at .weft-out/antigravity)
-|   zed: 1 files (catalog at .weft-out/zed)
-|   gemini: 1 files (catalog at .weft-out/gemini)
-|   amp: 1 files (catalog at .weft-out/amp)
-|   aider: 1 files (catalog at .weft-out/aider)
+| Built com.acme/sample-plugin -> .mochila-out/
+|   claude: 4 files (catalog at .mochila-out/claude)
+|   codex: 6 files (catalog at .mochila-out/codex)
+|   cursor: 4 files (catalog at .mochila-out/cursor)
+|   copilot: 4 files (catalog at .mochila-out/copilot)
+|   opencode: 4 files (catalog at .mochila-out/opencode)
+|   antigravity: 5 files (catalog at .mochila-out/antigravity)
+|   zed: 1 files (catalog at .mochila-out/zed)
+|   gemini: 1 files (catalog at .mochila-out/gemini)
+|   amp: 1 files (catalog at .mochila-out/amp)
+|   aider: 1 files (catalog at .mochila-out/aider)
 -- stderr
-| ! codex: Codex CLI 0.99.0 is outside the verified range ">=0.121.0 <0.181.0" (detected). The emitted format may be stale -- check for a weft update, or re-verify the adapter.
-+ work/.weft-out/aider/skills/code-review/SKILL.md
+| ! codex: Codex CLI 0.99.0 is outside the verified range ">=0.121.0 <0.181.0" (detected). The emitted format may be stale -- check for a mochila update, or re-verify the adapter.
++ work/.mochila-out/aider/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -29,7 +29,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/amp/skills/code-review/SKILL.md
++ work/.mochila-out/amp/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -42,17 +42,27 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/antigravity/plugins/sample-plugin/.antigravity-plugin/plugin.json
++ work/.mochila-out/antigravity/mochila-marketplace.json
+| {
+|   "name": "sample-plugin",
+|   "plugins": [
+|     {
+|       "name": "sample-plugin",
+|       "source": "./plugins/sample-plugin"
+|     }
+|   ]
+| }
++ work/.mochila-out/antigravity/plugins/sample-plugin/.antigravity-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "author": {
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/sample-plugin/mcp/weather/server.json
++ work/.mochila-out/antigravity/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -67,7 +77,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/antigravity/plugins/sample-plugin/mcp_config.json
++ work/.mochila-out/antigravity/plugins/sample-plugin/mcp_config.json
 | {
 |   "mcpServers": {
 |     "weather": {
@@ -79,7 +89,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/sample-plugin/skills/code-review/SKILL.md
++ work/.mochila-out/antigravity/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -92,17 +102,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/antigravity/weft-marketplace.json
-| {
-|   "name": "sample-plugin",
-|   "plugins": [
-|     {
-|       "name": "sample-plugin",
-|       "source": "./plugins/sample-plugin"
-|     }
-|   ]
-| }
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "sample-plugin",
 |   "owner": {
@@ -113,13 +113,13 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 | }
-+ work/.weft-out/claude/plugins/sample-plugin/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/sample-plugin/.claude-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -127,7 +127,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "command": "npx",
@@ -138,7 +138,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/claude/plugins/sample-plugin/mcp/weather/server.json
++ work/.mochila-out/claude/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -153,7 +153,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/sample-plugin/skills/code-review/SKILL.md
++ work/.mochila-out/claude/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -166,7 +166,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "sample-plugin",
 |   "interface": {
@@ -187,7 +187,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/sample-plugin/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/sample-plugin/.codex-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -195,15 +195,15 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "skills": "./skills/",
 |   "mcpServers": "./.mcp.json",
 |   "interface": {
 |     "displayName": "sample-plugin",
-|     "shortDescription": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|     "shortDescription": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 |   }
 | }
-+ work/.weft-out/codex/plugins/sample-plugin/.mcp.json
++ work/.mochila-out/codex/plugins/sample-plugin/.mcp.json
 | {
 |   "mcpServers": {
 |     "weather": {
@@ -215,7 +215,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/codex/plugins/sample-plugin/mcp/weather/server.json
++ work/.mochila-out/codex/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -230,7 +230,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/sample-plugin/skills/code-review/SKILL.md
++ work/.mochila-out/codex/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -243,7 +243,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/codex/plugins/sample-plugin/skills/code-review/agents/openai.yaml
++ work/.mochila-out/codex/plugins/sample-plugin/skills/code-review/agents/openai.yaml
 | interface:
 |   display_name: "code-review"
 |   short_description: "Review a code diff for correctness bugs and suggest concrete, minimal fixes."
@@ -251,7 +251,7 @@ exit 0
 |   allow_implicit_invocation: true
 | dependencies:
 |   tools: []
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "sample-plugin",
 |   "owner": {
@@ -262,15 +262,15 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
 |   "metadata": {
-|     "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|     "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 |   }
 | }
-+ work/.weft-out/copilot/plugins/sample-plugin/mcp/weather/server.json
++ work/.mochila-out/copilot/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -285,7 +285,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/sample-plugin/plugin.json
++ work/.mochila-out/copilot/plugins/sample-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -293,7 +293,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "type": "local",
@@ -308,7 +308,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/copilot/plugins/sample-plugin/skills/code-review/SKILL.md
++ work/.mochila-out/copilot/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -321,7 +321,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "sample-plugin",
 |   "owner": {
@@ -332,15 +332,15 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
 |   "metadata": {
-|     "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|     "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 |   }
 | }
-+ work/.weft-out/cursor/plugins/sample-plugin/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/sample-plugin/.cursor-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -348,7 +348,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "command": "npx",
@@ -359,7 +359,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/plugins/sample-plugin/mcp/weather/server.json
++ work/.mochila-out/cursor/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -374,7 +374,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/sample-plugin/skills/code-review/SKILL.md
++ work/.mochila-out/cursor/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -387,7 +387,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/gemini/skills/code-review/SKILL.md
++ work/.mochila-out/gemini/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -400,7 +400,25 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/opencode/plugins/sample-plugin/mcp/weather/server.json
++ work/.mochila-out/opencode/mochila-marketplace.json
+| {
+|   "name": "sample-plugin",
+|   "owner": {
+|     "name": "Acme Tools",
+|     "namespace": "com.acme",
+|     "email": "tools@acme.example"
+|   },
+|   "plugins": [
+|     {
+|       "name": "sample-plugin",
+|       "source": "./plugins/sample-plugin",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
+|       "version": "0.1.0"
+|     }
+|   ],
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
+| }
++ work/.mochila-out/opencode/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -415,7 +433,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/opencode/plugins/sample-plugin/opencode.json
++ work/.mochila-out/opencode/plugins/sample-plugin/opencode.json
 | {
 |   "mcp": {
 |     "weather": {
@@ -429,7 +447,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/opencode/plugins/sample-plugin/skills/code-review/SKILL.md
++ work/.mochila-out/opencode/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -442,25 +460,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/.weft-out/opencode/weft-marketplace.json
-| {
-|   "name": "sample-plugin",
-|   "owner": {
-|     "name": "Acme Tools",
-|     "namespace": "com.acme",
-|     "email": "tools@acme.example"
-|   },
-|   "plugins": [
-|     {
-|       "name": "sample-plugin",
-|       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
-|       "version": "0.1.0"
-|     }
-|   ],
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
-| }
-+ work/.weft-out/zed/skills/code-review/SKILL.md
++ work/.mochila-out/zed/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.

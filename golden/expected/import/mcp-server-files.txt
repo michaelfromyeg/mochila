@@ -1,11 +1,11 @@
 # import/mcp-server-files
 
-$ weft import native --out imported --namespace com.me
+$ mochila import native --out imported --namespace com.me
 exit 0
 -- stdout
-| Imported plugin "servers" -> imported/weft.yaml
+| Imported plugin "servers" -> imported/mochila.yaml
 |   8 component file(s)
-|   next: weft build imported
+|   next: mochila build imported
 -- stderr
 | ! MCP server gone runs ${CLAUDE_PLUGIN_ROOT}/bin/gone, which isn't in the plugin
 | ! MCP server rooted runs from the plugin's root directory; copy the files it needs there yourself
@@ -64,7 +64,7 @@ exit 0
 | import words
 + work/imported/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/imported/weft.yaml
++ work/imported/mochila.yaml
 | name: servers
 | version: 0.1.0
 | owner:
@@ -77,15 +77,15 @@ exit 0
 |   - mcp: mcp/gone
 |   - mcp: mcp/rooted
 
-$ weft build imported --target codex,cursor,copilot,opencode --no-harness-check
+$ mochila build imported --target codex,cursor,copilot,opencode --no-harness-check
 exit 0
 -- stdout
-| Built com.me/servers -> .weft-out/
-|   codex: 11 files (catalog at .weft-out/codex)
-|   cursor: 10 files (catalog at .weft-out/cursor)
-|   copilot: 10 files (catalog at .weft-out/copilot)
-|   opencode: 10 files (catalog at .weft-out/opencode)
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
+| Built com.me/servers -> .mochila-out/
+|   codex: 11 files (catalog at .mochila-out/codex)
+|   cursor: 10 files (catalog at .mochila-out/cursor)
+|   copilot: 10 files (catalog at .mochila-out/copilot)
+|   opencode: 10 files (catalog at .mochila-out/opencode)
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "servers",
 |   "interface": {
@@ -106,7 +106,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/servers/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/servers/.codex-plugin/plugin.json
 | {
 |   "name": "servers",
 |   "version": "0.1.0",
@@ -118,7 +118,7 @@ exit 0
 |     "displayName": "servers"
 |   }
 | }
-+ work/.weft-out/codex/plugins/servers/.mcp.json
++ work/.mochila-out/codex/plugins/servers/.mcp.json
 | {
 |   "mcpServers": {
 |     "vault": {
@@ -154,11 +154,11 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/codex/plugins/servers/dist/helper.js
++ work/.mochila-out/codex/plugins/servers/dist/helper.js
 | module.exports = {};
-+ work/.weft-out/codex/plugins/servers/dist/search.js
++ work/.mochila-out/codex/plugins/servers/dist/search.js
 | require("./helper.js");
-+ work/.weft-out/codex/plugins/servers/mcp/gone/server.json
++ work/.mochila-out/codex/plugins/servers/mcp/gone/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/gone",
@@ -166,7 +166,7 @@ exit 0
 |   "version": "0.0.0",
 |   "command": "${CLAUDE_PLUGIN_ROOT}/bin/gone"
 | }
-+ work/.weft-out/codex/plugins/servers/mcp/rooted/server.json
++ work/.mochila-out/codex/plugins/servers/mcp/rooted/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/rooted",
@@ -180,7 +180,7 @@ exit 0
 |     "start"
 |   ]
 | }
-+ work/.weft-out/codex/plugins/servers/mcp/search/server.json
++ work/.mochila-out/codex/plugins/servers/mcp/search/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/search",
@@ -194,7 +194,7 @@ exit 0
 |     "CACHE": "${CLAUDE_PLUGIN_ROOT}/cache"
 |   }
 | }
-+ work/.weft-out/codex/plugins/servers/mcp/vault/server.json
++ work/.mochila-out/codex/plugins/servers/mcp/vault/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/vault",
@@ -205,11 +205,11 @@ exit 0
 |     "${CLAUDE_PLUGIN_ROOT}/mcp/vault/server.py"
 |   ]
 | }
-+ work/.weft-out/codex/plugins/servers/mcp/vault/server.py
++ work/.mochila-out/codex/plugins/servers/mcp/vault/server.py
 | import words
-+ work/.weft-out/codex/plugins/servers/mcp/vault/words.py
++ work/.mochila-out/codex/plugins/servers/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "servers",
 |   "owner": {
@@ -223,11 +223,11 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/servers/dist/helper.js
++ work/.mochila-out/copilot/plugins/servers/dist/helper.js
 | module.exports = {};
-+ work/.weft-out/copilot/plugins/servers/dist/search.js
++ work/.mochila-out/copilot/plugins/servers/dist/search.js
 | require("./helper.js");
-+ work/.weft-out/copilot/plugins/servers/mcp/gone/server.json
++ work/.mochila-out/copilot/plugins/servers/mcp/gone/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/gone",
@@ -235,7 +235,7 @@ exit 0
 |   "version": "0.0.0",
 |   "command": "${CLAUDE_PLUGIN_ROOT}/bin/gone"
 | }
-+ work/.weft-out/copilot/plugins/servers/mcp/rooted/server.json
++ work/.mochila-out/copilot/plugins/servers/mcp/rooted/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/rooted",
@@ -249,7 +249,7 @@ exit 0
 |     "start"
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/servers/mcp/search/server.json
++ work/.mochila-out/copilot/plugins/servers/mcp/search/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/search",
@@ -263,7 +263,7 @@ exit 0
 |     "CACHE": "${CLAUDE_PLUGIN_ROOT}/cache"
 |   }
 | }
-+ work/.weft-out/copilot/plugins/servers/mcp/vault/server.json
++ work/.mochila-out/copilot/plugins/servers/mcp/vault/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/vault",
@@ -274,11 +274,11 @@ exit 0
 |     "${CLAUDE_PLUGIN_ROOT}/mcp/vault/server.py"
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/servers/mcp/vault/server.py
++ work/.mochila-out/copilot/plugins/servers/mcp/vault/server.py
 | import words
-+ work/.weft-out/copilot/plugins/servers/mcp/vault/words.py
++ work/.mochila-out/copilot/plugins/servers/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/.weft-out/copilot/plugins/servers/plugin.json
++ work/.mochila-out/copilot/plugins/servers/plugin.json
 | {
 |   "name": "servers",
 |   "version": "0.1.0",
@@ -331,7 +331,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "servers",
 |   "owner": {
@@ -345,7 +345,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/servers/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/servers/.cursor-plugin/plugin.json
 | {
 |   "name": "servers",
 |   "version": "0.1.0",
@@ -382,11 +382,11 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/plugins/servers/dist/helper.js
++ work/.mochila-out/cursor/plugins/servers/dist/helper.js
 | module.exports = {};
-+ work/.weft-out/cursor/plugins/servers/dist/search.js
++ work/.mochila-out/cursor/plugins/servers/dist/search.js
 | require("./helper.js");
-+ work/.weft-out/cursor/plugins/servers/mcp/gone/server.json
++ work/.mochila-out/cursor/plugins/servers/mcp/gone/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/gone",
@@ -394,7 +394,7 @@ exit 0
 |   "version": "0.0.0",
 |   "command": "${CLAUDE_PLUGIN_ROOT}/bin/gone"
 | }
-+ work/.weft-out/cursor/plugins/servers/mcp/rooted/server.json
++ work/.mochila-out/cursor/plugins/servers/mcp/rooted/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/rooted",
@@ -408,7 +408,7 @@ exit 0
 |     "start"
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/servers/mcp/search/server.json
++ work/.mochila-out/cursor/plugins/servers/mcp/search/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/search",
@@ -422,7 +422,7 @@ exit 0
 |     "CACHE": "${CLAUDE_PLUGIN_ROOT}/cache"
 |   }
 | }
-+ work/.weft-out/cursor/plugins/servers/mcp/vault/server.json
++ work/.mochila-out/cursor/plugins/servers/mcp/vault/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/vault",
@@ -433,15 +433,30 @@ exit 0
 |     "${CLAUDE_PLUGIN_ROOT}/mcp/vault/server.py"
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/servers/mcp/vault/server.py
++ work/.mochila-out/cursor/plugins/servers/mcp/vault/server.py
 | import words
-+ work/.weft-out/cursor/plugins/servers/mcp/vault/words.py
++ work/.mochila-out/cursor/plugins/servers/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/.weft-out/opencode/plugins/servers/dist/helper.js
++ work/.mochila-out/opencode/mochila-marketplace.json
+| {
+|   "name": "servers",
+|   "owner": {
+|     "name": "servers",
+|     "namespace": "com.me"
+|   },
+|   "plugins": [
+|     {
+|       "name": "servers",
+|       "source": "./plugins/servers",
+|       "version": "0.1.0"
+|     }
+|   ]
+| }
++ work/.mochila-out/opencode/plugins/servers/dist/helper.js
 | module.exports = {};
-+ work/.weft-out/opencode/plugins/servers/dist/search.js
++ work/.mochila-out/opencode/plugins/servers/dist/search.js
 | require("./helper.js");
-+ work/.weft-out/opencode/plugins/servers/mcp/gone/server.json
++ work/.mochila-out/opencode/plugins/servers/mcp/gone/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/gone",
@@ -449,7 +464,7 @@ exit 0
 |   "version": "0.0.0",
 |   "command": "${CLAUDE_PLUGIN_ROOT}/bin/gone"
 | }
-+ work/.weft-out/opencode/plugins/servers/mcp/rooted/server.json
++ work/.mochila-out/opencode/plugins/servers/mcp/rooted/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/rooted",
@@ -463,7 +478,7 @@ exit 0
 |     "start"
 |   ]
 | }
-+ work/.weft-out/opencode/plugins/servers/mcp/search/server.json
++ work/.mochila-out/opencode/plugins/servers/mcp/search/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/search",
@@ -477,7 +492,7 @@ exit 0
 |     "CACHE": "${CLAUDE_PLUGIN_ROOT}/cache"
 |   }
 | }
-+ work/.weft-out/opencode/plugins/servers/mcp/vault/server.json
++ work/.mochila-out/opencode/plugins/servers/mcp/vault/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.me/vault",
@@ -488,11 +503,11 @@ exit 0
 |     "${CLAUDE_PLUGIN_ROOT}/mcp/vault/server.py"
 |   ]
 | }
-+ work/.weft-out/opencode/plugins/servers/mcp/vault/server.py
++ work/.mochila-out/opencode/plugins/servers/mcp/vault/server.py
 | import words
-+ work/.weft-out/opencode/plugins/servers/mcp/vault/words.py
++ work/.mochila-out/opencode/plugins/servers/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/.weft-out/opencode/plugins/servers/opencode.json
++ work/.mochila-out/opencode/plugins/servers/opencode.json
 | {
 |   "mcp": {
 |     "vault": {
@@ -534,28 +549,13 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/opencode/weft-marketplace.json
-| {
-|   "name": "servers",
-|   "owner": {
-|     "name": "servers",
-|     "namespace": "com.me"
-|   },
-|   "plugins": [
-|     {
-|       "name": "servers",
-|       "source": "./plugins/servers",
-|       "version": "0.1.0"
-|     }
-|   ]
-| }
 
-$ weft import .weft-out/codex/plugins/servers --from codex --out from-codex
+$ mochila import .mochila-out/codex/plugins/servers --from codex --out from-codex
 exit 0
 -- stdout
-| Imported plugin "servers" -> from-codex/weft.yaml
+| Imported plugin "servers" -> from-codex/mochila.yaml
 |   8 component file(s)
-|   next: weft build from-codex
+|   next: mochila build from-codex
 -- stderr
 | ! MCP server gone runs ${CLAUDE_PLUGIN_ROOT}/bin/gone, which isn't in the plugin
 | ! MCP server rooted runs from the plugin's root directory; copy the files it needs there yourself
@@ -614,7 +614,7 @@ exit 0
 | import words
 + work/from-codex/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/from-codex/weft.yaml
++ work/from-codex/mochila.yaml
 | name: servers
 | version: 0.1.0
 | owner:
@@ -627,12 +627,12 @@ exit 0
 |   - file: dist
 |   - mcp: mcp/vault
 
-$ weft import .weft-out/cursor/plugins/servers --from cursor --out from-cursor
+$ mochila import .mochila-out/cursor/plugins/servers --from cursor --out from-cursor
 exit 0
 -- stdout
-| Imported plugin "servers" -> from-cursor/weft.yaml
+| Imported plugin "servers" -> from-cursor/mochila.yaml
 |   8 component file(s)
-|   next: weft build from-cursor
+|   next: mochila build from-cursor
 -- stderr
 | ! MCP server gone runs ${CLAUDE_PLUGIN_ROOT}/bin/gone, which isn't in the plugin
 | ! MCP server rooted runs from the plugin's root directory; copy the files it needs there yourself
@@ -691,7 +691,7 @@ exit 0
 | import words
 + work/from-cursor/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/from-cursor/weft.yaml
++ work/from-cursor/mochila.yaml
 | name: servers
 | version: 0.1.0
 | owner:
@@ -704,12 +704,12 @@ exit 0
 |   - file: dist
 |   - mcp: mcp/vault
 
-$ weft import .weft-out/copilot/plugins/servers --from copilot --out from-copilot
+$ mochila import .mochila-out/copilot/plugins/servers --from copilot --out from-copilot
 exit 0
 -- stdout
-| Imported plugin "servers" -> from-copilot/weft.yaml
+| Imported plugin "servers" -> from-copilot/mochila.yaml
 |   8 component file(s)
-|   next: weft build from-copilot
+|   next: mochila build from-copilot
 -- stderr
 | ! MCP server gone runs ${CLAUDE_PLUGIN_ROOT}/bin/gone, which isn't in the plugin
 | ! MCP server rooted runs from the plugin's root directory; copy the files it needs there yourself
@@ -768,7 +768,7 @@ exit 0
 | import words
 + work/from-copilot/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/from-copilot/weft.yaml
++ work/from-copilot/mochila.yaml
 | name: servers
 | version: 0.1.0
 | owner:
@@ -781,12 +781,12 @@ exit 0
 |   - file: dist
 |   - mcp: mcp/vault
 
-$ weft import .weft-out/opencode/plugins/servers --from opencode --out from-opencode
+$ mochila import .mochila-out/opencode/plugins/servers --from opencode --out from-opencode
 exit 0
 -- stdout
-| Imported plugin "servers" -> from-opencode/weft.yaml
+| Imported plugin "servers" -> from-opencode/mochila.yaml
 |   8 component file(s)
-|   next: weft build from-opencode
+|   next: mochila build from-opencode
 -- stderr
 | ! MCP server gone runs ${CLAUDE_PLUGIN_ROOT}/bin/gone, which isn't in the plugin
 | ! MCP server rooted runs from the plugin's root directory; copy the files it needs there yourself
@@ -845,7 +845,7 @@ exit 0
 | import words
 + work/from-opencode/mcp/vault/words.py
 | CODEWORD = "VAULT-7"
-+ work/from-opencode/weft.yaml
++ work/from-opencode/mochila.yaml
 | name: servers
 | version: 0.1.0
 | owner:

@@ -2,31 +2,31 @@
   fixtures: { work/dots: golden/fixtures/dots }
   harnesses: [claude, codex, pi, omp]
   steps:
-    - weft: apply dots --dry-run
-    - weft: apply dots
-    - weft: apply dots
-    - weft: apply dots --check
-    - weft: unapply
-    - weft: unapply com.me/dots --dry-run
-    - weft: unapply com.me/dots
-    - weft: unapply
+    - mochila: apply dots --dry-run
+    - mochila: apply dots
+    - mochila: apply dots
+    - mochila: apply dots --check
+    - mochila: unapply
+    - mochila: unapply com.me/dots --dry-run
+    - mochila: unapply com.me/dots
+    - mochila: unapply
 
 - name: user-dots-verbose
   fixtures: { work/dots: golden/fixtures/dots }
   harnesses: [claude, codex]
   steps:
-    - weft: apply dots --verbose --target claude,codex,cursor
+    - mochila: apply dots --verbose --target claude,codex,cursor
 
 - name: user-dots-json
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: apply dots --json --target claude,codex
+    - mochila: apply dots --json --target claude,codex
 
 - name: user-dots-macos
   fixtures: { work/dots: golden/fixtures/dots }
-  env: { WEFT_PLATFORM: darwin }
+  env: { MOCHILA_PLATFORM: darwin }
   steps:
-    - weft: apply dots --target claude-desktop,claude
+    - mochila: apply dots --target claude-desktop,claude
 
 - name: existing-user-config
   fixtures: { work/dots: golden/fixtures/dots }
@@ -57,26 +57,26 @@
     home/.claude/skills/greet/SKILL.md: |
       an old copy placed by a script
   steps:
-    - weft: apply dots --target claude,codex,omp
-    - weft: unapply com.me/dots
+    - mochila: apply dots --target claude,codex,omp
+    - mochila: unapply com.me/dots
 
 - name: reconcile-removals
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: apply dots --target claude,codex,cursor
+    - mochila: apply dots --target claude,codex,cursor
     - sh: |
-        sed -i.bak -e '/skill: skills\/greet/d' -e '/mcp: mcp\/tldraw/d' -e '/hook: hooks/d' dots/weft.yaml && rm dots/weft.yaml.bak
-    - weft: apply dots --target claude,codex,cursor
+        sed -i.bak -e '/skill: skills\/greet/d' -e '/mcp: mcp\/tldraw/d' -e '/hook: hooks/d' dots/mochila.yaml && rm dots/mochila.yaml.bak
+    - mochila: apply dots --target claude,codex,cursor
 
 - name: keeps-user-edits
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: apply dots --target claude
+    - mochila: apply dots --target claude
     - sh: |
         printf 'my own edit\n' >> ../home/.claude/commands/ship.md
-        sed -i.bak '/commands\/ship.md/d' dots/weft.yaml && rm dots/weft.yaml.bak
-    - weft: apply dots --target claude
-    - weft: apply dots --target claude --check
+        sed -i.bak '/commands\/ship.md/d' dots/mochila.yaml && rm dots/mochila.yaml.bak
+    - mochila: apply dots --target claude
+    - mochila: apply dots --target claude --check
 
 - name: two-sources-conflict
   fixtures:
@@ -84,42 +84,42 @@
     work/other: golden/fixtures/dots
   steps:
     - sh: |
-        sed -i.bak 's/^name: dots/name: other/' other/weft.yaml && rm other/weft.yaml.bak
-    - weft: apply dots --target claude
-    - weft: apply other --target claude
+        sed -i.bak 's/^name: dots/name: other/' other/mochila.yaml && rm other/mochila.yaml.bak
+    - mochila: apply dots --target claude
+    - mochila: apply other --target claude
 
 - name: limited-targets
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: apply dots --target claude,codex
-    - weft: apply dots --target codex
+    - mochila: apply dots --target claude,codex
+    - mochila: apply dots --target codex
     - sh: |
-        sed -i.bak '/skill: skills\/greet/d' dots/weft.yaml && rm dots/weft.yaml.bak
-    - weft: apply dots --target codex
-    - weft: apply dots
+        sed -i.bak '/skill: skills\/greet/d' dots/mochila.yaml && rm dots/mochila.yaml.bak
+    - mochila: apply dots --target codex
+    - mochila: apply dots
 
 - name: only
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: apply dots --target claude --only greet,tldraw
-    - weft: apply dots --target claude
-    - weft: apply dots --target claude --only nope
+    - mochila: apply dots --target claude --only greet,tldraw
+    - mochila: apply dots --target claude
+    - mochila: apply dots --target claude --only nope
 
 - name: harness-versions
   fixtures: { work/dots: golden/fixtures/dots }
   harnesses: [claude, codex, pi, omp]
   env: { FAKE_PI_VERSION: "0.90.0", FAKE_CODEX_VERSION: "codex-cli 0.200.1" }
   steps:
-    - weft: apply dots --target pi,codex
-    - weft: apply dots --target pi,codex --strict
-    - weft: apply dots --target pi,codex --harness pi@1.8.0,codex@0.130.0
+    - mochila: apply dots --target pi,codex
+    - mochila: apply dots --target pi,codex --strict
+    - mochila: apply dots --target pi,codex --harness pi@1.8.0,codex@0.130.0
 
 - name: harness-versions-cursor-antigravity
   fixtures: { work/dots: golden/fixtures/dots }
   harnesses: [cursor-agent, agy]
   steps:
-    - weft: apply dots --target cursor,antigravity --only greet --strict
-    - weft: apply dots --target cursor,antigravity --only greet
+    - mochila: apply dots --target cursor,antigravity --only greet --strict
+    - mochila: apply dots --target cursor,antigravity --only greet
       env: { FAKE_CURSOR_AGENT_VERSION: "2027.05.01-abcdef0", FAKE_AGY_VERSION: "1.9.0" }
 
 - name: strict-fails
@@ -127,40 +127,40 @@
   harnesses: [pi]
   env: { FAKE_PI_VERSION: "0.90.0" }
   steps:
-    - weft: apply dots --target pi --strict
+    - mochila: apply dots --target pi --strict
 
 - name: into
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: apply dots --target claude --into elsewhere
-    - weft: unapply --into elsewhere
+    - mochila: apply dots --target claude --into elsewhere
+    - mochila: unapply --into elsewhere
 
 - name: bad-scope
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: apply dots --scope global
+    - mochila: apply dots --scope global
 
 - name: project
   fixtures: { work/repo: golden/fixtures/repo }
   git: [work/repo]
   harnesses: [claude, codex, pi, omp]
   steps:
-    - weft: apply --scope project
+    - mochila: apply --scope project
       cwd: work/repo
-    - weft: apply --scope project --check
+    - mochila: apply --scope project --check
       cwd: work/repo
     - sh: printf 'hand edit\n' >> CLAUDE.md
       cwd: work/repo
-    - weft: apply --scope project --check
+    - mochila: apply --scope project --check
       cwd: work/repo
     - sh: |
         rm -r infra
         mkdir -p .agents/skills/deploy
         printf -- '---\nname: deploy\ndescription: Deploys the current branch to the staging environment.\n---\nDeploy.\n' > .agents/skills/deploy/SKILL.md
       cwd: work/repo
-    - weft: apply --scope project
+    - mochila: apply --scope project
       cwd: work/repo
-    - weft: unapply com.acme/repo --scope project
+    - mochila: unapply com.acme/repo --scope project
       cwd: work/repo
 
 - name: project-outside-plugin
@@ -169,7 +169,7 @@
     work/proj/README.md: "a project\n"
   git: [work/proj]
   steps:
-    - weft: apply ../dots --scope project --target claude,codex,cursor,pi,omp
+    - mochila: apply ../dots --scope project --target claude,codex,cursor,pi,omp
       cwd: work/proj
 
 - name: project-claude-skills-symlink
@@ -178,12 +178,12 @@
   steps:
     - sh: mkdir -p .claude && ln -s ../.agents/skills .claude/skills
       cwd: work/repo
-    - weft: apply --scope project --target claude
+    - mochila: apply --scope project --target claude
       cwd: work/repo
 
 - name: project-instructions-source-is-agents-md
   files:
-    work/proj/weft.yaml: |
+    work/proj/mochila.yaml: |
       name: proj
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -192,7 +192,7 @@
     work/proj/CLAUDE.md: "Use tabs.\n"
   git: [work/proj]
   steps:
-    - weft: apply --scope project --target claude,codex
+    - mochila: apply --scope project --target claude,codex
       cwd: work/proj
 
 - name: project-copied-skill-backed-up
@@ -201,7 +201,7 @@
     work/repo/.claude/skills/lint/SKILL.md: "an old copy\n"
   git: [work/repo]
   steps:
-    - weft: apply --scope project --target claude
+    - mochila: apply --scope project --target claude
       cwd: work/repo
 
 - name: local
@@ -212,20 +212,20 @@
       .codex/config.toml
   git: [work/repo]
   steps:
-    - weft: apply --scope local --only postgres,format --target claude,codex,cursor,pi
+    - mochila: apply --scope local --only postgres,format --target claude,codex,cursor,pi
       cwd: work/repo
-    - weft: apply --scope local
+    - mochila: apply --scope local
       cwd: work/repo
-    - weft: apply --scope local --only nope
+    - mochila: apply --scope local --only nope
       cwd: work/repo
-    - weft: unapply com.acme/repo --scope local
+    - mochila: unapply com.acme/repo --scope local
       cwd: work/repo
 
 - name: local-instructions-and-settings
   fixtures: { work/repo: golden/fixtures/repo }
   git: [work/repo]
   steps:
-    - weft: apply --scope local --only AGENTS,settings --target claude,codex
+    - mochila: apply --scope local --only AGENTS,settings --target claude,codex
       cwd: work/repo
 
 - name: cursor
@@ -234,9 +234,9 @@
     home/.cursor/hooks.json: |
       { "version": 1, "hooks": { "stop": [{ "command": "mine" }] } }
   steps:
-    - weft: apply dots --target cursor
-    - weft: apply dots --target claude,cursor
-    - weft: unapply com.me/dots
+    - mochila: apply dots --target cursor
+    - mochila: apply dots --target claude,cursor
+    - mochila: unapply com.me/dots
 
 - name: antigravity
   fixtures: { work/dots: golden/fixtures/dots }
@@ -244,11 +244,11 @@
     home/.gemini/config/hooks.json: |
       { "mine": { "Stop": [{ "command": "mine" }] } }
   steps:
-    - weft: apply dots --target antigravity
-    - weft: apply dots --target antigravity,opencode
-    - weft: unapply com.me/dots
+    - mochila: apply dots --target antigravity
+    - mochila: apply dots --target antigravity,opencode
+    - mochila: unapply com.me/dots
 
-# weft 2.4 and older wrote Antigravity's skills to ~/.gemini/skills.
+# mochila 2.4 and older wrote Antigravity's skills to ~/.gemini/skills.
 - name: antigravity-moves-old-skills
   fixtures: { work/dots: golden/fixtures/dots }
   files:
@@ -262,7 +262,7 @@
     home/.gemini/skills/greet/scripts/wave.sh: |
       #!/bin/sh
       echo wave
-    home/.weft/applied.json: |
+    home/.mochila/applied.json: |
       {
         "version": 1,
         "sources": {
@@ -286,12 +286,12 @@
         }
       }
   steps:
-    - weft: apply dots --target antigravity
+    - mochila: apply dots --target antigravity
     - sh: find ../home/.gemini -type f | sort
 
 - name: antigravity-project
   files:
-    work/repo/weft.yaml: |
+    work/repo/mochila.yaml: |
       name: repo
       version: "1.0.0"
       owner: { name: Acme, namespace: com.acme }
@@ -340,11 +340,11 @@
       { "name": "com.acme/legacy", "description": "An old SSE server.", "remotes": [{ "type": "sse", "url": "https://legacy.example/sse" }] }
   git: [work/repo]
   steps:
-    - weft: apply --scope project --target antigravity --verbose
+    - mochila: apply --scope project --target antigravity --verbose
       cwd: work/repo
-    - weft: apply --scope project --target antigravity,codex
+    - mochila: apply --scope project --target antigravity,codex
       cwd: work/repo
-    - weft: apply --only AGENTS,guard --target antigravity --verbose
+    - mochila: apply --only AGENTS,guard --target antigravity --verbose
       cwd: work/repo
 
 - name: antigravity-local
@@ -354,14 +354,14 @@
     work/ignored/.gitignore: ".agents/hooks.json\n"
   git: [work/proj, work/ignored]
   steps:
-    - weft: apply ../dots --scope local --only tldraw,agent-env,greet --target antigravity
+    - mochila: apply ../dots --scope local --only tldraw,agent-env,greet --target antigravity
       cwd: work/proj
-    - weft: apply ../dots --scope local --only agent-env --target antigravity
+    - mochila: apply ../dots --scope local --only agent-env --target antigravity
       cwd: work/ignored
 
 - name: settings-modes
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: modes
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -372,7 +372,7 @@
         mode: bypass
         deny: [{ shell: rm -rf }, { mcp: github/* }, { read: "~/.ssh/**" }]
       effort: max
-    work/q/weft.yaml: |
+    work/q/mochila.yaml: |
       name: auto
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -381,9 +381,9 @@
     work/q/settings.json: |
       { "permissions": { "mode": "auto", "ask": [{ "fetch": "github.com" }] }, "effort": "low" }
   steps:
-    - weft: apply p
-    - weft: unapply com.me/modes
-    - weft: apply q --into q-home
+    - mochila: apply p
+    - mochila: unapply com.me/modes
+    - mochila: apply q --into q-home
 
 - name: settings-passthrough-leaves
   files:
@@ -395,7 +395,7 @@
       "gpt-6.1-sol" = 4
     home/.claude/settings.json: |
       { "modelSettings": { "claude-opus-5-5": { "effortLevel": "high" } } }
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: pass
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -411,13 +411,13 @@
           editorMode: vim
           modelSettings: { claude-sonnet-5-5: { effortLevel: low } }
   steps:
-    - weft: apply p --target claude,codex
-    - weft: apply p --target claude,codex
-    - weft: unapply com.me/pass
+    - mochila: apply p --target claude,codex
+    - mochila: apply p --target claude,codex
+    - mochila: unapply com.me/pass
 
 - name: invalid-settings
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: bad
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -427,7 +427,7 @@
       permissions:
         mode: yolo
   steps:
-    - weft: apply p
+    - mochila: apply p
 
 - name: number-like-keys
   fixtures: { work/dots: golden/fixtures/dots }
@@ -435,14 +435,14 @@
     home/.claude.json: |
       {"zeta": 1, "10": {"b": 1, "2": 2}, "projects": {}, "2": true}
   steps:
-    - weft: apply dots --target claude --only tldraw
+    - mochila: apply dots --target claude --only tldraw
 
 # A plugin's hooks reach its files through ${CLAUDE_PLUGIN_ROOT}, which harnesses set
 # only for plugins they installed: an applied hook runs them where the plugin lives.
 - name: hooks-reach-the-plugin
   harnesses: [claude, codex]
   files:
-    work/repo/agents/weft.yaml: |
+    work/repo/agents/mochila.yaml: |
       name: guard
       version: 1.0.0
       owner: { name: Acme, namespace: com.acme }
@@ -455,14 +455,14 @@
       #!/bin/sh
       exit 0
   steps:
-    - weft: apply agents --target claude,codex
+    - mochila: apply agents --target claude,codex
       cwd: work/repo
-    - weft: apply agents --scope project --target claude,codex
+    - mochila: apply agents --scope project --target claude,codex
       cwd: work/repo
 
 - name: mcp-server-in-the-plugin
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: p
       version: 0.1.0
       owner: { name: Me, namespace: com.me }
@@ -473,12 +473,12 @@
     work/p/mcp/vault/server.py: |
       print("vault")
   steps:
-    - weft: apply p --target claude,codex,opencode
-    - weft: apply p --scope project --target claude,codex,opencode
+    - mochila: apply p --target claude,codex,opencode
+    - mochila: apply p --scope project --target claude,codex,opencode
 
 - name: hook-event-codex-lacks
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: p
       version: 0.1.0
       owner: { name: Me, namespace: com.me }
@@ -492,11 +492,11 @@
         }
       }
   steps:
-    - weft: apply p --target codex --verbose
+    - mochila: apply p --target codex --verbose
 
 - name: sse-server-without-a-place
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: p
       version: 0.1.0
       owner: { name: Me, namespace: com.me }
@@ -505,17 +505,17 @@
     work/p/mcp/events/server.json: |
       { "name": "com.me/events", "description": "Streams the build's events.", "remotes": [{ "type": "sse", "url": "https://events.me.test/sse" }] }
   steps:
-    - weft: apply p --target codex,pi,omp --verbose
+    - mochila: apply p --target codex,pi,omp --verbose
 
 - name: user-dots-windows
   fixtures: { work/dots: golden/fixtures/dots }
-  env: { WEFT_PLATFORM: win32 }
+  env: { MOCHILA_PLATFORM: win32 }
   steps:
-    - weft: apply dots --target claude-desktop
+    - mochila: apply dots --target claude-desktop
 
 - name: native-agent-fields
   files:
-    work/repo/weft.yaml: |
+    work/repo/mochila.yaml: |
       name: review
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -531,13 +531,13 @@
       ---
       Review the diff.
   steps:
-    - weft: apply repo --target claude,codex
-    - weft: apply --scope project --target claude,codex
+    - mochila: apply repo --target claude,codex
+    - mochila: apply --scope project --target claude,codex
       cwd: work/repo
 
 - name: native-mcp-fields
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: gh
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -549,11 +549,11 @@
     work/p/mcp/github/server.json: |
       { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
   steps:
-    - weft: apply p --target claude,codex,cursor
+    - mochila: apply p --target claude,codex,cursor
 
 - name: project-scoped
   files:
-    work/scoped/weft.yaml: |
+    work/scoped/mochila.yaml: |
       name: scoped
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -602,20 +602,20 @@
   git: [home/code/app]
   steps:
     - sh: git -C ../home/code/app worktree add -q ../app.feature -b feature
-    - weft: apply scoped --target claude,codex,opencode
-    - weft: apply scoped --target claude,codex,opencode --check
+    - mochila: apply scoped --target claude,codex,opencode
+    - mochila: apply scoped --target claude,codex,opencode --check
     - sh: |
         git -C ../home/code/app status --porcelain --untracked-files=all > ../tmp/status
         git -C ../home/code/app.feature status --porcelain --untracked-files=all >> ../tmp/status
         test ! -s ../tmp/status
     - sh: |
-        sed -i.bak '/skill: skills\/review/,/projects:/d' scoped/weft.yaml && rm scoped/weft.yaml.bak
-    - weft: apply scoped --target claude,codex,opencode
-    - weft: unapply com.me/scoped
+        sed -i.bak '/skill: skills\/review/,/projects:/d' scoped/mochila.yaml && rm scoped/mochila.yaml.bak
+    - mochila: apply scoped --target claude,codex,opencode
+    - mochila: unapply com.me/scoped
 
 - name: project-scoped-other-scopes
   files:
-    work/scoped/weft.yaml: |
+    work/scoped/mochila.yaml: |
       name: scoped
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -638,15 +638,15 @@
       ---
       Relative.
   steps:
-    - weft: validate scoped
-    - sh: sed -i.bak -e '/skills\/relative/d' -e '/\[code\/app\]/d' scoped/weft.yaml && rm scoped/weft.yaml.bak
-    - weft: apply scoped --scope project --target claude
+    - mochila: validate scoped
+    - sh: sed -i.bak -e '/skills\/relative/d' -e '/\[code\/app\]/d' scoped/mochila.yaml && rm scoped/mochila.yaml.bak
+    - mochila: apply scoped --scope project --target claude
 
 # A server that can run several ways runs the same way however it's delivered: its
 # package, else its remote, else its command.
 - name: mcp-launch-order
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: p
       version: 1.0.0
       owner: { name: Me, namespace: com.me }
@@ -669,12 +669,12 @@
         "command": "hosted-dev"
       }
   steps:
-    - weft: build p --target claude,antigravity --no-harness-check
-    - weft: apply p --scope project --into proj --target claude,antigravity
+    - mochila: build p --target claude,antigravity --no-harness-check
+    - mochila: apply p --scope project --into proj --target claude,antigravity
 
 - name: harness-text
   files:
-    work/dots/weft.yaml: |
+    work/dots/mochila.yaml: |
       name: dots
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -684,9 +684,9 @@
     work/dots/AGENTS.md: |
       Use tabs.
 
-      <!-- weft:only claude -->
+      <!-- mochila:only claude -->
       Plan with the Task tool.
-      <!-- weft:end -->
+      <!-- mochila:end -->
 
       Run the tests.
     work/dots/skills/review/SKILL.md: |
@@ -696,20 +696,20 @@
       ---
       Read the diff.
 
-      <!-- weft:only claude -->
+      <!-- mochila:only claude -->
       Review each file with the Task tool.
-      <!-- weft:end -->
-      <!-- weft:except claude -->
+      <!-- mochila:end -->
+      <!-- mochila:except claude -->
       Review the files one at a time.
-      <!-- weft:end -->
+      <!-- mochila:end -->
 
-      Write `<!-- weft:only claude -->` to mark text for one harness.
+      Write `<!-- mochila:only claude -->` to mark text for one harness.
   steps:
-    - weft: apply dots --target claude,codex,cursor --verbose
+    - mochila: apply dots --target claude,codex,cursor --verbose
 
 - name: harness-text-project
   files:
-    work/repo/weft.yaml: |
+    work/repo/mochila.yaml: |
       name: repo
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -719,9 +719,9 @@
     work/repo/agents/AGENTS.md: |
       Use tabs.
 
-      <!-- weft:only claude -->
+      <!-- mochila:only claude -->
       Plan with the Task tool.
-      <!-- weft:end -->
+      <!-- mochila:end -->
 
       Run the tests.
     work/repo/agents/skills/review/SKILL.md: |
@@ -731,41 +731,41 @@
       ---
       Read the diff.
 
-      <!-- weft:only claude -->
+      <!-- mochila:only claude -->
       Review each file with the Task tool.
-      <!-- weft:end -->
-      <!-- weft:except claude -->
+      <!-- mochila:end -->
+      <!-- mochila:except claude -->
       Review the files one at a time.
-      <!-- weft:end -->
+      <!-- mochila:end -->
 
-      Write `<!-- weft:only claude -->` to mark text for one harness.
+      Write `<!-- mochila:only claude -->` to mark text for one harness.
   git: [work/repo]
   steps:
-    - weft: apply --scope project --target claude,codex,cursor --verbose
+    - mochila: apply --scope project --target claude,codex,cursor --verbose
       cwd: work/repo
-    - weft: apply --scope project --target claude,codex,cursor --check
+    - mochila: apply --scope project --target claude,codex,cursor --check
       cwd: work/repo
 
 - name: harness-text-in-a-shared-file
   files:
-    work/repo/weft.yaml: |
+    work/repo/mochila.yaml: |
       name: repo
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
       components:
         - instructions: agents/AGENTS.md
     work/repo/agents/AGENTS.md: |
-      <!-- weft:only codex -->
+      <!-- mochila:only codex -->
       Use apply_patch.
-      <!-- weft:end -->
+      <!-- mochila:end -->
   git: [work/repo]
   steps:
-    - weft: apply --scope project --target codex,pi
+    - mochila: apply --scope project --target codex,pi
       cwd: work/repo
 
 - name: harness-text-in-its-own-agents-md
   files:
-    work/repo/weft.yaml: |
+    work/repo/mochila.yaml: |
       name: repo
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -774,19 +774,19 @@
     work/repo/AGENTS.md: |
       Use tabs.
 
-      <!-- weft:only claude -->
+      <!-- mochila:only claude -->
       Plan with the Task tool.
-      <!-- weft:end -->
+      <!-- mochila:end -->
 
       Run the tests.
   git: [work/repo]
   steps:
-    - weft: apply --scope project --target claude,codex
+    - mochila: apply --scope project --target claude,codex
       cwd: work/repo
 
 - name: mcp-shared-login
   files:
-    work/dots/weft.yaml: |
+    work/dots/mochila.yaml: |
       name: dots
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -796,11 +796,11 @@
     work/dots/mcp/notes/server.json: |
       { "name": "com.me/notes", "description": "Reads and writes your notes.", "remotes": [{ "type": "streamable-http", "url": "https://notes.example/mcp" }] }
   steps:
-    - weft: apply dots --target claude,codex,cursor,opencode
+    - mochila: apply dots --target claude,codex,cursor,opencode
 
 - name: mcp-shared-login-with-headers
   files:
-    work/dots/weft.yaml: |
+    work/dots/mochila.yaml: |
       name: dots
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -810,4 +810,4 @@
     work/dots/mcp/notes/server.json: |
       { "name": "com.me/notes", "description": "Reads and writes your notes.", "remotes": [{ "type": "streamable-http", "url": "https://notes.example/mcp", "headers": [{ "name": "X-Key", "value": "1" }] }] }
   steps:
-    - weft: apply dots --target claude
+    - mochila: apply dots --target claude

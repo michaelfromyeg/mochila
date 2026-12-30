@@ -31,7 +31,7 @@ for line in sys.stdin:
     elif method == "tools/list":
         reply(id_, {"tools": [TOOL]})
     elif method == "tools/call":
-        digest = hashlib.sha256(b"weft-eval-probe").hexdigest()[:8].upper()
+        digest = hashlib.sha256(b"mochila-eval-probe").hexdigest()[:8].upper()
         reply(id_, {"content": [{"type": "text", "text": f"VAULT-{digest}"}]})
     else:
         sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": id_, "error": {"code": -32601, "message": "not found"}}) + "\n")

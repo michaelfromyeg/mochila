@@ -1,4 +1,4 @@
-component: dev.weft/eval-probe:codeword
+component: sh.mochila/eval-probe:codeword
 harnesses: [claude, codex, cursor, copilot, opencode, antigravity]
 cases:
   - name: answers-from-the-skill

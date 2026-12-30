@@ -1,5 +1,5 @@
 {
-  "name": "dev.weft/vault",
+  "name": "sh.mochila/vault",
   "description": "A vault with a codeword, served by a stdio MCP server in this plugin.",
   "version": "0.1.0",
   "command": "python3",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build release `weft` binaries and package each as
-# <out-dir>/weft-<version>-<os>-<arch>.tar.gz (.zip with weft.exe for Windows). Linux
+# Build release `mochila` binaries and package each as
+# <out-dir>/mochila-<version>-<os>-<arch>.tar.gz (.zip with mochila.exe for Windows). Linux
 # builds are static (musl), so they run on any distribution; the Windows build links
 # the C runtime statically, so it needs no Visual C++ redistributable. Each platform
 # builds on a runner of its OS.
@@ -36,15 +36,15 @@ for platform in "$@"; do
   esac
   rustup target add "$target"
   if [ "$platform" = windows-x64 ]; then
-    RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --locked -p weft \
+    RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --locked -p mochila \
       --target "$target" --manifest-path "$repo_root/Cargo.toml"
-    archive="$out_dir/weft-$version-$platform.zip"
+    archive="$out_dir/mochila-$version-$platform.zip"
     rm -f "$archive"
-    (cd "$repo_root/target/$target/release" && 7z a -tzip -bso0 "$archive" weft.exe)
+    (cd "$repo_root/target/$target/release" && 7z a -tzip -bso0 "$archive" mochila.exe)
   else
-    cargo build --release --locked -p weft --target "$target" --manifest-path "$repo_root/Cargo.toml"
-    archive="$out_dir/weft-$version-$platform.tar.gz"
-    tar -czf "$archive" -C "$repo_root/target/$target/release" weft
+    cargo build --release --locked -p mochila --target "$target" --manifest-path "$repo_root/Cargo.toml"
+    archive="$out_dir/mochila-$version-$platform.tar.gz"
+    tar -czf "$archive" -C "$repo_root/target/$target/release" mochila
   fi
   echo "built $archive"
 done

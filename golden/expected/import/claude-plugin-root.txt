@@ -1,12 +1,12 @@
 # import/claude-plugin-root
 
-$ weft import native --out imported --namespace com.me
+$ mochila import native --out imported --namespace com.me
 exit 0
 -- stdout
 | Imported marketplace "rooted" -> imported/marketplace.yaml
 |   plugin "formatter" -> imported/plugins/formatter (1 component file(s))
 |   plugin "linter" -> imported/tools/linter (1 component file(s))
-|   next: weft build imported
+|   next: mochila build imported
 + work/imported/marketplace.yaml
 | name: rooted
 | owner:
@@ -20,7 +20,7 @@ exit 0
 | description: Format the current file.
 | ---
 | Format it.
-+ work/imported/plugins/formatter/weft.yaml
++ work/imported/plugins/formatter/mochila.yaml
 | name: formatter
 | version: 1.0.0
 | owner:
@@ -34,7 +34,7 @@ exit 0
 | description: Lint the current file.
 | ---
 | Lint it.
-+ work/imported/tools/linter/weft.yaml
++ work/imported/tools/linter/mochila.yaml
 | name: linter
 | version: 1.0.0
 | owner:
@@ -44,12 +44,12 @@ exit 0
 | components:
 |   - command: commands/lint.md
 
-$ weft build imported --target claude --no-harness-check
+$ mochila build imported --target claude --no-harness-check
 exit 0
 -- stdout
-| Built marketplace rooted (2 plugins) -> .weft-out/
+| Built marketplace rooted (2 plugins) -> .mochila-out/
 |   claude: 5 files
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "rooted",
 |   "owner": {
@@ -70,7 +70,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/formatter/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/formatter/.claude-plugin/plugin.json
 | {
 |   "name": "formatter",
 |   "version": "1.0.0",
@@ -79,12 +79,12 @@ exit 0
 |   },
 |   "description": "Formats the code it is given."
 | }
-+ work/.weft-out/claude/plugins/formatter/commands/format.md
++ work/.mochila-out/claude/plugins/formatter/commands/format.md
 | ---
 | description: Format the current file.
 | ---
 | Format it.
-+ work/.weft-out/claude/plugins/linter/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/linter/.claude-plugin/plugin.json
 | {
 |   "name": "linter",
 |   "version": "1.0.0",
@@ -93,7 +93,7 @@ exit 0
 |   },
 |   "description": "Lints the code it is given."
 | }
-+ work/.weft-out/claude/plugins/linter/commands/lint.md
++ work/.mochila-out/claude/plugins/linter/commands/lint.md
 | ---
 | description: Lint the current file.
 | ---

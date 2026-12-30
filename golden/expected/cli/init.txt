@@ -1,13 +1,22 @@
 # cli/init
 
-$ weft init my-plugin --name "My Plugin" --namespace com.test
+$ mochila init my-plugin --name "My Plugin" --namespace com.test
 exit 0
 -- stdout
 | Scaffolded plugin "my-plugin" in <SB>/work/my-plugin
-|   + weft.yaml
+|   + mochila.yaml
 |   + skills/hello/SKILL.md
 |
-| Next: weft validate my-plugin && weft build my-plugin
+| Next: mochila validate my-plugin && mochila build my-plugin
++ work/my-plugin/mochila.yaml
+| name: my-plugin
+| version: 0.1.0
+| owner:
+|   name: Your Name
+|   namespace: com.test
+| description: A Mochila plugin.
+| components:
+|   - skill: skills/hello
 + work/my-plugin/skills/hello/SKILL.md
 | ---
 | name: hello
@@ -15,23 +24,14 @@ exit 0
 | ---
 |
 | When invoked, greet the user warmly and summarize the task at hand.
-+ work/my-plugin/weft.yaml
-| name: my-plugin
-| version: 0.1.0
-| owner:
-|   name: Your Name
-|   namespace: com.test
-| description: A Weft plugin.
-| components:
-|   - skill: skills/hello
 
-$ weft validate my-plugin
+$ mochila validate my-plugin
 exit 0
 -- stdout
 | com.test/my-plugin: valid (1 components)
 
-$ weft init my-plugin --name "My Plugin" --namespace com.test
+$ mochila init my-plugin --name "My Plugin" --namespace com.test
 exit 1
 -- stderr
 |
-| a plugin already exists at <SB>/work/my-plugin/weft.yaml
+| a plugin already exists at <SB>/work/my-plugin/mochila.yaml

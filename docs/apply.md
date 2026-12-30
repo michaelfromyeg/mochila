@@ -1,35 +1,35 @@
-# Harness config: `weft apply`
+# Harness config: `mochila apply`
 
-`weft build` and `weft install` produce harness plugins. `weft apply` is the other
+`mochila build` and `mochila install` produce harness plugins. `mochila apply` is the other
 mode: it writes a plugin straight into each harness's own config files, the way a
-dotfiles repo or a project would by hand, so one `weft.yaml` keeps your skills,
+dotfiles repo or a project would by hand, so one `mochila.yaml` keeps your skills,
 agents, instructions, MCP servers and hooks the same in every harness. It works at
 two scopes: your user config (the default), and a project's.
 
 ```sh
-weft apply ~/code/dotfiles --dry-run   # show every change, write nothing
-weft apply ~/code/dotfiles             # apply it
-weft apply ~/code/dotfiles --target claude,codex
-weft unapply com.me/dots               # remove everything it placed
-weft unapply                           # list the plugins applied here
+mochila apply ~/code/dotfiles --dry-run   # show every change, write nothing
+mochila apply ~/code/dotfiles             # apply it
+mochila apply ~/code/dotfiles --target claude,codex
+mochila unapply com.me/dots               # remove everything it placed
+mochila unapply                           # list the plugins applied here
 ```
 
 ## Project scope
 
 In a repo, `--scope project` writes the project-level files each harness reads
 (`.claude/`, `.mcp.json`, `.codex/`, `.pi/`, `.omp/`, `AGENTS.md`), from a
-`weft.yaml` that usually lives in the same repo:
+`mochila.yaml` that usually lives in the same repo:
 
 ```sh
-weft apply --scope project            # from the repo root
-weft apply --scope project --check    # CI: exit 1 if the files are stale or hand-edited
+mochila apply --scope project            # from the repo root
+mochila apply --scope project --check    # CI: exit 1 if the files are stale or hand-edited
 ```
 
-Commit the generated files along with `.weft/applied.json`. Its paths are relative
-to the repo, and the next apply uses it to remove what `weft.yaml` dropped.
-`.weft/backup/` is gitignored. weft rewrites the ledger on every apply, so exclude
-`.weft/` from formatters (Biome, Prettier) as you would other generated files. This repo
-applies its own `AGENTS.md`, `CLAUDE.md` and Claude hook this way; see its `weft.yaml`.
+Commit the generated files along with `.mochila/applied.json`. Its paths are relative
+to the repo, and the next apply uses it to remove what `mochila.yaml` dropped.
+`.mochila/backup/` is gitignored. mochila rewrites the ledger on every apply, so exclude
+`.mochila/` from formatters (Biome, Prettier) as you would other generated files. This repo
+applies its own `AGENTS.md`, `CLAUDE.md` and Claude hook this way; see its `mochila.yaml`.
 
 When the plugin lives in the repo it configures, skills and Markdown agents and
 commands are placed as relative symlinks to their source (`.claude/skills/review ->
@@ -41,7 +41,7 @@ already covers Claude. A plugin outside the repo is copied, as at the user scope
 
 Instructions go to the repo's `AGENTS.md`, which Codex, pi and omp read, and
 `CLAUDE.md` becomes the one line `@AGENTS.md`, so the text lives in one file. If
-`weft.yaml` points `instructions` at `AGENTS.md`, that file is left as it is.
+`mochila.yaml` points `instructions` at `AGENTS.md`, that file is left as it is.
 Project-scope paths differ from the user table below as follows:
 
 | kind           | Claude Code          | Codex           | Cursor              | pi                | oh-my-pi          | Antigravity         |
@@ -59,26 +59,26 @@ CLI). When the same apply writes those for Claude, Codex, OpenCode or pi, Cursor
 nothing extra, or it would list each skill twice and run each hook twice. Hooks are translated
 to Cursor's event names (`Stop` -> `stop`, `PreToolUse` -> `preToolUse`, ...) and tool
 names in matchers (`Bash` -> `Shell`, `Edit` -> `Write`); `Notification` has no Cursor
-event. Cursor's `.cursor/rules/*.mdc` files are left to you: weft has no equivalent of
+event. Cursor's `.cursor/rules/*.mdc` files are left to you: mochila has no equivalent of
 their glob and description modes.
 
 \*\* Antigravity has no commands, so a command becomes a skill that runs only when you
 type its name. In a project that skill would sit in `.agents/skills`, where Codex,
-Cursor, OpenCode, pi and oh-my-pi would load it as one of theirs, so weft skips it when
+Cursor, OpenCode, pi and oh-my-pi would load it as one of theirs, so mochila skips it when
 the same apply writes for any of them.
 
 ### Text for some harnesses only
 
-[`weft:only` text](authoring.md#text-for-some-harnesses-only) needs a file per harness,
+[`mochila:only` text](authoring.md#text-for-some-harnesses-only) needs a file per harness,
 and in a project most of them read the same `AGENTS.md` and `.agents/skills`:
 
 - When Claude Code's instructions differ from the others', `CLAUDE.md` holds its whole
   text instead of importing `AGENTS.md`. Cursor reads `CLAUDE.md` as well, so it gets
-  Claude Code's text too, and weft says so.
+  Claude Code's text too, and mochila says so.
 - When harnesses that share a file would get different text, the apply fails before
   writing anything.
 - Cursor and Antigravity often read a skill or agent from another harness's directory.
-  They then get that harness's text, and weft says so.
+  They then get that harness's text, and mochila says so.
 - A file with markers can't also be the file harnesses read, so keep the source somewhere
   like `agents/AGENTS.md`. A skill or agent with markers is copied rather than linked.
 
@@ -88,7 +88,7 @@ At the user scope each harness has its own instructions file, so only skills are
 ### One sign-in for every harness
 
 Each harness keeps its own sign-in to a remote MCP server, so five harnesses mean five
-trips through the browser. With `shared_login` weft keeps one for all of them:
+trips through the browser. With `shared_login` mochila keeps one for all of them:
 
 ```yaml
 - mcp: mcp/linear
@@ -96,35 +96,35 @@ trips through the browser. With `shared_login` weft keeps one for all of them:
 ```
 
 ```sh
-weft mcp login https://mcp.linear.app/mcp   # once
-weft apply ~/code/dotfiles
+mochila mcp login https://mcp.linear.app/mcp   # once
+mochila apply ~/code/dotfiles
 ```
 
-`weft apply` then writes each harness an entry that runs `weft mcp connect <url>`, which
+`mochila apply` then writes each harness an entry that runs `mochila mcp connect <url>`, which
 passes messages to the server with the stored sign-in and refreshes it as needed. Nothing
-stays running: each harness starts its own, and they take turns refreshing. `weft mcp
-list` shows the servers you're signed in to, and `weft mcp logout <url>` forgets one on
+stays running: each harness starts its own, and they take turns refreshing. `mochila mcp
+list` shows the servers you're signed in to, and `mochila mcp logout <url>` forgets one on
 this machine (it doesn't revoke the tokens at the server).
 
-- The tokens are in `~/.weft/mcp`, encrypted with a key in the system's keychain (Keychain
+- The tokens are in `~/.mochila/mcp`, encrypted with a key in the system's keychain (Keychain
   on macOS, Credential Manager on Windows, the Secret Service on Linux). Copying the files
   isn't enough to use them, but the sign-in itself is shared: anything running as you can
-  start `weft mcp connect`, and on Windows and Linux it can also ask the keychain for the
+  start `mochila mcp connect`, and on Windows and Linux it can also ask the keychain for the
   key.
-- macOS may ask whether weft can use its key after an update, since it sees a new program.
+- macOS may ask whether mochila can use its key after an update, since it sees a new program.
   Choose "Always Allow".
-- Without a keychain, as in a container or over SSH, `weft mcp login` stops and says so.
+- Without a keychain, as in a container or over SSH, `mochila mcp login` stops and says so.
   `--insecure-storage` keeps that sign-in in a file only you can read, not encrypted.
-- weft must be on the `PATH` each harness starts servers with. An app opened from the Dock
+- mochila must be on the `PATH` each harness starts servers with. An app opened from the Dock
   may not have your shell's.
 - It is for servers at a streamable HTTP URL that take no headers of their own. A server
   that doesn't register clients by itself needs `--client-id`; one that also needs a client
   secret isn't supported.
-- Only `weft apply` does this. A plugin from `weft build` keeps the server's own URL, since
-  whoever installs it may not have weft.
+- Only `mochila apply` does this. A plugin from `mochila build` keeps the server's own URL, since
+  whoever installs it may not have mochila.
 
 A plugin's hooks reach its own files through `${CLAUDE_PLUGIN_ROOT}`, which a harness
-sets only for a plugin it installed. `weft apply` points those commands at the plugin's
+sets only for a plugin it installed. `mochila apply` points those commands at the plugin's
 directory instead: by absolute path for the user and for `--scope local`, and relative
 to the project (`./agents/hooks/guard.sh`) in a project's committed config. The files
 run from where the plugin lives, so keep it there.
@@ -139,14 +139,14 @@ you have access to), a hook only you want. `--scope local` writes a plugin into 
 project's uncommitted config, and `--only` picks the components:
 
 ```sh
-weft apply agents/mcp --scope local --only linear,postgres-localhost
-weft apply agents/mcp --scope local     # later: refresh the same selection
-weft unapply ai.acme/mcp --scope local  # remove them all
+mochila apply agents/mcp --scope local --only linear,postgres-localhost
+mochila apply agents/mcp --scope local     # later: refresh the same selection
+mochila unapply ai.acme/mcp --scope local  # remove them all
 ```
 
-The selection is remembered in `.weft/applied.local.json`, which weft keeps out of git
-(through `.weft/.gitignore`); pass `--only` again to change it. Keep these components in
-their own plugin (here `agents/mcp/weft.yaml`), apart from the one the project scope
+The selection is remembered in `.mochila/applied.local.json`, which mochila keeps out of git
+(through `.mochila/.gitignore`); pass `--only` again to change it. Keep these components in
+their own plugin (here `agents/mcp/mochila.yaml`), apart from the one the project scope
 applies.
 
 | kind           | Claude Code                                           | Codex, Cursor, pi, oh-my-pi, Antigravity |
@@ -183,19 +183,19 @@ project's own skills, agents and commands (the project column of each adapter, s
 projects and nowhere else, in every harness, including the ones with no setting to turn
 a user-level skill off per project.
 
-- What weft places is kept out of git by a `.gitignore` beside it, so it never shows in
+- What mochila places is kept out of git by a `.gitignore` beside it, so it never shows in
   `git status`: a skill's directory gets its own (`*`), and an agent or command gets a
   line in its directory's `.gitignore`. That outranks a repository `.gitignore` that
   re-includes committed skills (`!.agents/skills/**`), which `.git/info/exclude`
-  doesn't. If that directory's `.gitignore` is committed, weft skips the component
+  doesn't. If that directory's `.gitignore` is committed, mochila skips the component
   rather than edit it.
-- A file git tracks there is never overwritten: weft skips it and says so.
+- A file git tracks there is never overwritten: mochila skips it and says so.
 - A project not on this machine is skipped without a message, so one plugin serves
   machines with and without it. One that exists but isn't a git checkout is reported.
-- The placements are recorded in the user ledger (`~/.weft/applied.json`) by absolute
+- The placements are recorded in the user ledger (`~/.mochila/applied.json`) by absolute
   path, so dropping a project or the component removes them on the next apply.
-- weft places files only when it runs: a worktree created later gets the component on
-  the next `weft apply`. Run it from your worktree tool's post-create hook to have new
+- mochila places files only when it runs: a worktree created later gets the component on
+  the next `mochila apply`. Run it from your worktree tool's post-create hook to have new
   worktrees covered right away.
 - Project and local applies skip these components, and plugin builds ignore the field.
 
@@ -204,7 +204,7 @@ A `settings` component (see [authoring.md](authoring.md#settings-components)) wr
 the permission mode and rules, model, effort, env and attribution into each harness's
 own settings. A value is written only where the harness means the same thing, or
 something stricter; anything else is skipped and reported with the reason
-(`weft apply` prints it), never mapped to something looser.
+(`mochila apply` prints it), never mapped to something looser.
 
 | mode           | Claude Code `permissions.defaultMode` | Codex `config.toml` | Cursor CLI `approvalMode` | oh-my-pi `tools.approvalMode` | Antigravity |
 |----------------|---------------------------|----------------------------------------------------|----------------|---------------|-------------|
@@ -239,7 +239,7 @@ Where each harness keeps them:
 - oh-my-pi: `config.yml` `tools.approvalMode`, `bash.patterns` (deny first, as the
   first match wins), `tools.approval.mcp__<server>_<tool>`, `modelRoles.default`,
   `defaultThinkingLevel`.
-- OpenCode: the `permission` object in weft's `opencode.json`, written whole so
+- OpenCode: the `permission` object in mochila's `opencode.json`, written whole so
   its order is the rule order (OpenCode applies the last matching rule): the mode first
   (`ask` is `"*": "ask"` with reads allowed, `accept-edits` also allows edits, `bypass`
   is `"*": "allow"`; there's no `auto`), then allow, ask and deny rules. Commands go to
@@ -247,7 +247,7 @@ Where each harness keeps them:
   `.env`; absolute paths are skipped), MCP tools to `<server>_<tool>`. Domains are
   skipped (OpenCode's `webfetch` takes no pattern), as are effort, env and attribution.
   `model.opencode` is written as `model` (`provider/model`). OpenCode 2 also has a
-  native `permissions` list; weft writes the V1 `permission` object, which both versions
+  native `permissions` list; mochila writes the V1 `permission` object, which both versions
   read.
 - Antigravity: `~/.gemini/antigravity-cli/settings.json`, user scope only. Path rules
   that are globs and allowed domains are skipped, since Antigravity would match whole
@@ -273,8 +273,8 @@ its own tool names, only its own model tiers, and only the hook events it has
 that holds `hooks.json`, not in the project, so a hook that needs the project should use
 `$CLAUDE_PROJECT_DIR`.
 
-Antigravity's hooks also get different JSON on stdin and answer in different JSON, so weft
-runs each one through a small script (`weft-hooks/<plugin>.sh`, next to `hooks.json`; it
+Antigravity's hooks also get different JSON on stdin and answer in different JSON, so mochila
+runs each one through a small script (`mochila-hooks/<plugin>.sh`, next to `hooks.json`; it
 needs `sh` and `awk`). A hook written for Claude Code then works as it does there:
 
 - It gets `tool_name` and `tool_input` (for `Bash`, `Read`, `Write` and `Edit`, with
@@ -286,7 +286,7 @@ needs `sh` and `awk`). A hook written for Claude Code then works as it does ther
 
 What a `PostToolUse` hook prints is ignored, a changed input (`updatedInput`) is too, and a
 matcher for MCP tools (`mcp__...`) doesn't match. On Windows, Antigravity runs hooks with
-`cmd.exe`, so `weft apply` writes the command as it is: a guard doesn't block there.
+`cmd.exe`, so `mochila apply` writes the command as it is: a guard doesn't block there.
 
 A component a harness has no place for is skipped and listed with `--verbose`.
 Notable gaps: Codex, pi and Antigravity don't speak SSE MCP servers; pi and omp hooks are
@@ -297,8 +297,8 @@ on Windows.
 
 ## OpenCode
 
-OpenCode has no plugin system to install into, so `weft apply` is how a plugin reaches
-it (`weft install` skips it and says so).
+OpenCode has no plugin system to install into, so `mochila apply` is how a plugin reaches
+it (`mochila install` skips it and says so).
 
 | kind           | user scope                            | project scope                |
 |----------------|---------------------------------------|------------------------------|
@@ -311,20 +311,20 @@ it (`weft install` skips it and says so).
 Skills share the `.agents/skills` path with Codex and pi. Agents and commands keep only
 the frontmatter OpenCode reads (`description`, and `mode: subagent` for an agent): a
 Claude Code `tools` list or model id means something else there. MCP servers go in an
-`opencode.json` weft owns; OpenCode merges it with an `opencode.jsonc` beside it, so a
+`opencode.json` mochila owns; OpenCode merges it with an `opencode.jsonc` beside it, so a
 commented config of yours is never rewritten. OpenCode has no command hooks; settings
 are covered under [Settings](#settings).
 
 ## Harness versions
 
 Apply runs each harness's version command (`claude --version`, `cursor-agent --version`,
-`agy --version`, ...) and compares it with the range weft's formats for that harness
+`agy --version`, ...) and compares it with the range mochila's formats for that harness
 were verified against. `--verbose` lists what it found.
 
 - Not installed: everything is still written, so a fresh machine is configured
   before the agent's first launch.
 - Outside the verified range: a warning. The config is still written, but the
-  harness may have moved its format since weft was last checked against it.
+  harness may have moved its format since mochila was last checked against it.
 - Older than a component needs (e.g. pi's `mcp.json` arrived in 0.99.0): that one
   placement is skipped and reported, and removed if an earlier apply placed it.
 - `--strict` turns both into errors and writes nothing (useful in CI).
@@ -337,16 +337,16 @@ version-printing CLI, so it isn't checked.
 ## Ownership
 
 Shared config files (`~/.claude.json`, `config.toml`, `settings.json`) are also
-written by the harness and by you, so weft edits only what it owns there: one
+written by the harness and by you, so mochila edits only what it owns there: one
 `mcpServers.<name>` key, one `[mcp_servers.<name>]` table, one hook group. Everything
 else, including TOML comments, is left as it was.
 
-Every placement is recorded in `.weft/applied.json` (under `~` or the project),
+Every placement is recorded in `.mochila/applied.json` (under `~` or the project),
 keyed by plugin id. On the next
 apply, anything the plugin no longer declares is removed: a deleted skill's files, a
-dropped MCP server's key. Weft never removes what it didn't place, and if you edited a
-file or value since weft wrote it, it is left in place and reported as `keep`.
+dropped MCP server's key. Mochila never removes what it didn't place, and if you edited a
+file or value since mochila wrote it, it is left in place and reported as `keep`.
 
-The first apply may replace files weft didn't place (say, a skill an older script
-copied). Those are backed up under `.weft/backup/` first. Two plugins placing the
+The first apply may replace files mochila didn't place (say, a skill an older script
+copied). Those are backed up under `.mochila/backup/` first. Two plugins placing the
 same file or key is an error, not a silent takeover.

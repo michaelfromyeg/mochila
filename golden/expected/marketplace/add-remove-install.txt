@@ -1,6 +1,6 @@
 # marketplace/add-remove-install
 
-$ weft marketplace add github:acme/tools
+$ mochila marketplace add github:acme/tools
 exit 0
 -- stdout
 | Registering marketplace github:acme/tools:
@@ -14,7 +14,7 @@ exit 0
 | cursor-agent plugin marketplace add https://github.com/acme/tools.git
 | copilot plugin marketplace add acme/tools
 
-$ weft marketplace add ./local-mkt --target claude
+$ mochila marketplace add ./local-mkt --target claude
 exit 0
 -- stdout
 | Registering marketplace ./local-mkt:
@@ -26,7 +26,7 @@ exit 0
 | copilot plugin marketplace add acme/tools
 | claude plugin marketplace add ./local-mkt
 
-$ weft marketplace install lint@acme-tools
+$ mochila marketplace install lint@acme-tools
 exit 0
 -- stdout
 | Installing lint from acme-tools:
@@ -44,7 +44,7 @@ exit 0
 | codex plugin add lint@acme-tools
 | copilot plugin install lint@acme-tools
 
-$ weft marketplace install lint --marketplace acme-tools --target codex
+$ mochila marketplace install lint --marketplace acme-tools --target codex
 exit 0
 -- stdout
 | Installing lint from acme-tools:
@@ -60,7 +60,7 @@ exit 0
 | copilot plugin install lint@acme-tools
 | codex plugin add lint@acme-tools
 
-$ weft marketplace remove acme-tools
+$ mochila marketplace remove acme-tools
 exit 0
 -- stdout
 | Removing marketplace acme-tools:

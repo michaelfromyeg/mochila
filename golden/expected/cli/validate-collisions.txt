@@ -1,6 +1,6 @@
 # cli/validate-collisions
 
-$ weft validate plugin
+$ mochila validate plugin
 exit 1
 -- stderr
 |   error components.review: ambiguous component name "review": com.me/collide:review vs com.me/collide:review vs com.me/collide:review; qualify or choose which keeps the bare alias

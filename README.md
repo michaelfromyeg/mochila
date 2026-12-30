@@ -1,7 +1,8 @@
-# Weft
+# Mochila
 
-> **weft** /wɛft/ _(n.)_ — in weaving, the thread carried across and woven through all the
-> warp threads to make the cloth. Here: one capability, woven across every coding-agent harness.
+> **mochila** /moʊˈtʃiːlə/ _(n.)_: the leather cover that carried the Pony Express mail. At each
+> station the rider pulled it off one horse and threw it over the next. Here: one plugin,
+> packed once, that fits every coding-agent harness.
 
 A cross-harness agent-plugin framework: author once, compile to every coding-agent
 harness, with built-in evals and trust.
@@ -14,11 +15,11 @@ Shipping one capability to all of them today means hand-writing several manifest
 submitting to several catalogs, and keeping versions in sync by hand, with no standard
 way to test a component or signal that it is trustworthy.
 
-Weft is a compiler plus conventions (not a hosted platform) that fixes this:
+Mochila is a compiler plus conventions (not a hosted platform) that fixes this:
 
 - You author a plugin once, in each component's most upstream-standard format
   (`SKILL.md`, MCP `server.json`, ...).
-- `weft build` compiles the plugin to every harness's native manifests and the
+- `mochila build` compiles the plugin to every harness's native manifests and the
   marketplace catalog, with no hand-written JSON.
 - Distribution stays git-first. An optional metadata-only index can federate
   existing marketplaces (notably the official MCP Registry).
@@ -28,33 +29,33 @@ Weft is a compiler plus conventions (not a hosted platform) that fixes this:
 ## Install
 
 ```sh
-brew install michaelfromyeg/tap/weft    # macOS and Linux; one small static binary
+brew install michaelfromyeg/tap/mochila    # macOS and Linux; one small static binary
 ```
 
-On Windows, download `weft-<version>-windows-x64.zip` from the
-[releases](https://github.com/michaelfromyeg/weft/releases) and put `weft.exe` on your
+On Windows, download `mochila-<version>-windows-x64.zip` from the
+[releases](https://github.com/michaelfromyeg/mochila/releases) and put `mochila.exe` on your
 PATH. Every platform's binary is there too, or build from source with
-`cargo install --path crates/weft`.
+`cargo install --path crates/mochila`.
 
 ## Quickstart
 
 ```sh
-weft init my-plugin              # scaffold weft.yaml + a sample skill
-weft validate my-plugin          # static validation (the "valid" badge)
-weft build my-plugin --out out   # compile to every harness's plugin format
-weft install my-plugin           # install it into each harness on this machine
-weft apply my-plugin             # or write it straight into each harness's config
+mochila init my-plugin              # scaffold mochila.yaml + a sample skill
+mochila validate my-plugin          # static validation (the "valid" badge)
+mochila build my-plugin --out out   # compile to every harness's plugin format
+mochila install my-plugin           # install it into each harness on this machine
+mochila apply my-plugin             # or write it straight into each harness's config
 ```
 
-To work on weft itself, see [AGENTS.md](AGENTS.md):
+To work on mochila itself, see [AGENTS.md](AGENTS.md):
 
 ```sh
-cargo run -p weft -- validate fixtures/sample-plugin
+cargo run -p mochila -- validate fixtures/sample-plugin
 ```
 
 ## Verified harnesses
 
-`weft eval fixtures/eval-probe` runs a probe plugin against each harness installed
+`mochila eval fixtures/eval-probe` runs a probe plugin against each harness installed
 here. The probe has a skill, an MCP server, a hook, a subagent and a command, and each
 holds a value the model can only get by loading it. This is the result with the
 harnesses signed in (Dec 2026).
@@ -71,24 +72,24 @@ harnesses signed in (Dec 2026).
 1. Codex removed custom commands in 0.118.
 2. OpenCode has no command hooks; its plugins are JavaScript modules.
 3. OpenCode 2 can't run a command headlessly, so this case reports UNTESTED. It passed
-   with OpenCode 1.19.6, which `weft eval` no longer runs.
+   with OpenCode 1.19.6, which `mochila eval` no longer runs.
 
 Each run loads only the component under test, without touching the harness's config:
 `--plugin-dir` for Claude Code, Cursor and Copilot, `OPENCODE_CONFIG_DIR` for OpenCode,
-a project's `.agents/plugins/` for Antigravity, and `weft apply --scope project` for
+a project's `.agents/plugins/` for Antigravity, and `mochila apply --scope project` for
 Codex, which has no per-run plugin flag. See [docs/authoring.md](docs/authoring.md#casesyaml-evals).
 
 ## Performance
 
-weft is one static binary: a command takes a few milliseconds. Measured with
+mochila is one static binary: a command takes a few milliseconds. Measured with
 [hyperfine](https://github.com/sharkdp/hyperfine) on an Apple M6 (Dec 2026):
 
 | Command | Time | Peak memory |
 |---|---|---|
-| `weft --version` | 1 ms | 3 MiB |
-| `weft validate` (the sample plugin) | 2 ms | 6 MiB |
-| `weft build` (the sample plugin, 10 targets) | 4 ms | 7 MiB |
-| `weft import` (EveryInc/every-marketplace) | 41 ms | 14 MiB |
+| `mochila --version` | 1 ms | 3 MiB |
+| `mochila validate` (the sample plugin) | 2 ms | 6 MiB |
+| `mochila build` (the sample plugin, 10 targets) | 4 ms | 7 MiB |
+| `mochila import` (EveryInc/every-marketplace) | 41 ms | 14 MiB |
 
 Building whole marketplaces for all 10 targets:
 
@@ -98,14 +99,14 @@ Building whole marketplaces for all 10 targets:
 | EveryInc/every-marketplace | 1 | 5,200 | 0.38 s | 81 MiB |
 | anthropics/claude-plugins-community (9 targets, before Antigravity) | 2,280 | 493,000 | 70 s | 1.3 GiB |
 
-Nearly all of the community catalog's plugins live in their own repositories. weft fetches
+Nearly all of the community catalog's plugins live in their own repositories. mochila fetches
 and compiles them 8 at a time and writes each plugin's files as soon as it is compiled,
 so memory stays bounded; the time above is with those repositories already cached, and
 is mostly refetching the ones that aren't pinned to a commit.
 
 ## Tested on real marketplaces
 
-Each of these was imported with `weft import`, checked with `weft validate`, built for
+Each of these was imported with `mochila import`, checked with `mochila validate`, built for
 all 9 targets, and the result checked by the harnesses themselves: `claude plugin
 validate` (Claude Code 2.1.332) on the Claude output, `codex plugin marketplace add`
 (Codex 0.175) on the Codex output, and `copilot plugin marketplace add` (Copilot CLI
@@ -150,20 +151,20 @@ characters).
 2. Codex refuses the catalog's own name, `openai-curated`, as reserved for OpenAI.
 3. Claude Code rejects some of the catalog's plugin names (`claude-*` is reserved for
    Anthropic) in the original too; everything else validates.
-4. Claude Code rejects the original catalog; it accepts weft's build of it.
-5. Its LSP servers have no equivalent in other harnesses; weft reports them.
+4. Claude Code rejects the original catalog; it accepts mochila's build of it.
+5. Its LSP servers have no equivalent in other harnesses; mochila reports them.
 6. Copilot won't add a second marketplace named `awesome-copilot`, its built-in default,
-   so it refuses the original too; Claude Code and Codex accept weft's build.
+   so it refuses the original too; Claude Code and Codex accept mochila's build.
 
 ## Documentation
 
 - [Concepts](docs/concepts.md): start here, plugin vs marketplace.
 - [Demo](docs/demo.md): real-world use cases, end to end (`bash examples/demo.sh`).
 - [Getting started](docs/getting-started.md): a full CLI walkthrough.
-- [CLI reference](docs/cli.md): a generated map of every command (`weft docs`).
+- [CLI reference](docs/cli.md): a generated map of every command (`mochila docs`).
 - [Architecture](docs/architecture.md): the compile pipeline, modules, and the adapter seam.
-- [Harness config](docs/apply.md): `weft apply`, one source for every harness's skills, agents, MCP servers and hooks, in your user config or a project.
-- [Authoring plugins](docs/authoring.md): the `weft.yaml` / `marketplace.yaml` / `cases.yaml` reference.
+- [Harness config](docs/apply.md): `mochila apply`, one source for every harness's skills, agents, MCP servers and hooks, in your user config or a project.
+- [Authoring plugins](docs/authoring.md): the `mochila.yaml` / `marketplace.yaml` / `cases.yaml` reference.
 - [Writing an adapter](docs/writing-adapters.md): adding a harness.
 - [Harness research](docs/harness-research.md): verified facts per harness (mid-2026).
 
@@ -171,7 +172,7 @@ characters).
 
 ```
 crates/
-  weft/            the `weft` CLI and library
+  mochila/            the `mochila` CLI and library
     src/schema/      the manifests: validation, JSON Schema export
     src/core/        compile pipeline, resolver, deps, secrets, lockfile, signing,
                      managed mode, namespacing, apply
@@ -182,7 +183,7 @@ crates/
     src/cli/         the command line
   xtask/           golden-corpus runner, JSON Schema emitter
 golden/            end-to-end cases and their expected output
-npm/weft-schema/   the JSON Schemas, published to npm for $schema URLs
+npm/mochila-schema/   the JSON Schemas, published to npm for $schema URLs
 fixtures/
   sample-plugin/                      end-to-end test plugin (1 skill + 1 mcp + evals)
   sample-marketplace/                 a 2-plugin marketplace
@@ -192,7 +193,7 @@ examples/
 
 ## Toolchain
 
-Rust (one crate, `crates/weft`), with clap, serde_json and saphyr. The golden corpus in
+Rust (one crate, `crates/mochila`), with clap, serde_json and saphyr. The golden corpus in
 `golden/` checks every command end to end.
 
 ## License

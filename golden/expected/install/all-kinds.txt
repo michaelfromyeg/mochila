@@ -1,6 +1,6 @@
 # install/all-kinds
 
-$ weft install plugin --all --target claude,codex,cursor,copilot,opencode
+$ mochila install plugin --all --target claude,codex,cursor,copilot,opencode
 exit 0
 -- stdout
 |
@@ -13,19 +13,19 @@ exit 0
 |
 | Installed com.example/all-kinds@1.0.0 (project)
 |   8 artifacts placed
-|   lockfile: <SB>/work/weft.lock
+|   lockfile: <SB>/work/mochila.lock
 -- stderr
-| skipped codex: Codex installs plugins for the user only; use --scope user, or `weft apply --scope project` for a project's config
-| skipped cursor: Cursor loads local plugins for the user only; use --scope user, or `weft apply --scope project` for a project's config
+| skipped codex: Codex installs plugins for the user only; use --scope user, or `mochila apply --scope project` for a project's config
+| skipped cursor: Cursor loads local plugins for the user only; use --scope user, or `mochila apply --scope project` for a project's config
 | skipped copilot: Copilot installs plugins for the user only; use --scope user
-| skipped opencode: OpenCode has no plugins to install; use `weft apply`, which writes the plugin into OpenCode's config
-| claude: its CLI isn't on PATH; to finish, run `claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/all-kinds --scope local`
-| claude: its CLI isn't on PATH; to finish, run `claude plugin install all-kinds@weft-all-kinds --scope local`
-+ work/.weft/marketplaces/.gitignore
+| skipped opencode: OpenCode has no plugins to install; use `mochila apply`, which writes the plugin into OpenCode's config
+| claude: its CLI isn't on PATH; to finish, run `claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/all-kinds --scope local`
+| claude: its CLI isn't on PATH; to finish, run `claude plugin install all-kinds@mochila-all-kinds --scope local`
++ work/.mochila/marketplaces/.gitignore
 | *
-+ work/.weft/marketplaces/claude/all-kinds/.claude-plugin/marketplace.json
++ work/.mochila/marketplaces/claude/all-kinds/.claude-plugin/marketplace.json
 | {
-|   "name": "weft-all-kinds",
+|   "name": "mochila-all-kinds",
 |   "owner": {
 |     "name": "Test"
 |   },
@@ -39,7 +39,7 @@ exit 0
 |   ],
 |   "description": "One component of every kind, each declaring an eval, to prove eval coverage."
 | }
-+ work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/.claude-plugin/plugin.json
++ work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/.claude-plugin/plugin.json
 | {
 |   "name": "all-kinds",
 |   "version": "1.0.0",
@@ -57,41 +57,41 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/agents/demo-agent.md
++ work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/agents/demo-agent.md
 | ---
 | name: demo-agent
 | description: A demo sub-agent used to prove that agent evals run end to end.
 | ---
 | You are a demo agent. Reply DONE.
-+ work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/commands/demo-command.md
++ work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/commands/demo-command.md
 | ---
 | name: demo-command
 | description: A demo slash command used to prove that command evals run.
 | ---
 | Print the word DEMO.
-+ work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-hook.sh (executable)
++ work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-hook.sh (executable)
 | #!/bin/sh
 | # A demo hook; an eval exercises it via setup+verify (hooks are event-driven, not prompt-driven).
 | echo "hook-ran" > "${1:-hook.marker}"
-+ work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-pass.sh (executable)
++ work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-pass.sh (executable)
 | #!/bin/sh
 | echo "passthrough-ran" > "${1:-pass.marker}"
-+ work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/mcp/demo-mcp/server.json
++ work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/mcp/demo-mcp/server.json
 | {
 |   "name": "com.example/demo-mcp",
 |   "description": "A demo MCP server used to prove mcp evals run.",
 |   "version": "1.0.0",
 |   "packages": [{ "registryType": "npm", "identifier": "demo-mcp", "version": "1.0.0" }]
 | }
-+ work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/skills/demo-skill/SKILL.md
++ work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/skills/demo-skill/SKILL.md
 | ---
 | name: demo-skill
 | description: A demo skill used to prove that skill evals run end to end.
 | ---
 | When asked, reply with the word DEMO.
-+ work/weft.lock
++ work/mochila.lock
 | {
-|   "weftVersion": "2.6.0",
+|   "mochilaVersion": "2.6.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -116,7 +116,7 @@ exit 0
 |       "component": "com.example/all-kinds:demo-skill",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/skills/demo-skill/SKILL.md",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/skills/demo-skill/SKILL.md",
 |       "hash": "63f836c91556e03918b4900d20d08981eb7d75a58a1f0132fcddaef86bedff47",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -126,7 +126,7 @@ exit 0
 |       "component": "com.example/all-kinds:demo-mcp",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/mcp/demo-mcp/server.json",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/mcp/demo-mcp/server.json",
 |       "hash": "19d64f238b5c95f41a7487e2170793e5c6a89390ca3b8817a55a6062ae32e135",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -136,7 +136,7 @@ exit 0
 |       "component": "com.example/all-kinds:demo-agent",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/agents/demo-agent.md",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/agents/demo-agent.md",
 |       "hash": "c2728970861f767b0bbf571a7169a43d1d7e15646ad954e2a997f4ccab132480",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -146,7 +146,7 @@ exit 0
 |       "component": "com.example/all-kinds:demo-command",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/commands/demo-command.md",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/commands/demo-command.md",
 |       "hash": "40863decdfef31b1f81e5b35d020162936949d4580a727d26812c0d22947edc8",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -156,7 +156,7 @@ exit 0
 |       "component": "com.example/all-kinds:hooks/demo-hook.sh",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-hook.sh",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-hook.sh",
 |       "hash": "14eaa9d6824a969d9ce5419ac5e1e47b4152456582e9dc3c9a33be33082dbef6",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -166,7 +166,7 @@ exit 0
 |       "component": "com.example/all-kinds:demo-pass",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-pass.sh",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/hooks/demo-pass.sh",
 |       "hash": "01ee4e1bc43246ec6544c11ea108700c09cad1d3cd08693899a08f49a027d6e8",
 |       "placement": "marketplace",
 |       "enabled": false
@@ -176,7 +176,7 @@ exit 0
 |       "component": "com.example/all-kinds",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/plugins/all-kinds/.claude-plugin/plugin.json",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/plugins/all-kinds/.claude-plugin/plugin.json",
 |       "hash": "25b92ca317d325b8ffb2c4cd6edc70de01226a46255c1fdf106c625d02a43611",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -186,8 +186,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/all-kinds/.claude-plugin/marketplace.json",
-|       "hash": "45bed013f3fd66bd68985224620d46f6eae0c4117754da99ecbf214ed23d2a3a",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/all-kinds/.claude-plugin/marketplace.json",
+|       "hash": "b67e749d2e8e9d6f02df2bf06665be1be2cd92af99609a391d23fd314ce81873",
 |       "placement": "marketplace",
 |       "enabled": true
 |     }

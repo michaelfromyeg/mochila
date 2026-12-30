@@ -1,12 +1,12 @@
 # index/index-git-plugin
 
-$ weft index a
+$ mochila index a
 exit 0
 -- stdout
 | Wrote index (1 plugins) -> index.json
 + work/index.json
 | {
-|   "schema": "weft.index/1",
+|   "schema": "mochila.index/1",
 |   "plugins": [
 |     {
 |       "id": "com.acme/sample-plugin",
@@ -15,7 +15,7 @@ exit 0
 |         {
 |           "version": "0.1.0",
 |           "ref": "main",
-|           "sha": "7de3e2ca1150537b6c6f58a198d65009562035c0",
+|           "sha": "0d0bcfe3e77e01a6b304a2ff88040937417814fa",
 |           "badges": [
 |             "valid"
 |           ],

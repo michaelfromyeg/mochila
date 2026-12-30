@@ -4,9 +4,9 @@ node_modules/
 packages/
 *.log
 
-# Weft build output / local install artifacts in test sandboxes
-.weft-out/
-.weft-sandbox/
+# Mochila build output / local install artifacts in test sandboxes
+.mochila-out/
+.mochila-sandbox/
 
 # never commit resolved secrets
 .env
@@ -14,15 +14,15 @@ packages/
 !.env.example
 
 # generated JSON schemas (cargo xtask schemas)
-npm/weft-schema/dist/
+npm/mochila-schema/dist/
 
 # fixture install artifacts (never commit; machine-specific paths)
-fixtures/**/weft.lock
-fixtures/**/.weft/
-fixtures/**/weft.sig
-fixtures/**/weft.pub
+fixtures/**/mochila.lock
+fixtures/**/.mochila/
+fixtures/**/mochila.sig
+fixtures/**/mochila.pub
 
 # marketplace install artifacts (written when installing the repo's own marketplace)
-marketplace/**/weft.lock
-marketplace/**/.weft/
+marketplace/**/mochila.lock
+marketplace/**/.mochila/
 /target

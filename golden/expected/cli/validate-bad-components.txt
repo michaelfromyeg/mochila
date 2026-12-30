@@ -1,6 +1,6 @@
 # cli/validate-bad-components
 
-$ weft validate plugin
+$ mochila validate plugin
 exit 1
 -- stderr
 |   error components[0].skill: SKILL.md frontmatter is missing `name`

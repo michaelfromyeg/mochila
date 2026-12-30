@@ -1,6 +1,6 @@
 # apply/settings-passthrough-leaves
 
-$ weft apply p --target claude,codex
+$ mochila apply p --target claude,codex
 exit 0
 -- stdout
 |   set    ~/.claude/settings.json editorMode
@@ -30,7 +30,7 @@ exit 0
 |
 | [tui.keymap.composer]
 | undo = [ "ctrl-shift-z", "alt-z" ]
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -98,12 +98,12 @@ exit 0
 |   }
 | }
 
-$ weft apply p --target claude,codex
+$ mochila apply p --target claude,codex
 exit 0
 -- stdout
 | com.me/pass: made 0 change(s)
 
-$ weft unapply com.me/pass
+$ mochila unapply com.me/pass
 exit 0
 -- stdout
 |   unset  ~/.claude/settings.json editorMode
@@ -125,7 +125,7 @@ exit 0
 |
 | [tui.model_availability_nux]
 | "gpt-6.1-sol" = 4
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {}

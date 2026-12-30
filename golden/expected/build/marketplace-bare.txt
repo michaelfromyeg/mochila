@@ -1,6 +1,6 @@
 # build/marketplace-bare
 
-$ weft build mkt --target claude --out mkt --bare --no-harness-check
+$ mochila build mkt --target claude --out mkt --bare --no-harness-check
 exit 0
 -- stdout
 | Built marketplace acme-tools (2 plugins) -> mkt/
@@ -61,7 +61,7 @@ exit 0
 |   }
 | }
 
-$ weft build mkt --target claude --out mkt --bare --check --no-harness-check
+$ mochila build mkt --target claude --out mkt --bare --check --no-harness-check
 exit 0
 -- stdout
 | mkt is up to date (5 files)

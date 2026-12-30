@@ -21,7 +21,7 @@ $ sh: git -C ../home/code/app worktree add -q ../app.feature -b feature
 + home/code/app.feature/README.md
 | app
 
-$ weft apply scoped --target claude,codex,opencode
+$ mochila apply scoped --target claude,codex,opencode
 exit 0
 -- stdout
 |   write  ~/code/app/.claude/skills/review/SKILL.md
@@ -43,11 +43,11 @@ exit 0
 | com.me/scoped: made 16 change(s)
 -- stderr
 |   skip   com.me/scoped:review for claude: projects: ~/code/plain isn't a git checkout
-|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app; weft won't overwrite it
-|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app.feature; weft won't overwrite it
+|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app; mochila won't overwrite it
+|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app.feature; mochila won't overwrite it
 |   skip   com.me/scoped:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
-|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app, so weft can't keep .opencode/agents/reviewer.md out of git
-|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app.feature, so weft can't keep .opencode/agents/reviewer.md out of git
+|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app, so mochila can't keep .opencode/agents/reviewer.md out of git
+|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app.feature, so mochila can't keep .opencode/agents/reviewer.md out of git
 + home/.claude/commands/ship.md
 | Ship it.
 + home/.config/opencode/commands/ship.md
@@ -55,7 +55,7 @@ exit 0
 | {}
 | ---
 | Ship it.
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -256,24 +256,24 @@ exit 0
 | Review the diff.
 | """
 
-$ weft apply scoped --target claude,codex,opencode --check
+$ mochila apply scoped --target claude,codex,opencode --check
 exit 0
 -- stdout
 | com.me/scoped: would make 0 change(s)
 -- stderr
 |   skip   com.me/scoped:review for claude: projects: ~/code/plain isn't a git checkout
-|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app; weft won't overwrite it
-|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app.feature; weft won't overwrite it
+|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app; mochila won't overwrite it
+|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app.feature; mochila won't overwrite it
 |   skip   com.me/scoped:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
-|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app, so weft can't keep .opencode/agents/reviewer.md out of git
-|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app.feature, so weft can't keep .opencode/agents/reviewer.md out of git
+|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app, so mochila can't keep .opencode/agents/reviewer.md out of git
+|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app.feature, so mochila can't keep .opencode/agents/reviewer.md out of git
 
 $ sh: git -C ../home/code/app status --porcelain --untracked-files=all > ../tmp/status
 > git -C ../home/code/app.feature status --porcelain --untracked-files=all >> ../tmp/status
 > test ! -s ../tmp/status
 
-$ sh: sed -i.bak '/skill: skills\/review/,/projects:/d' scoped/weft.yaml && rm scoped/weft.yaml.bak
-~ work/scoped/weft.yaml
+$ sh: sed -i.bak '/skill: skills\/review/,/projects:/d' scoped/mochila.yaml && rm scoped/mochila.yaml.bak
+~ work/scoped/mochila.yaml
 | name: scoped
 | version: "1.0.0"
 | owner: { name: Me, namespace: com.me }
@@ -283,7 +283,7 @@ $ sh: sed -i.bak '/skill: skills\/review/,/projects:/d' scoped/weft.yaml && rm s
 |     projects: [~/code/app]
 |   - command: commands/ship.md
 
-$ weft apply scoped --target claude,codex,opencode
+$ mochila apply scoped --target claude,codex,opencode
 exit 0
 -- stdout
 |   delete ~/code/app/.claude/skills/review/SKILL.md
@@ -296,12 +296,12 @@ exit 0
 |   delete ~/code/app.feature/.agents/skills/review/.gitignore
 | com.me/scoped: made 8 change(s)
 -- stderr
-|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app; weft won't overwrite it
-|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app.feature; weft won't overwrite it
+|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app; mochila won't overwrite it
+|   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app.feature; mochila won't overwrite it
 |   skip   com.me/scoped:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
-|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app, so weft can't keep .opencode/agents/reviewer.md out of git
-|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app.feature, so weft can't keep .opencode/agents/reviewer.md out of git
-~ home/.weft/applied.json
+|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app, so mochila can't keep .opencode/agents/reviewer.md out of git
+|   skip   com.me/scoped:reviewer for opencode: .opencode/agents/.gitignore is committed in <SB>/home/code/app.feature, so mochila can't keep .opencode/agents/reviewer.md out of git
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -392,7 +392,7 @@ exit 0
 - home/code/app/.claude/skills/review/.gitignore
 - home/code/app/.claude/skills/review/SKILL.md
 
-$ weft unapply com.me/scoped
+$ mochila unapply com.me/scoped
 exit 0
 -- stdout
 |   delete ~/.claude/commands/ship.md
@@ -406,7 +406,7 @@ exit 0
 | com.me/scoped: 8 change(s)
 - home/.claude/commands/ship.md
 - home/.config/opencode/commands/ship.md
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {}

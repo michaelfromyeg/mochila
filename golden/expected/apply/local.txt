@@ -1,6 +1,6 @@
 # apply/local
 
-$ weft apply --scope local --only postgres,format --target claude,codex,cursor,pi
+$ mochila apply --scope local --only postgres,format --target claude,codex,cursor,pi
 exit 0
 -- stdout
 |   add    .claude/settings.local.json hooks.PostToolUse
@@ -50,10 +50,10 @@ exit 0
 | [mcp_servers.postgres]
 | command = "npx"
 | args = [ "-y", "@acme/postgres-mcp@0.3.0" ]
-+ work/repo/.weft/.gitignore
++ work/repo/.mochila/.gitignore
 | backup/
 | applied.local.json
-+ work/repo/.weft/applied.local.json
++ work/repo/.mochila/applied.local.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -132,7 +132,7 @@ exit 0
 |   }
 | }
 
-$ weft apply --scope local
+$ mochila apply --scope local
 exit 0
 -- stdout
 | com.acme/repo: made 0 change(s)
@@ -142,14 +142,14 @@ exit 0
 |   skip   com.acme/repo:postgres for pi: .pi/mcp.json isn't git-ignored, so a per-developer change would be committed
 |   skip   com.acme/repo:postgres for omp: .omp/mcp.json isn't git-ignored, so a per-developer change would be committed
 
-$ weft apply --scope local --only nope
+$ mochila apply --scope local --only nope
 exit 1
 -- stderr
 |
 | unknown component:
 |   error only: no component named nope; available: AGENTS, frontend/AGENTS, infra/AGENTS, lint, test-runner, planner, format, postgres, settings
 
-$ weft unapply com.acme/repo --scope local
+$ mochila unapply com.acme/repo --scope local
 exit 0
 -- stdout
 |   remove .claude/settings.local.json hooks.PostToolUse
@@ -159,7 +159,7 @@ exit 0
 - home/.claude.json
 - work/repo/.claude/settings.local.json
 - work/repo/.codex/config.toml
-~ work/repo/.weft/applied.local.json
+~ work/repo/.mochila/applied.local.json
 | {
 |   "version": 1,
 |   "sources": {}

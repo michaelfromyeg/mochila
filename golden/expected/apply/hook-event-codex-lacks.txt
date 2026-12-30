@@ -1,6 +1,6 @@
 # apply/hook-event-codex-lacks
 
-$ weft apply p --target codex --verbose
+$ mochila apply p --target codex --verbose
 exit 0
 -- stdout
 |   found  Codex CLI (not installed)
@@ -23,7 +23,7 @@ exit 0
 |     ]
 |   }
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@2/dist/schemas/mochila-yaml.schema.json
+# This repo's own agent config, applied with `mochila apply --scope project` (see AGENTS.md).
+name: mochila-repo
+version: "1.0.0"
+description: Agent instructions and hooks for working on mochila itself.
+owner: { name: Michael DeMarco, namespace: co.michaeldemar }
+components:
+  - instructions: AGENTS.md
+  - hook: agents/hooks/format.json
+    targets: [claude]

@@ -1,0 +1,32 @@
+{
+  "name": "@michaelfromyeg/mochila-schema",
+  "version": "2.4.0",
+  "description": "JSON Schemas for mochila's manifests (mochila.yaml, marketplace.yaml, mochila.lock, cases.yaml, hooks.json, settings), for editor autocomplete via $schema.",
+  "files": [
+    "dist/schemas"
+  ],
+  "license": "MIT",
+  "author": "Michael DeMarco",
+  "homepage": "https://github.com/michaelfromyeg/mochila#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/michaelfromyeg/mochila.git",
+    "directory": "npm/mochila-schema"
+  },
+  "bugs": {
+    "url": "https://github.com/michaelfromyeg/mochila/issues"
+  },
+  "keywords": [
+    "mochila",
+    "json-schema",
+    "coding-agent",
+    "claude-code",
+    "codex",
+    "mcp",
+    "plugin",
+    "skill"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

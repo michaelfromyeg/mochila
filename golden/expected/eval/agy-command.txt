@@ -1,10 +1,10 @@
 # eval/agy-command
 
-$ weft eval p --component orchid --harness antigravity
+$ mochila eval p --component orchid --harness antigravity
 exit 0
 -- stdout
 |
-| Eval: dev.weft/eval-probe:orchid
+| Eval: sh.mochila/eval-probe:orchid
 |   antigravity: PASS
 |     - runs-the-command: pass
 |         output: pass (1/1 samples matched (minPassRate 1))

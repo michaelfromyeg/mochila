@@ -1,6 +1,6 @@
 # apply/sse-server-without-a-place
 
-$ weft apply p --target codex,pi,omp --verbose
+$ mochila apply p --target codex,pi,omp --verbose
 exit 0
 -- stdout
 |   found  Codex CLI (not installed)
@@ -11,16 +11,7 @@ exit 0
 -- stderr
 |   skip   com.me/p:events for codex: SSE MCP servers aren't supported
 |   skip   com.me/p:events for pi: SSE MCP servers aren't supported
-+ home/.omp/agent/mcp.json
-| {
-|   "mcpServers": {
-|     "events": {
-|       "type": "sse",
-|       "url": "https://events.me.test/sse"
-|     }
-|   }
-| }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -43,6 +34,15 @@ exit 0
 |           ]
 |         }
 |       ]
+|     }
+|   }
+| }
++ home/.omp/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "events": {
+|       "type": "sse",
+|       "url": "https://events.me.test/sse"
 |     }
 |   }
 | }

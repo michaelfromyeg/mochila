@@ -1,6 +1,6 @@
 # apply/invalid-settings
 
-$ weft apply p
+$ mochila apply p
 exit 1
 -- stderr
 |

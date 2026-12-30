@@ -1,6 +1,6 @@
 # apply/hooks-reach-the-plugin
 
-$ weft apply agents --target claude,codex
+$ mochila apply agents --target claude,codex
 exit 0
 -- stdout
 |   add    ~/.claude/settings.json hooks.PreToolUse
@@ -38,7 +38,7 @@ exit 0
 |     ]
 |   }
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -91,7 +91,7 @@ exit 0
 |   }
 | }
 
-$ weft apply agents --scope project --target claude,codex
+$ mochila apply agents --scope project --target claude,codex
 exit 0
 -- stdout
 |   add    .claude/settings.json hooks.PreToolUse
@@ -129,7 +129,7 @@ exit 0
 |     ]
 |   }
 | }
-+ work/repo/.weft/applied.json
++ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

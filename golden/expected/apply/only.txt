@@ -1,6 +1,6 @@
 # apply/only
 
-$ weft apply dots --target claude --only greet,tldraw
+$ mochila apply dots --target claude --only greet,tldraw
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -25,7 +25,7 @@ exit 0
 + home/.claude/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -72,12 +72,12 @@ exit 0
 |   }
 | }
 
-$ weft apply dots --target claude
+$ mochila apply dots --target claude
 exit 0
 -- stdout
 | com.me/dots: made 0 change(s)
 
-$ weft apply dots --target claude --only nope
+$ mochila apply dots --target claude --only nope
 exit 1
 -- stderr
 |

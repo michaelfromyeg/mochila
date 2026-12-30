@@ -1,0 +1,637 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        }
+      },
+      "required": [
+        "name",
+        "namespace"
+      ],
+      "additionalProperties": false
+    },
+    "description": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
+    "mochila_min_version": {
+      "type": "string"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "claude",
+          "codex",
+          "cursor",
+          "copilot",
+          "opencode",
+          "zed",
+          "gemini",
+          "amp",
+          "aider",
+          "pi",
+          "omp",
+          "antigravity",
+          "claude-desktop"
+        ]
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "skill": {
+                "type": "string"
+              },
+              "projects": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(~/|/)"
+                }
+              }
+            },
+            "required": [
+              "skill"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "mcp": {
+                "type": "string"
+              },
+              "config": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "env": {
+                      "type": "string"
+                    },
+                    "secret": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "prompt": {
+                      "type": "string"
+                    },
+                    "default": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "default": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "env",
+                    "secret",
+                    "required"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "native": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "shared_login": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "mcp"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "agent": {
+                "type": "string"
+              },
+              "native": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "projects": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(~/|/)"
+                }
+              }
+            },
+            "required": [
+              "agent"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "hook": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "hook"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "projects": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(~/|/)"
+                }
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "instructions": {
+                "type": "string"
+              },
+              "nested": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "instructions"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "settings": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "settings"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "passthrough": {
+                "type": "string"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "claude",
+                      "codex",
+                      "cursor",
+                      "copilot",
+                      "opencode",
+                      "zed",
+                      "gemini",
+                      "amp",
+                      "aider",
+                      "pi",
+                      "omp",
+                      "antigravity",
+                      "claude-desktop"
+                    ]
+                  },
+                  {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "claude",
+                        "codex",
+                        "cursor",
+                        "copilot",
+                        "opencode",
+                        "zed",
+                        "gemini",
+                        "amp",
+                        "aider",
+                        "pi",
+                        "omp",
+                        "antigravity",
+                        "claude-desktop"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "hook",
+                  "plugin",
+                  "script"
+                ]
+              },
+              "default_enabled": {
+                "default": false,
+                "type": "boolean"
+              },
+              "evals": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "passthrough",
+              "target",
+              "kind",
+              "default_enabled"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "cursor",
+                    "copilot",
+                    "opencode",
+                    "zed",
+                    "gemini",
+                    "amp",
+                    "aider",
+                    "pi",
+                    "omp",
+                    "antigravity",
+                    "claude-desktop"
+                  ]
+                }
+              },
+              "evals": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "depends": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "plugin": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "plugin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "trust": {
+      "type": "object",
+      "properties": {
+        "sign": {
+          "default": false,
+          "type": "boolean"
+        },
+        "scan": {
+          "default": [
+            "schema"
+          ],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "schema",
+              "security"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sign",
+        "scan"
+      ],
+      "additionalProperties": false
+    },
+    "native": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "claude",
+          "codex",
+          "cursor",
+          "copilot",
+          "opencode",
+          "zed",
+          "gemini",
+          "amp",
+          "aider",
+          "pi",
+          "omp",
+          "antigravity",
+          "claude-desktop"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "owner",
+    "components"
+  ],
+  "additionalProperties": false
+}

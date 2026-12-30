@@ -1,11 +1,11 @@
 # import/native-hooks
 
-$ weft import cursor --from cursor --out from-cursor
+$ mochila import cursor --from cursor --out from-cursor
 exit 0
 -- stdout
-| Imported plugin "loop" -> from-cursor/weft.yaml
+| Imported plugin "loop" -> from-cursor/mochila.yaml
 |   5 component file(s)
-|   next: weft build from-cursor
+|   next: mochila build from-cursor
 -- stderr
 | ! Cursor's hook field loop_limit has no portable equivalent; dropped
 | ! Cursor's afterAgentResponse hook has no portable event; skipped
@@ -44,7 +44,7 @@ exit 0
 | #!/bin/sh
 + work/from-cursor/hooks/tsconfig.json
 | { "compilerOptions": { "strict": true } }
-+ work/from-cursor/weft.yaml
++ work/from-cursor/mochila.yaml
 | name: loop
 | version: 1.0.0
 | owner:
@@ -57,13 +57,13 @@ exit 0
 |   - hook: hooks/stop.sh
 |   - file: hooks/tsconfig.json
 
-$ weft import codex --from codex --out from-codex
+$ mochila import codex --from codex --out from-codex
 exit 0
 -- stdout
-| Imported plugin "lint" -> from-codex/weft.yaml
+| Imported plugin "lint" -> from-codex/mochila.yaml
 |   0 component file(s)
-|   next: weft build from-codex
-+ work/from-codex/weft.yaml
+|   next: mochila build from-codex
++ work/from-codex/mochila.yaml
 | name: lint
 | version: 1.0.0
 | owner:
@@ -71,15 +71,15 @@ exit 0
 |   namespace: com.imported
 | components: []
 
-$ weft import copilot --from copilot --out from-copilot
+$ mochila import copilot --from copilot --out from-copilot
 exit 0
 -- stdout
-| Imported plugin "guardian" -> from-copilot/weft.yaml
+| Imported plugin "guardian" -> from-copilot/mochila.yaml
 |   2 component file(s)
-|   next: weft build from-copilot
+|   next: mochila build from-copilot
 -- stderr
 | ! Copilot's errorOccurred hook has no portable event; skipped
-| ! a command hook on sessionStart has only a powershell command, which weft's hooks can't carry; skipped
+| ! a command hook on sessionStart has only a powershell command, which mochila's hooks can't carry; skipped
 + work/from-copilot/guard.sh (executable)
 | #!/bin/sh
 + work/from-copilot/hooks/hooks.json
@@ -99,7 +99,7 @@ exit 0
 |     ]
 |   }
 | }
-+ work/from-copilot/weft.yaml
++ work/from-copilot/mochila.yaml
 | name: guardian
 | version: 1.0.0
 | owner:
@@ -109,13 +109,13 @@ exit 0
 |   - hook: hooks/hooks.json
 |   - hook: guard.sh
 
-$ weft build from-cursor --target claude,cursor --no-harness-check
+$ mochila build from-cursor --target claude,cursor --no-harness-check
 exit 0
 -- stdout
-| Built com.imported/loop -> .weft-out/
-|   claude: 7 files (catalog at .weft-out/claude)
-|   cursor: 7 files (catalog at .weft-out/cursor)
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
+| Built com.imported/loop -> .mochila-out/
+|   claude: 7 files (catalog at .mochila-out/claude)
+|   cursor: 7 files (catalog at .mochila-out/cursor)
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "loop",
 |   "owner": {
@@ -129,7 +129,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/loop/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/loop/.claude-plugin/plugin.json
 | {
 |   "name": "loop",
 |   "version": "1.0.0",
@@ -137,11 +137,11 @@ exit 0
 |     "name": "loop"
 |   }
 | }
-+ work/.weft-out/claude/plugins/loop/hooks/capture.sh (executable)
++ work/.mochila-out/claude/plugins/loop/hooks/capture.sh (executable)
 | #!/bin/sh
-+ work/.weft-out/claude/plugins/loop/hooks/guard.sh (executable)
++ work/.mochila-out/claude/plugins/loop/hooks/guard.sh (executable)
 | #!/bin/sh
-+ work/.weft-out/claude/plugins/loop/hooks/hooks.json
++ work/.mochila-out/claude/plugins/loop/hooks/hooks.json
 | {
 |   "hooks": {
 |     "PreToolUse": [
@@ -168,11 +168,11 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/claude/plugins/loop/hooks/stop.sh (executable)
++ work/.mochila-out/claude/plugins/loop/hooks/stop.sh (executable)
 | #!/bin/sh
-+ work/.weft-out/claude/plugins/loop/hooks/tsconfig.json
++ work/.mochila-out/claude/plugins/loop/hooks/tsconfig.json
 | { "compilerOptions": { "strict": true } }
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "loop",
 |   "owner": {
@@ -186,7 +186,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/loop/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/loop/.cursor-plugin/plugin.json
 | {
 |   "name": "loop",
 |   "version": "1.0.0",
@@ -194,11 +194,11 @@ exit 0
 |     "name": "loop"
 |   }
 | }
-+ work/.weft-out/cursor/plugins/loop/hooks/capture.sh (executable)
++ work/.mochila-out/cursor/plugins/loop/hooks/capture.sh (executable)
 | #!/bin/sh
-+ work/.weft-out/cursor/plugins/loop/hooks/guard.sh (executable)
++ work/.mochila-out/cursor/plugins/loop/hooks/guard.sh (executable)
 | #!/bin/sh
-+ work/.weft-out/cursor/plugins/loop/hooks/hooks.json
++ work/.mochila-out/cursor/plugins/loop/hooks/hooks.json
 | {
 |   "version": 1,
 |   "hooks": {
@@ -216,7 +216,7 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/cursor/plugins/loop/hooks/stop.sh (executable)
++ work/.mochila-out/cursor/plugins/loop/hooks/stop.sh (executable)
 | #!/bin/sh
-+ work/.weft-out/cursor/plugins/loop/hooks/tsconfig.json
++ work/.mochila-out/cursor/plugins/loop/hooks/tsconfig.json
 | { "compilerOptions": { "strict": true } }

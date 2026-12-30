@@ -1,0 +1,21 @@
+name: "Mochila publish gate"
+description: "Run `mochila publish` and block when the deterministic eval tier (static valid + trace/output) fails."
+
+inputs:
+  plugin-dir:
+    description: "Path to the plugin to publish-check"
+    required: true
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+    - run: cargo build --release -p mochila --locked
+      shell: bash
+    # Exits non-zero when the deterministic tier fails -> the step (and job) fails,
+    # blocking the publish. Harnesses absent on the runner are reported UNTESTED.
+    - run: ./target/release/mochila publish "${PLUGIN_DIR}"
+      shell: bash
+      env:
+        PLUGIN_DIR: ${{ inputs.plugin-dir }}

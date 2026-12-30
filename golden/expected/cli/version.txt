@@ -1,6 +1,6 @@
 # cli/version
 
-$ weft --version
+$ mochila --version
 exit 0
 -- stdout
 | 2.6.0

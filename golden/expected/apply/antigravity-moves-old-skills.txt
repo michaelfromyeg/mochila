@@ -1,6 +1,6 @@
 # apply/antigravity-moves-old-skills
 
-$ weft apply dots --target antigravity
+$ mochila apply dots --target antigravity
 exit 0
 -- stdout
 |   delete ~/.gemini/skills/greet/SKILL.md
@@ -19,7 +19,7 @@ exit 0
 | echo wave
 - home/.gemini/skills/greet/SKILL.md
 - home/.gemini/skills/greet/scripts/wave.sh
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

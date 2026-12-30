@@ -1,4 +1,4 @@
-component: dev.weft/eval-probe:orchid
+component: sh.mochila/eval-probe:orchid
 harnesses: [claude, codex, cursor, copilot, opencode, antigravity]
 cases:
   - name: runs-the-command

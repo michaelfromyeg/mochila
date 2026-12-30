@@ -1,6 +1,6 @@
 # apply/limited-targets
 
-$ weft apply dots --target claude,codex
+$ mochila apply dots --target claude,codex
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -229,9 +229,9 @@ exit 0
 |   }
 | }
 + home/.codex/rules/dots.rules
-| # Written by weft from com.me/dots.
+| # Written by mochila from com.me/dots.
 | prefix_rule(pattern = ["git", "push"], decision = "prompt")
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -700,7 +700,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]
@@ -748,7 +748,7 @@ exit 0
 |   }
 | }
 
-$ weft apply dots --target codex
+$ mochila apply dots --target codex
 exit 0
 -- stdout
 | com.me/dots: made 0 change(s)
@@ -762,7 +762,7 @@ exit 0
 |   skip   com.me/dots:settings for codex: permissions.deny {"fetch":"example.com"}: Codex rules match commands only
 |   skip   com.me/dots:settings for codex: permissions.deny {"edit":"./secrets/**"}: Codex rules match commands only
 |   skip   com.me/dots:settings for codex: attribution: Codex has no setting for commit or PR attribution
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -899,7 +899,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]
@@ -1279,8 +1279,8 @@ exit 0
 |   }
 | }
 
-$ sh: sed -i.bak '/skill: skills\/greet/d' dots/weft.yaml && rm dots/weft.yaml.bak
-~ work/dots/weft.yaml
+$ sh: sed -i.bak '/skill: skills\/greet/d' dots/mochila.yaml && rm dots/mochila.yaml.bak
+~ work/dots/mochila.yaml
 | name: dots
 | version: "1.0.0"
 | owner: { name: Me, namespace: com.me }
@@ -1298,7 +1298,7 @@ $ sh: sed -i.bak '/skill: skills\/greet/d' dots/weft.yaml && rm dots/weft.yaml.b
 |   - hook: hooks/agent-env.json
 |   - settings: settings.yaml
 
-$ weft apply dots --target codex
+$ mochila apply dots --target codex
 exit 0
 -- stdout
 |   delete ~/.agents/skills/greet/SKILL.md
@@ -1316,7 +1316,7 @@ exit 0
 |   skip   com.me/dots:settings for codex: attribution: Codex has no setting for commit or PR attribution
 - home/.agents/skills/greet/SKILL.md
 - home/.agents/skills/greet/scripts/wave.sh
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -1437,7 +1437,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]
@@ -1817,7 +1817,7 @@ exit 0
 |   }
 | }
 
-$ weft apply dots
+$ mochila apply dots
 exit 0
 -- stdout
 |   delete ~/.claude/skills/greet/SKILL.md
@@ -1834,7 +1834,7 @@ exit 0
 |   write  ~/.gemini/config/agents/reviewer.md
 |   write  ~/.gemini/config/skills/ship/SKILL.md
 |   write  ~/.gemini/GEMINI.md
-|   write  ~/.gemini/config/weft-hooks/dots.sh
+|   write  ~/.gemini/config/mochila-hooks/dots.sh
 |   set    ~/.cursor/mcp.json mcpServers.tldraw
 |   set    ~/.cursor/mcp.json mcpServers.weather
 |   add    ~/.cursor/permissions.json terminalAllowlist
@@ -2051,7 +2051,7 @@ exit 0
 |     "SessionStart": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|         "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |         "timeout": 10
 |       }
 |     ],
@@ -2061,7 +2061,7 @@ exit 0
 |         "hooks": [
 |           {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|             "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |           }
 |         ]
 |       }
@@ -2069,7 +2069,7 @@ exit 0
 |     "Stop": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|         "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |       }
 |     ]
 |   }
@@ -2089,16 +2089,9 @@ exit 0
 |     }
 |   }
 | }
-+ home/.gemini/config/skills/ship/SKILL.md
-| ---
-| name: ship
-| description: Commit, push and open a pull request for the current branch.
-| disable-model-invocation: true
-| ---
-| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ home/.gemini/config/weft-hooks/dots.sh
++ home/.gemini/config/mochila-hooks/dots.sh
 | #!/bin/sh
-| # Written by weft. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
 | # JSON on stdin and answer in other JSON on stdout:
 | #   sh claude-hook.sh <event> <command>
 | # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
@@ -2271,86 +2264,14 @@ exit 0
 |     ;;
 |   *) echo '{}' ;;
 | esac
-+ home/.omp/agent/AGENTS.md
-| Be concise. Prefer plain text.
-+ home/.omp/agent/agents/reviewer.md
++ home/.gemini/config/skills/ship/SKILL.md
 | ---
-| name: reviewer
-| description: Reviews a diff for correctness bugs before it is committed.
-| tools: Read, Grep, Bash
-| model: sonnet
-| ---
-| You review diffs. Report only high-confidence bugs, each with a file and line.
-+ home/.omp/agent/commands/ship.md
-| ---
+| name: ship
 | description: Commit, push and open a pull request for the current branch.
-| argument-hint: "[title]"
+| disable-model-invocation: true
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ home/.omp/agent/config.yml
-| tools:
-|   approvalMode: write
-|   approval:
-|     mcp__github_get_issue: allow
-| bash:
-|   patterns:
-|     - match: git push
-|       approval: prompt
-|     - match: git push *
-|       approval: prompt
-|     - match: git diff
-|       approval: allow
-|     - match: git diff *
-|       approval: allow
-| modelRoles:
-|   default: anthropic/claude-opus-5-5
-| defaultThinkingLevel: high
-+ home/.omp/agent/mcp.json
-| {
-|   "mcpServers": {
-|     "tldraw": {
-|       "type": "http",
-|       "url": "https://tldraw.example/mcp"
-|     },
-|     "weather": {
-|       "command": "npx",
-|       "args": [
-|         "-y",
-|         "@acme/weather-mcp@1.2.0"
-|       ]
-|     }
-|   }
-| }
-+ home/.pi/agent/AGENTS.md
-| Be concise. Prefer plain text.
-+ home/.pi/agent/mcp.json
-| {
-|   "mcpServers": {
-|     "tldraw": {
-|       "url": "https://tldraw.example/mcp"
-|     },
-|     "weather": {
-|       "command": "npx",
-|       "args": [
-|         "-y",
-|         "@acme/weather-mcp@1.2.0"
-|       ]
-|     }
-|   }
-| }
-+ home/.pi/agent/prompts/ship.md
-| ---
-| description: Commit, push and open a pull request for the current branch.
-| argument-hint: "[title]"
-| ---
-| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ home/.pi/agent/settings.json
-| {
-|   "defaultProvider": "anthropic",
-|   "defaultModel": "claude-opus-5-5",
-|   "defaultThinkingLevel": "high"
-| }
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -2787,7 +2708,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]
@@ -3409,7 +3330,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|             "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |             "timeout": 10
 |           },
 |           "targets": [
@@ -3429,7 +3350,7 @@ exit 0
 |             "hooks": [
 |               {
 |                 "type": "command",
-|                 "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|                 "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |               }
 |             ]
 |           },
@@ -3447,7 +3368,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|             "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |           },
 |           "targets": [
 |             "antigravity"
@@ -3455,8 +3376,8 @@ exit 0
 |         },
 |         {
 |           "kind": "file",
-|           "path": ".gemini/config/weft-hooks/dots.sh",
-|           "hash": "f7ec01c9a0c75849c2fac83db496e8e1c46e83dc63c733be26d6a50bf5e69e64",
+|           "path": ".gemini/config/mochila-hooks/dots.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
 |           "targets": [
 |             "antigravity"
 |           ]
@@ -3553,4 +3474,83 @@ exit 0
 |       ]
 |     }
 |   }
+| }
++ home/.omp/agent/AGENTS.md
+| Be concise. Prefer plain text.
++ home/.omp/agent/agents/reviewer.md
+| ---
+| name: reviewer
+| description: Reviews a diff for correctness bugs before it is committed.
+| tools: Read, Grep, Bash
+| model: sonnet
+| ---
+| You review diffs. Report only high-confidence bugs, each with a file and line.
++ home/.omp/agent/commands/ship.md
+| ---
+| description: Commit, push and open a pull request for the current branch.
+| argument-hint: "[title]"
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
++ home/.omp/agent/config.yml
+| tools:
+|   approvalMode: write
+|   approval:
+|     mcp__github_get_issue: allow
+| bash:
+|   patterns:
+|     - match: git push
+|       approval: prompt
+|     - match: git push *
+|       approval: prompt
+|     - match: git diff
+|       approval: allow
+|     - match: git diff *
+|       approval: allow
+| modelRoles:
+|   default: anthropic/claude-opus-5-5
+| defaultThinkingLevel: high
++ home/.omp/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "tldraw": {
+|       "type": "http",
+|       "url": "https://tldraw.example/mcp"
+|     },
+|     "weather": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.2.0"
+|       ]
+|     }
+|   }
+| }
++ home/.pi/agent/AGENTS.md
+| Be concise. Prefer plain text.
++ home/.pi/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "tldraw": {
+|       "url": "https://tldraw.example/mcp"
+|     },
+|     "weather": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.2.0"
+|       ]
+|     }
+|   }
+| }
++ home/.pi/agent/prompts/ship.md
+| ---
+| description: Commit, push and open a pull request for the current branch.
+| argument-hint: "[title]"
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
++ home/.pi/agent/settings.json
+| {
+|   "defaultProvider": "anthropic",
+|   "defaultModel": "claude-opus-5-5",
+|   "defaultThinkingLevel": "high"
 | }

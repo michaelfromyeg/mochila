@@ -1,8 +1,8 @@
 #!/bin/sh
 # A stand-in for a harness CLI (claude, codex, ...) in golden cases. `--version` prints
-# $FAKE_<NAME>_VERSION or a default inside weft's verified range; any other call is
-# appended to ~/.fake-harness.log so the case records what weft ran, then prints the
-# file named by $FAKE_<NAME>_OUTPUT (a canned headless transcript for `weft eval`).
+# $FAKE_<NAME>_VERSION or a default inside mochila's verified range; any other call is
+# appended to ~/.fake-harness.log so the case records what mochila ran, then prints the
+# file named by $FAKE_<NAME>_OUTPUT (a canned headless transcript for `mochila eval`).
 name=$(basename "$0")
 var_prefix="FAKE_$(printf '%s' "$name" | tr 'a-z-' 'A-Z_')"
 if [ "$1" = "--version" ]; then

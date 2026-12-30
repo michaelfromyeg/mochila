@@ -1,118 +1,118 @@
 - name: sample-plugin-all-targets
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --no-harness-check
+    - mochila: build plugin --no-harness-check
 
 - name: sample-plugin-json
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --target claude,codex --out out --no-harness-check --json
+    - mochila: build plugin --target claude,codex --out out --no-harness-check --json
 
 - name: all-kinds-all-targets
   fixtures: { work/plugin: fixtures/all-kinds }
   steps:
-    - weft: build plugin --no-harness-check
+    - mochila: build plugin --no-harness-check
 
 - name: dots-all-targets
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: build dots --no-harness-check
+    - mochila: build dots --no-harness-check
 
 - name: repo-globs
   fixtures: { work/repo: golden/fixtures/repo }
   git: [work/repo]
   steps:
-    - weft: build repo --target claude,codex --no-harness-check
+    - mochila: build repo --target claude,codex --no-harness-check
 
 - name: globs-outside-git
   fixtures: { work/repo: golden/fixtures/repo }
   files:
     work/repo/node_modules/pkg/AGENTS.md: "ignored\n"
   steps:
-    - weft: build repo --target claude --no-harness-check
+    - mochila: build repo --target claude --no-harness-check
 
 - name: glob-matches-nothing
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: empty-glob
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
       components:
         - skill: skills/*
   steps:
-    - weft: build plugin --target claude --no-harness-check
+    - mochila: build plugin --target claude --no-harness-check
 
 - name: marketplace
   fixtures: { work/mkt: fixtures/sample-marketplace }
   steps:
-    - weft: build mkt --no-harness-check
+    - mochila: build mkt --no-harness-check
 
 - name: marketplace-bare
   fixtures: { work/mkt: fixtures/sample-marketplace }
   steps:
-    - weft: build mkt --target claude --out mkt --bare --no-harness-check
-    - weft: build mkt --target claude --out mkt --bare --check --no-harness-check
+    - mochila: build mkt --target claude --out mkt --bare --no-harness-check
+    - mochila: build mkt --target claude --out mkt --bare --check --no-harness-check
 
 - name: bare-single-target
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --target codex --out plugin --bare --no-harness-check
+    - mochila: build plugin --target codex --out plugin --bare --no-harness-check
 
 - name: bare-multi-target
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --target claude,codex,copilot --out plugin --bare --no-harness-check
+    - mochila: build plugin --target claude,codex,copilot --out plugin --bare --no-harness-check
 
 - name: check-drift
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --target claude --out out --check --no-harness-check
-    - weft: build plugin --target claude --out out --no-harness-check
-    - weft: build plugin --target claude --out out --check --no-harness-check
+    - mochila: build plugin --target claude --out out --check --no-harness-check
+    - mochila: build plugin --target claude --out out --no-harness-check
+    - mochila: build plugin --target claude --out out --check --no-harness-check
     - sh: |
         printf '{}\n' > out/claude/plugins/sample-plugin/.claude-plugin/plugin.json
         rm out/claude/plugins/sample-plugin/skills/code-review/SKILL.md
-    - weft: build plugin --target claude --out out --check --no-harness-check
-    - weft: build plugin --target claude --out out --check --no-harness-check --json
+    - mochila: build plugin --target claude --out out --check --no-harness-check
+    - mochila: build plugin --target claude --out out --check --no-harness-check --json
 
 - name: deterministic-rebuild
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --target claude,opencode --no-harness-check
-    - weft: build plugin --target claude,opencode --no-harness-check
+    - mochila: build plugin --target claude,opencode --no-harness-check
+    - mochila: build plugin --target claude,opencode --no-harness-check
 
 - name: harness-declared
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --target claude,codex --harness codex@0.200.0,claude@2.3
-    - weft: build plugin --target codex --harness codex@0.130.0
+    - mochila: build plugin --target claude,codex --harness codex@0.200.0,claude@2.3
+    - mochila: build plugin --target codex --harness codex@0.130.0
 
 - name: harness-detected
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude, codex, copilot, cursor-agent, opencode]
   env: { FAKE_CODEX_VERSION: "codex-cli 0.99.0", FAKE_OPENCODE_VERSION: "1.4.0" }
   steps:
-    - weft: build plugin
+    - mochila: build plugin
 
 - name: harness-not-installed
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: build plugin --target claude
+    - mochila: build plugin --target claude
 
 - name: invalid-plugin
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: broken
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
       components:
         - skill: skills/nope
   steps:
-    - weft: build plugin --no-harness-check
+    - mochila: build plugin --no-harness-check
 
 - name: plugin-level-targets
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: targeted
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -134,11 +134,11 @@
       ---
       Hi.
   steps:
-    - weft: build plugin --no-harness-check
+    - mochila: build plugin --no-harness-check
 
 - name: local-dependency
   files:
-    work/base/weft.yaml: |
+    work/base/mochila.yaml: |
       name: base
       version: "2.0.0"
       owner: { name: Me, namespace: com.me }
@@ -157,7 +157,7 @@
       description: A skill the app plugin does not select from its dependency.
       ---
       Unused.
-    work/app/weft.yaml: |
+    work/app/mochila.yaml: |
       name: app
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -173,34 +173,34 @@
       ---
       Own.
   steps:
-    - weft: build app --target claude --no-harness-check
+    - mochila: build app --target claude --no-harness-check
 
 - name: dependency-cycle
   files:
-    work/a/weft.yaml: |
+    work/a/mochila.yaml: |
       name: a
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
       components: []
       depends: [{ plugin: ../b }]
-    work/b/weft.yaml: |
+    work/b/mochila.yaml: |
       name: b
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
       components: []
       depends: [{ plugin: ../a }]
   steps:
-    - weft: build a --target claude --no-harness-check
+    - mochila: build a --target claude --no-harness-check
 
 - name: remote-file-url
   fixtures: { work/src: fixtures/sample-plugin }
   git: [work/src]
   steps:
-    - weft: build file://<SB>/work/src --target claude --out out --no-harness-check
+    - mochila: build file://<SB>/work/src --target claude --out out --no-harness-check
 
 - name: transitive-dependencies
   files:
-    work/base/weft.yaml: |
+    work/base/mochila.yaml: |
       name: base
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -212,7 +212,7 @@
       description: A skill two dependencies down from the plugin being built.
       ---
       Deep.
-    work/left/weft.yaml: |
+    work/left/mochila.yaml: |
       name: left
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -225,7 +225,7 @@
       description: A dependency that itself depends on the base plugin.
       ---
       Left.
-    work/right/weft.yaml: |
+    work/right/mochila.yaml: |
       name: right
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -238,21 +238,21 @@
       description: A second dependency on the base plugin, making a diamond.
       ---
       Right.
-    work/app/weft.yaml: |
+    work/app/mochila.yaml: |
       name: app
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
       components: []
       depends: [{ plugin: ../left }, { plugin: ../right }]
   steps:
-    - weft: build app --target claude --no-harness-check
-    - weft: install app --all --target claude
-    # The merged dependency tree is a scratch dir, removed when weft exits.
+    - mochila: build app --target claude --no-harness-check
+    - mochila: install app --all --target claude
+    # The merged dependency tree is a scratch dir, removed when mochila exits.
     - sh: test -z "$(ls -A ../tmp)"
 
 - name: codex-own-skill-sidecar
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: own-sidecar
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -276,15 +276,15 @@
         - plugin: ../plugin
           category: ""
   steps:
-    - weft: build plugin --target codex --no-harness-check
-    - weft: build mkt --target codex --out mkt-out --no-harness-check
+    - mochila: build plugin --target codex --no-harness-check
+    - mochila: build mkt --target codex --out mkt-out --no-harness-check
 
 # One hooks file, built into each harness's own hooks format: Cursor's events, tool
 # names and plugin-root variable, Copilot's flat handler list, nothing for OpenCode. The
 # mod module is Claude Code's alone and needs 2.1.287.
 - name: hooks-per-harness
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: guarded
       version: 1.0.0
       owner: { name: Acme, namespace: com.acme }
@@ -307,14 +307,14 @@
     work/plugin/hooks/live/register.js: |
       export default function register() {}
   steps:
-    - weft: build plugin --target claude,codex,cursor,copilot,opencode --out old --harness claude@2.1.200
-    - weft: build plugin --target claude --out new --harness claude@2.1.300
+    - mochila: build plugin --target claude,codex,cursor,copilot,opencode --out old --harness claude@2.1.200
+    - mochila: build plugin --target claude --out new --harness claude@2.1.300
 
 # One server of each kind, in each harness's own MCP config. Codex neither expands the
 # plugin root nor speaks SSE.
 - name: mcp-per-harness
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: served
       version: 1.0.0
       owner: { name: Acme, namespace: com.acme }
@@ -365,13 +365,13 @@
         "remotes": [{ "type": "sse", "url": "https://mcp.acme.test/sse" }]
       }
   steps:
-    - weft: build plugin --target claude,codex,cursor,copilot,opencode --no-harness-check
+    - mochila: build plugin --target claude,codex,cursor,copilot,opencode --no-harness-check
 
 # Codex's manifest names a skills directory only when a skill is built for Codex, and
 # every harness keeps a file's executable bit.
 - name: targeted-skill-and-executable-command
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: targeted
       version: 1.0.0
       owner: { name: Acme, namespace: com.acme }
@@ -392,7 +392,7 @@
       Run the checks.
   steps:
     - sh: chmod +x plugin/commands/run.md
-    - weft: build plugin --target codex,copilot --no-harness-check
+    - mochila: build plugin --target codex,copilot --no-harness-check
 
 - name: marketplace-entry-without-a-plugin
   files:
@@ -403,7 +403,7 @@
         - version: "1.0.0"
         - native: { claude: { source: { source: command, command: "echo /tmp" } } }
   steps:
-    - weft: build mkt --no-harness-check
+    - mochila: build mkt --no-harness-check
 
 - name: marketplace-plugins-collide
   files:
@@ -413,22 +413,22 @@
       plugins:
         - plugin: ./a
         - plugin: ./b
-    work/mkt/a/weft.yaml: |
+    work/mkt/a/mochila.yaml: |
       name: dup
       version: 1.0.0
       owner: { name: Acme, namespace: com.acme }
       components: []
-    work/mkt/b/weft.yaml: |
+    work/mkt/b/mochila.yaml: |
       name: dup
       version: 2.0.0
       owner: { name: Acme, namespace: com.acme }
       components: []
   steps:
-    - weft: build mkt --target claude --no-harness-check
+    - mochila: build mkt --target claude --no-harness-check
 
 - name: passthrough-several-targets
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: guard
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -440,11 +440,11 @@
       #!/bin/sh
       exit 0
   steps:
-    - weft: build p --target claude,codex,cursor --no-harness-check
+    - mochila: build p --target claude,codex,cursor --no-harness-check
 
 - name: native-manifest-fields
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: tools
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -465,8 +465,8 @@
       ---
       Say hello.
   steps:
-    - weft: build p --target claude,codex,cursor,copilot,opencode,antigravity --no-harness-check
-    - weft: validate p
+    - mochila: build p --target claude,codex,cursor,copilot,opencode,antigravity --no-harness-check
+    - mochila: validate p
 
 # Claude Code versions a plugin by its commit when neither its manifest nor its catalog
 # entry has a version, so removing it from the manifest removes it from the catalog too.
@@ -477,7 +477,7 @@
       owner: { name: Me, namespace: com.me }
       plugins:
         - plugin: ./p
-    work/mkt/p/weft.yaml: |
+    work/mkt/p/mochila.yaml: |
       name: tools
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -494,12 +494,12 @@
       ---
       Say hello.
   steps:
-    - weft: build mkt --target claude,cursor,copilot --no-harness-check
-    - weft: build mkt/p --target claude --out plugin-out --no-harness-check
+    - mochila: build mkt --target claude,cursor,copilot --no-harness-check
+    - mochila: build mkt/p --target claude --out plugin-out --no-harness-check
 
 - name: native-agent-fields
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: review
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -517,11 +517,11 @@
       ---
       Review the diff.
   steps:
-    - weft: build p --target claude,codex,cursor,copilot --no-harness-check
+    - mochila: build p --target claude,codex,cursor,copilot --no-harness-check
 
 - name: native-mcp-fields
   files:
-    work/p/weft.yaml: |
+    work/p/mochila.yaml: |
       name: gh
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -537,11 +537,11 @@
     work/p/mcp/github/server.json: |
       { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
   steps:
-    - weft: build p --no-harness-check
+    - mochila: build p --no-harness-check
 
 - name: harness-text
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: notes
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -554,20 +554,20 @@
       ---
       Read the diff.
 
-      <!-- weft:only claude -->
+      <!-- mochila:only claude -->
       Review each file with the Task tool.
-      <!-- weft:end -->
-      <!-- weft:except claude -->
+      <!-- mochila:end -->
+      <!-- mochila:except claude -->
       Review the files one at a time.
-      <!-- weft:end -->
+      <!-- mochila:end -->
 
-      Write `<!-- weft:only claude -->` to mark text for one harness.
+      Write `<!-- mochila:only claude -->` to mark text for one harness.
   steps:
-    - weft: build plugin --target claude,codex --no-harness-check
+    - mochila: build plugin --target claude,codex --no-harness-check
 
 - name: harness-text-mistyped
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: notes
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -578,8 +578,8 @@
       name: review
       description: Reviews the current branch before it is merged.
       ---
-      <!-- weft:only cluade -->
+      <!-- mochila:only cluade -->
       Review each file with the Task tool.
-      <!-- weft:end -->
+      <!-- mochila:end -->
   steps:
-    - weft: build plugin --no-harness-check
+    - mochila: build plugin --no-harness-check

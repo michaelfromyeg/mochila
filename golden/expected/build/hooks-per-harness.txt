@@ -1,6 +1,6 @@
 # build/hooks-per-harness
 
-$ weft build plugin --target claude,codex,cursor,copilot,opencode --out old --harness claude@2.1.200
+$ mochila build plugin --target claude,codex,cursor,copilot,opencode --out old --harness claude@2.1.200
 exit 0
 -- stdout
 | Built com.acme/guarded -> old/
@@ -236,7 +236,7 @@ exit 0
 | }
 + work/old/cursor/plugins/guarded/hooks/live/register.js
 | export default function register() {}
-+ work/old/opencode/weft-marketplace.json
++ work/old/opencode/mochila-marketplace.json
 | {
 |   "name": "guarded",
 |   "owner": {
@@ -252,7 +252,7 @@ exit 0
 |   ]
 | }
 
-$ weft build plugin --target claude --out new --harness claude@2.1.300
+$ mochila build plugin --target claude --out new --harness claude@2.1.300
 exit 0
 -- stdout
 | Built com.acme/guarded -> new/

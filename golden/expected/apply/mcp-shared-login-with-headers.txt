@@ -1,6 +1,6 @@
 # apply/mcp-shared-login-with-headers
 
-$ weft apply dots --target claude
+$ mochila apply dots --target claude
 exit 1
 -- stderr
 |

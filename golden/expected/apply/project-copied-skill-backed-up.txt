@@ -1,12 +1,12 @@
 # apply/project-copied-skill-backed-up
 
-$ weft apply --scope project --target claude
+$ mochila apply --scope project --target claude
 exit 0
 -- stdout
 |   write  CLAUDE.md
 |   write  frontend/CLAUDE.md
 |   write  infra/CLAUDE.md
-|   link   .claude/skills/lint  (replaced what was there (backed up under .weft/backup))
+|   link   .claude/skills/lint  (replaced what was there (backed up under .mochila/backup))
 |   link   .claude/skills/test-runner
 |   link   .claude/agents/planner.md
 |   add    .claude/settings.json hooks.PostToolUse
@@ -73,10 +73,10 @@ exit 0
 |     }
 |   }
 | }
-+ work/repo/.weft/.gitignore
++ work/repo/.mochila/.gitignore
 | backup/
 | applied.local.json
-+ work/repo/.weft/applied.json
++ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -294,7 +294,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/repo/.weft/backup/.claude/skills/lint/SKILL.md
++ work/repo/.mochila/backup/.claude/skills/lint/SKILL.md
 | an old copy
 + work/repo/CLAUDE.md
 | @AGENTS.md

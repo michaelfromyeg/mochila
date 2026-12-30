@@ -1,6 +1,6 @@
 # apply/user-dots
 
-$ weft apply dots --dry-run
+$ mochila apply dots --dry-run
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -27,7 +27,7 @@ exit 0
 |   write  ~/.gemini/config/agents/reviewer.md
 |   write  ~/.gemini/config/skills/ship/SKILL.md
 |   write  ~/.gemini/GEMINI.md
-|   write  ~/.gemini/config/weft-hooks/dots.sh
+|   write  ~/.gemini/config/mochila-hooks/dots.sh
 |   set    ~/.claude.json mcpServers.tldraw
 |   set    ~/.claude.json mcpServers.weather
 |   add    ~/.claude/settings.json hooks.SessionStart
@@ -135,7 +135,7 @@ exit 0
 |   skip   com.me/dots:settings for antigravity: env: Antigravity has no setting for command environment variables
 |   skip   com.me/dots:settings for antigravity: attribution: Antigravity has no attribution setting
 
-$ weft apply dots
+$ mochila apply dots
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -162,7 +162,7 @@ exit 0
 |   write  ~/.gemini/config/agents/reviewer.md
 |   write  ~/.gemini/config/skills/ship/SKILL.md
 |   write  ~/.gemini/GEMINI.md
-|   write  ~/.gemini/config/weft-hooks/dots.sh
+|   write  ~/.gemini/config/mochila-hooks/dots.sh
 |   set    ~/.claude.json mcpServers.tldraw
 |   set    ~/.claude.json mcpServers.weather
 |   add    ~/.claude/settings.json hooks.SessionStart
@@ -446,7 +446,7 @@ exit 0
 |   }
 | }
 + home/.codex/rules/dots.rules
-| # Written by weft from com.me/dots.
+| # Written by mochila from com.me/dots.
 | prefix_rule(pattern = ["git", "push"], decision = "prompt")
 + home/.config/opencode/AGENTS.md
 | Be concise. Prefer plain text.
@@ -584,7 +584,7 @@ exit 0
 |     "SessionStart": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|         "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |         "timeout": 10
 |       }
 |     ],
@@ -594,7 +594,7 @@ exit 0
 |         "hooks": [
 |           {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|             "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |           }
 |         ]
 |       }
@@ -602,7 +602,7 @@ exit 0
 |     "Stop": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|         "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |       }
 |     ]
 |   }
@@ -622,16 +622,9 @@ exit 0
 |     }
 |   }
 | }
-+ home/.gemini/config/skills/ship/SKILL.md
-| ---
-| name: ship
-| description: Commit, push and open a pull request for the current branch.
-| disable-model-invocation: true
-| ---
-| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ home/.gemini/config/weft-hooks/dots.sh
++ home/.gemini/config/mochila-hooks/dots.sh
 | #!/bin/sh
-| # Written by weft. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
 | # JSON on stdin and answer in other JSON on stdout:
 | #   sh claude-hook.sh <event> <command>
 | # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
@@ -804,95 +797,14 @@ exit 0
 |     ;;
 |   *) echo '{}' ;;
 | esac
-+ home/.omp/agent/AGENTS.md
-| Be concise. Prefer plain text.
-+ home/.omp/agent/agents/reviewer.md
++ home/.gemini/config/skills/ship/SKILL.md
 | ---
-| name: reviewer
-| description: Reviews a diff for correctness bugs before it is committed.
-| tools: Read, Grep, Bash
-| model: sonnet
-| ---
-| You review diffs. Report only high-confidence bugs, each with a file and line.
-+ home/.omp/agent/commands/ship.md
-| ---
+| name: ship
 | description: Commit, push and open a pull request for the current branch.
-| argument-hint: "[title]"
+| disable-model-invocation: true
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ home/.omp/agent/config.yml
-| tools:
-|   approvalMode: write
-|   approval:
-|     mcp__github_get_issue: allow
-| bash:
-|   patterns:
-|     - match: git push
-|       approval: prompt
-|     - match: git push *
-|       approval: prompt
-|     - match: git diff
-|       approval: allow
-|     - match: git diff *
-|       approval: allow
-| modelRoles:
-|   default: anthropic/claude-opus-5-5
-| defaultThinkingLevel: high
-+ home/.omp/agent/mcp.json
-| {
-|   "mcpServers": {
-|     "tldraw": {
-|       "type": "http",
-|       "url": "https://tldraw.example/mcp"
-|     },
-|     "weather": {
-|       "command": "npx",
-|       "args": [
-|         "-y",
-|         "@acme/weather-mcp@1.2.0"
-|       ]
-|     }
-|   }
-| }
-+ home/.omp/agent/skills/greet/SKILL.md
-| ---
-| name: greet
-| description: Greets the user warmly by name when they say hello.
-| ---
-| Say hi, then run `scripts/wave.sh`.
-+ home/.omp/agent/skills/greet/scripts/wave.sh (executable)
-| #!/bin/sh
-| echo wave
-+ home/.pi/agent/AGENTS.md
-| Be concise. Prefer plain text.
-+ home/.pi/agent/mcp.json
-| {
-|   "mcpServers": {
-|     "tldraw": {
-|       "url": "https://tldraw.example/mcp"
-|     },
-|     "weather": {
-|       "command": "npx",
-|       "args": [
-|         "-y",
-|         "@acme/weather-mcp@1.2.0"
-|       ]
-|     }
-|   }
-| }
-+ home/.pi/agent/prompts/ship.md
-| ---
-| description: Commit, push and open a pull request for the current branch.
-| argument-hint: "[title]"
-| ---
-| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ home/.pi/agent/settings.json
-| {
-|   "defaultProvider": "anthropic",
-|   "defaultModel": "claude-opus-5-5",
-|   "defaultThinkingLevel": "high"
-| }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -1365,7 +1277,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]
@@ -2003,7 +1915,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|             "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |             "timeout": 10
 |           },
 |           "targets": [
@@ -2023,7 +1935,7 @@ exit 0
 |             "hooks": [
 |               {
 |                 "type": "command",
-|                 "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|                 "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |               }
 |             ]
 |           },
@@ -2041,7 +1953,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|             "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |           },
 |           "targets": [
 |             "antigravity"
@@ -2049,8 +1961,8 @@ exit 0
 |         },
 |         {
 |           "kind": "file",
-|           "path": ".gemini/config/weft-hooks/dots.sh",
-|           "hash": "f7ec01c9a0c75849c2fac83db496e8e1c46e83dc63c733be26d6a50bf5e69e64",
+|           "path": ".gemini/config/mochila-hooks/dots.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
 |           "targets": [
 |             "antigravity"
 |           ]
@@ -2148,8 +2060,96 @@ exit 0
 |     }
 |   }
 | }
++ home/.omp/agent/AGENTS.md
+| Be concise. Prefer plain text.
++ home/.omp/agent/agents/reviewer.md
+| ---
+| name: reviewer
+| description: Reviews a diff for correctness bugs before it is committed.
+| tools: Read, Grep, Bash
+| model: sonnet
+| ---
+| You review diffs. Report only high-confidence bugs, each with a file and line.
++ home/.omp/agent/commands/ship.md
+| ---
+| description: Commit, push and open a pull request for the current branch.
+| argument-hint: "[title]"
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
++ home/.omp/agent/config.yml
+| tools:
+|   approvalMode: write
+|   approval:
+|     mcp__github_get_issue: allow
+| bash:
+|   patterns:
+|     - match: git push
+|       approval: prompt
+|     - match: git push *
+|       approval: prompt
+|     - match: git diff
+|       approval: allow
+|     - match: git diff *
+|       approval: allow
+| modelRoles:
+|   default: anthropic/claude-opus-5-5
+| defaultThinkingLevel: high
++ home/.omp/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "tldraw": {
+|       "type": "http",
+|       "url": "https://tldraw.example/mcp"
+|     },
+|     "weather": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.2.0"
+|       ]
+|     }
+|   }
+| }
++ home/.omp/agent/skills/greet/SKILL.md
+| ---
+| name: greet
+| description: Greets the user warmly by name when they say hello.
+| ---
+| Say hi, then run `scripts/wave.sh`.
++ home/.omp/agent/skills/greet/scripts/wave.sh (executable)
+| #!/bin/sh
+| echo wave
++ home/.pi/agent/AGENTS.md
+| Be concise. Prefer plain text.
++ home/.pi/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "tldraw": {
+|       "url": "https://tldraw.example/mcp"
+|     },
+|     "weather": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.2.0"
+|       ]
+|     }
+|   }
+| }
++ home/.pi/agent/prompts/ship.md
+| ---
+| description: Commit, push and open a pull request for the current branch.
+| argument-hint: "[title]"
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
++ home/.pi/agent/settings.json
+| {
+|   "defaultProvider": "anthropic",
+|   "defaultModel": "claude-opus-5-5",
+|   "defaultThinkingLevel": "high"
+| }
 
-$ weft apply dots
+$ mochila apply dots
 exit 0
 -- stdout
 | com.me/dots: made 0 change(s)
@@ -2190,7 +2190,7 @@ exit 0
 |   skip   com.me/dots:settings for antigravity: env: Antigravity has no setting for command environment variables
 |   skip   com.me/dots:settings for antigravity: attribution: Antigravity has no attribution setting
 
-$ weft apply dots --check
+$ mochila apply dots --check
 exit 0
 -- stdout
 | com.me/dots: would make 0 change(s)
@@ -2231,12 +2231,12 @@ exit 0
 |   skip   com.me/dots:settings for antigravity: env: Antigravity has no setting for command environment variables
 |   skip   com.me/dots:settings for antigravity: attribution: Antigravity has no attribution setting
 
-$ weft unapply
+$ mochila unapply
 exit 0
 -- stdout
 | com.me/dots
 
-$ weft unapply com.me/dots --dry-run
+$ mochila unapply com.me/dots --dry-run
 exit 0
 -- stdout
 |   delete ~/.claude/skills/greet/SKILL.md
@@ -2263,7 +2263,7 @@ exit 0
 |   delete ~/.gemini/config/agents/reviewer.md
 |   delete ~/.gemini/config/skills/ship/SKILL.md
 |   delete ~/.gemini/GEMINI.md
-|   delete ~/.gemini/config/weft-hooks/dots.sh
+|   delete ~/.gemini/config/mochila-hooks/dots.sh
 |   unset  ~/.claude.json mcpServers.tldraw
 |   unset  ~/.claude.json mcpServers.weather
 |   remove ~/.claude/settings.json hooks.SessionStart
@@ -2335,7 +2335,7 @@ exit 0
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.deny
 | com.me/dots: 94 change(s)
 
-$ weft unapply com.me/dots
+$ mochila unapply com.me/dots
 exit 0
 -- stdout
 |   delete ~/.claude/skills/greet/SKILL.md
@@ -2362,7 +2362,7 @@ exit 0
 |   delete ~/.gemini/config/agents/reviewer.md
 |   delete ~/.gemini/config/skills/ship/SKILL.md
 |   delete ~/.gemini/GEMINI.md
-|   delete ~/.gemini/config/weft-hooks/dots.sh
+|   delete ~/.gemini/config/mochila-hooks/dots.sh
 |   unset  ~/.claude.json mcpServers.tldraw
 |   unset  ~/.claude.json mcpServers.weather
 |   remove ~/.claude/settings.json hooks.SessionStart
@@ -2460,8 +2460,13 @@ exit 0
 - home/.gemini/config/agents/reviewer.md
 - home/.gemini/config/hooks.json
 - home/.gemini/config/mcp_config.json
+- home/.gemini/config/mochila-hooks/dots.sh
 - home/.gemini/config/skills/ship/SKILL.md
-- home/.gemini/config/weft-hooks/dots.sh
+~ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {}
+| }
 - home/.omp/agent/AGENTS.md
 - home/.omp/agent/agents/reviewer.md
 - home/.omp/agent/commands/ship.md
@@ -2473,11 +2478,6 @@ exit 0
 - home/.pi/agent/mcp.json
 - home/.pi/agent/prompts/ship.md
 - home/.pi/agent/settings.json
-~ home/.weft/applied.json
-| {
-|   "version": 1,
-|   "sources": {}
-| }
 
-$ weft unapply
+$ mochila unapply
 exit 0

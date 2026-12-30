@@ -1,9 +1,9 @@
 # apply/existing-user-config
 
-$ weft apply dots --target claude,codex,omp
+$ mochila apply dots --target claude,codex,omp
 exit 0
 -- stdout
-|   write  ~/.claude/skills/greet/SKILL.md  (replaced a file weft didn't place (backed up under .weft/backup))
+|   write  ~/.claude/skills/greet/SKILL.md  (replaced a file mochila didn't place (backed up under .mochila/backup))
 |   write  ~/.claude/skills/greet/scripts/wave.sh
 |   write  ~/.claude/agents/reviewer.md
 |   write  ~/.claude/commands/ship.md
@@ -33,14 +33,14 @@ exit 0
 |   add    ~/.claude/settings.json permissions.deny
 |   add    ~/.claude/settings.json permissions.deny
 |   add    ~/.claude/settings.json permissions.deny
-|   set    ~/.claude/settings.json model  (replaced a value weft didn't set)
+|   set    ~/.claude/settings.json model  (replaced a value mochila didn't set)
 |   set    ~/.claude/settings.json modelSettings.claude-opus-5-5.effortLevel
 |   set    ~/.claude/settings.json env.CI
 |   set    ~/.claude/settings.json attribution
 |   set    ~/.claude/settings.json outputStyle
 |   set    ~/.codex/config.toml mcp_servers.tldraw
 |   set    ~/.codex/config.toml mcp_servers.weather
-|   set    ~/.codex/config.toml model  (replaced a value weft didn't set)
+|   set    ~/.codex/config.toml model  (replaced a value mochila didn't set)
 |   set    ~/.codex/config.toml model_reasoning_effort
 |   set    ~/.codex/config.toml shell_environment_policy.set.CI
 |   add    ~/.codex/hooks.json hooks.SessionStart
@@ -48,7 +48,7 @@ exit 0
 |   add    ~/.codex/hooks.json hooks.Stop
 |   set    ~/.omp/agent/mcp.json mcpServers.tldraw
 |   set    ~/.omp/agent/mcp.json mcpServers.weather
-|   set    ~/.omp/agent/config.yml tools.approvalMode  (replaced a value weft didn't set)
+|   set    ~/.omp/agent/config.yml tools.approvalMode  (replaced a value mochila didn't set)
 |   add    ~/.omp/agent/config.yml bash.patterns
 |   add    ~/.omp/agent/config.yml bash.patterns
 |   add    ~/.omp/agent/config.yml bash.patterns
@@ -271,73 +271,12 @@ exit 0
 |   }
 | }
 + home/.codex/rules/dots.rules
-| # Written by weft from com.me/dots.
+| # Written by mochila from com.me/dots.
 | prefix_rule(pattern = ["git", "push"], decision = "prompt")
-+ home/.omp/agent/AGENTS.md
-| Be concise. Prefer plain text.
-+ home/.omp/agent/agents/reviewer.md
-| ---
-| name: reviewer
-| description: Reviews a diff for correctness bugs before it is committed.
-| tools: Read, Grep, Bash
-| model: sonnet
-| ---
-| You review diffs. Report only high-confidence bugs, each with a file and line.
-+ home/.omp/agent/commands/ship.md
-| ---
-| description: Commit, push and open a pull request for the current branch.
-| argument-hint: "[title]"
-| ---
-| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-~ home/.omp/agent/config.yml
-| # oh-my-pi config
-| theme: dark
-| tools:
-|   approvalMode: write
-|   approval:
-|     mcp__github_get_issue: allow
-| bash:
-|   patterns:
-|     - match: git push
-|       approval: prompt
-|     - match: git push *
-|       approval: prompt
-|     - match: git diff
-|       approval: allow
-|     - match: git diff *
-|       approval: allow
-| modelRoles:
-|   default: anthropic/claude-opus-5-5
-| defaultThinkingLevel: high
-+ home/.omp/agent/mcp.json
-| {
-|   "mcpServers": {
-|     "tldraw": {
-|       "type": "http",
-|       "url": "https://tldraw.example/mcp"
-|     },
-|     "weather": {
-|       "command": "npx",
-|       "args": [
-|         "-y",
-|         "@acme/weather-mcp@1.2.0"
-|       ]
-|     }
-|   }
-| }
-+ home/.omp/agent/skills/greet/SKILL.md
-| ---
-| name: greet
-| description: Greets the user warmly by name when they say hello.
-| ---
-| Say hi, then run `scripts/wave.sh`.
-+ home/.omp/agent/skills/greet/scripts/wave.sh (executable)
-| #!/bin/sh
-| echo wave
-+ home/.weft/.gitignore
++ home/.mochila/.gitignore
 | backup/
 | applied.local.json
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -806,7 +745,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]
@@ -1044,10 +983,71 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/backup/.claude/skills/greet/SKILL.md
++ home/.mochila/backup/.claude/skills/greet/SKILL.md
 | an old copy placed by a script
++ home/.omp/agent/AGENTS.md
+| Be concise. Prefer plain text.
++ home/.omp/agent/agents/reviewer.md
+| ---
+| name: reviewer
+| description: Reviews a diff for correctness bugs before it is committed.
+| tools: Read, Grep, Bash
+| model: sonnet
+| ---
+| You review diffs. Report only high-confidence bugs, each with a file and line.
++ home/.omp/agent/commands/ship.md
+| ---
+| description: Commit, push and open a pull request for the current branch.
+| argument-hint: "[title]"
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
+~ home/.omp/agent/config.yml
+| # oh-my-pi config
+| theme: dark
+| tools:
+|   approvalMode: write
+|   approval:
+|     mcp__github_get_issue: allow
+| bash:
+|   patterns:
+|     - match: git push
+|       approval: prompt
+|     - match: git push *
+|       approval: prompt
+|     - match: git diff
+|       approval: allow
+|     - match: git diff *
+|       approval: allow
+| modelRoles:
+|   default: anthropic/claude-opus-5-5
+| defaultThinkingLevel: high
++ home/.omp/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "tldraw": {
+|       "type": "http",
+|       "url": "https://tldraw.example/mcp"
+|     },
+|     "weather": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.2.0"
+|       ]
+|     }
+|   }
+| }
++ home/.omp/agent/skills/greet/SKILL.md
+| ---
+| name: greet
+| description: Greets the user warmly by name when they say hello.
+| ---
+| Say hi, then run `scripts/wave.sh`.
++ home/.omp/agent/skills/greet/scripts/wave.sh (executable)
+| #!/bin/sh
+| echo wave
 
-$ weft unapply com.me/dots
+$ mochila unapply com.me/dots
 exit 0
 -- stdout
 |   delete ~/.claude/skills/greet/SKILL.md
@@ -1153,6 +1153,11 @@ exit 0
 | command = "mine"
 - home/.codex/hooks.json
 - home/.codex/rules/dots.rules
+~ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {}
+| }
 - home/.omp/agent/AGENTS.md
 - home/.omp/agent/agents/reviewer.md
 - home/.omp/agent/commands/ship.md
@@ -1162,8 +1167,3 @@ exit 0
 - home/.omp/agent/mcp.json
 - home/.omp/agent/skills/greet/SKILL.md
 - home/.omp/agent/skills/greet/scripts/wave.sh
-~ home/.weft/applied.json
-| {
-|   "version": 1,
-|   "sources": {}
-| }

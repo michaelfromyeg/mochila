@@ -1,6 +1,6 @@
 # apply/user-dots-verbose
 
-$ weft apply dots --verbose --target claude,codex,cursor
+$ mochila apply dots --verbose --target claude,codex,cursor
 exit 0
 -- stdout
 |   found  Claude Code 2.1.0
@@ -253,7 +253,7 @@ exit 0
 |   }
 | }
 + home/.codex/rules/dots.rules
-| # Written by weft from com.me/dots.
+| # Written by mochila from com.me/dots.
 | prefix_rule(pattern = ["git", "push"], decision = "prompt")
 + home/.cursor/cli-config.json
 | {
@@ -303,7 +303,7 @@ exit 0
 |     "github:get_issue"
 |   ]
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -772,7 +772,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]

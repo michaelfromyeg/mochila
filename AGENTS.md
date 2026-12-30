@@ -1,13 +1,13 @@
-# Weft
+# Mochila
 
-Weft compiles one agent plugin (`weft.yaml` plus skills, MCP `server.json`, sub-agents,
+Mochila compiles one agent plugin (`mochila.yaml` plus skills, MCP `server.json`, sub-agents,
 hooks, commands, instructions) to every coding-agent harness: plugins and marketplaces
-with `weft build`/`install`, or straight into each harness's own config with
-`weft apply`. Start with docs/concepts.md and docs/architecture.md.
+with `mochila build`/`install`, or straight into each harness's own config with
+`mochila apply`. Start with docs/concepts.md and docs/architecture.md.
 
 ## Layout
 
-A Cargo workspace. `crates/weft` is the CLI and library, one module per concern:
+A Cargo workspace. `crates/mochila` is the CLI and library, one module per concern:
 `schema` (the manifests and their validation) <- `core` (compile, placement, the
 lockfile, apply) <- `adapters/*` (one per harness), `eval`, `index` <- `cli`. Core
 never names a concrete adapter; `adapters::registry()` and `adapters::config_adapters()`
@@ -19,9 +19,9 @@ core. `crates/xtask` holds the golden-corpus runner and the JSON Schema emitter.
 ```sh
 cargo xtask check                     # everything CI checks (shellcheck, shfmt if installed)
 cargo xtask fix                       # format, clippy's fixes, regenerate docs/cli.md
-cargo build -p weft                   # the CLI, at target/debug/weft
-cargo test -p weft --lib <name>       # unit tests whose name contains <name>
-cargo test -p weft --test zod         # one differential test file (crates/weft/tests)
+cargo build -p mochila                   # the CLI, at target/debug/mochila
+cargo test -p mochila --lib <name>       # unit tests whose name contains <name>
+cargo test -p mochila --test zod         # one differential test file (crates/mochila/tests)
 cargo xtask golden <filter>           # golden cases whose group/name contains <filter>
 cargo xtask golden --update <filter>  # re-record them; review the diff
 pre-commit install                    # once: fmt and shell checks on commit
@@ -39,7 +39,7 @@ with drive-letter paths instead.
 - The golden corpus (`golden/cases/*.yaml`, expected output in `golden/expected/`) is
   the CLI's end-to-end spec. A change to what the CLI prints or writes re-records it
   (`cargo xtask golden --update <filter>`) in the same PR; review the diff.
-- Files weft writes have one fixed format, which the golden corpus pins: JSON as
+- Files mochila writes have one fixed format, which the golden corpus pins: JSON as
   `JSON.stringify` writes it, YAML as the `yaml` package does, Node path semantics,
   JavaScript's key order. Helpers for these live in `json`, `yaml`, `path` and `js`; use
   them rather than serde's defaults.
@@ -53,18 +53,18 @@ with drive-letter paths instead.
 
 ## Releasing
 
-Bump `version` in `crates/weft/Cargo.toml` (and `npm/weft-schema/package.json` when
+Bump `version` in `crates/mochila/Cargo.toml` (and `npm/mochila-schema/package.json` when
 the schemas change), re-record the golden corpus and regenerate docs/cli.md, and
 merge. Then tag the merge commit `vX.Y.Z` and push the tag;
 `.github/workflows/release.yml` creates the GitHub Release, attaches static binaries
 for macOS and Linux (arm64 and x64) and Windows (x64), pushes the updated formula to the
-`michaelfromyeg/homebrew-tap` repo (`brew install michaelfromyeg/tap/weft`), and
-publishes the JSON Schemas as `@michaelfromyeg/weft-schema`. The tap push needs the
+`michaelfromyeg/homebrew-tap` repo (`brew install michaelfromyeg/tap/mochila`), and
+publishes the JSON Schemas as `@michaelfromyeg/mochila-schema`. The tap push needs the
 `HOMEBREW_TAP_TOKEN` secret and npm needs `NPM_TOKEN`.
 
 ## Agent config in this repo
 
 This file, `CLAUDE.md` and the Claude hook in `.claude/settings.json` are applied from
-`weft.yaml` with `weft apply --scope project`. Edit this file or `weft.yaml`, then run
-`target/debug/weft apply --scope project` and commit the result with
-`.weft/applied.json`. CI fails if they drift.
+`mochila.yaml` with `mochila apply --scope project`. Edit this file or `mochila.yaml`, then run
+`target/debug/mochila apply --scope project` and commit the result with
+`.mochila/applied.json`. CI fails if they drift.

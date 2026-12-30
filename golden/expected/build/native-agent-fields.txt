@@ -1,17 +1,17 @@
 # build/native-agent-fields
 
-$ weft build p --target claude,codex,cursor,copilot --no-harness-check
+$ mochila build p --target claude,codex,cursor,copilot --no-harness-check
 exit 0
 -- stdout
-| Built com.me/review -> .weft-out/
-|   claude: 3 files (catalog at .weft-out/claude)
-|   codex: 2 files (catalog at .weft-out/codex)
-|   cursor: 3 files (catalog at .weft-out/cursor)
-|   copilot: 3 files (catalog at .weft-out/copilot)
+| Built com.me/review -> .mochila-out/
+|   claude: 3 files (catalog at .mochila-out/claude)
+|   codex: 2 files (catalog at .mochila-out/codex)
+|   cursor: 3 files (catalog at .mochila-out/cursor)
+|   copilot: 3 files (catalog at .mochila-out/copilot)
 -- stderr
 |   warn  components[0].agent: description is very short; harnesses route on it -- make it specific
-|   warn  codex: Codex plugins can't carry subagents; left out reviewer (use `weft apply` to add it to Codex's config)
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
+|   warn  codex: Codex plugins can't carry subagents; left out reviewer (use `mochila apply` to add it to Codex's config)
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "review",
 |   "owner": {
@@ -25,7 +25,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/review/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/review/.claude-plugin/plugin.json
 | {
 |   "name": "review",
 |   "version": "1.0.0",
@@ -33,7 +33,7 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/claude/plugins/review/agents/reviewer.md
++ work/.mochila-out/claude/plugins/review/agents/reviewer.md
 | ---
 | name: reviewer
 | description: Reviews a diff.
@@ -41,7 +41,7 @@ exit 0
 | model: opus
 | ---
 | Review the diff.
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "review",
 |   "interface": {
@@ -62,7 +62,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/review/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/review/.codex-plugin/plugin.json
 | {
 |   "name": "review",
 |   "version": "1.0.0",
@@ -73,7 +73,7 @@ exit 0
 |     "displayName": "review"
 |   }
 | }
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "review",
 |   "owner": {
@@ -87,14 +87,14 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/review/agents/reviewer.agent.md
++ work/.mochila-out/copilot/plugins/review/agents/reviewer.agent.md
 | ---
 | name: reviewer
 | description: Reviews a diff.
 | tools: Read, Grep
 | ---
 | Review the diff.
-+ work/.weft-out/copilot/plugins/review/plugin.json
++ work/.mochila-out/copilot/plugins/review/plugin.json
 | {
 |   "name": "review",
 |   "version": "1.0.0",
@@ -102,7 +102,7 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "review",
 |   "owner": {
@@ -116,7 +116,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/review/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/review/.cursor-plugin/plugin.json
 | {
 |   "name": "review",
 |   "version": "1.0.0",
@@ -124,7 +124,7 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/cursor/plugins/review/agents/reviewer.md
++ work/.mochila-out/cursor/plugins/review/agents/reviewer.md
 | ---
 | name: reviewer
 | description: Reviews a diff.

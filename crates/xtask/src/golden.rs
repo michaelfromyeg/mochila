@@ -1,9 +1,9 @@
-//! The golden corpus: end-to-end cases that run a weft CLI in a sandboxed HOME and
+//! The golden corpus: end-to-end cases that run a mochila CLI in a sandboxed HOME and
 //! working directory and record everything it did (exit code, stdout, stderr, and every
 //! file it added, changed or removed). The corpus is the CLI's end-to-end spec.
 //!
-//! Every case runs at a fixed absolute path (`/private/tmp/weft-golden/<group>/<case>`)
-//! because weft writes absolute paths into files it then hashes (lockfiles, ledgers);
+//! Every case runs at a fixed absolute path (`/private/tmp/mochila-golden/<group>/<case>`)
+//! because mochila writes absolute paths into files it then hashes (lockfiles, ledgers);
 //! a path that differed between runs or machines would change those hashes. `/private/tmp`
 //! is the real path of macOS's `/tmp`; on Linux, create it once with
 //! `sudo mkdir -p /private/tmp && sudo chmod 1777 /private/tmp`.
@@ -20,8 +20,8 @@ use regex::Regex;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-const SANDBOX_ROOT: &str = "/private/tmp/weft-golden";
-const DEFAULT_CLI: &str = "target/debug/weft";
+const SANDBOX_ROOT: &str = "/private/tmp/mochila-golden";
+const DEFAULT_CLI: &str = "target/debug/mochila";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -47,10 +47,10 @@ struct Case {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Step {
-    /// weft arguments, split on whitespace (quote with '' or "" to keep spaces). `<SB>`
+    /// mochila arguments, split on whitespace (quote with '' or "" to keep spaces). `<SB>`
     /// in arguments, scripts and env values is replaced with the sandbox path.
-    weft: Option<String>,
-    /// A shell script that changes the sandbox between weft runs (output not recorded).
+    mochila: Option<String>,
+    /// A shell script that changes the sandbox between mochila runs (output not recorded).
     sh: Option<String>,
     /// Working directory, relative to the sandbox. Default `work`.
     cwd: Option<String>,
@@ -65,7 +65,7 @@ struct Group {
 
 pub fn run(args: &[String]) -> Result<bool> {
     let mut update = false;
-    let mut cli = std::env::var("WEFT_GOLDEN_CLI").unwrap_or_else(|_| DEFAULT_CLI.to_string());
+    let mut cli = std::env::var("MOCHILA_GOLDEN_CLI").unwrap_or_else(|_| DEFAULT_CLI.to_string());
     let mut filters = Vec::new();
     let mut it = args.iter();
     while let Some(arg) = it.next() {
@@ -222,9 +222,9 @@ fn load_groups(dir: &Path) -> Result<Vec<Group>> {
                 bail!("{}: duplicate case {}", file.display(), case.name);
             }
             for step in &case.steps {
-                if step.weft.is_some() == step.sh.is_some() {
+                if step.mochila.is_some() == step.sh.is_some() {
                     bail!(
-                        "{name}/{}: each step needs exactly one of weft or sh",
+                        "{name}/{}: each step needs exactly one of mochila or sh",
                         case.name
                     );
                 }
@@ -311,7 +311,7 @@ fn run_case(
                 out.push('\n');
             }
         } else {
-            let args = split_args(&expand(step.weft.as_deref().unwrap()))?;
+            let args = split_args(&expand(step.mochila.as_deref().unwrap()))?;
             let output = Command::new(&cli[0])
                 .args(&cli[1..])
                 .args(&args)
@@ -320,7 +320,7 @@ fn run_case(
                 .envs(&env)
                 .output()
                 .with_context(|| format!("running {}", cli.join(" ")))?;
-            out.push_str(&format!("$ weft {}\n", step.weft.as_deref().unwrap()));
+            out.push_str(&format!("$ mochila {}\n", step.mochila.as_deref().unwrap()));
             match output.status.code() {
                 Some(code) => out.push_str(&format!("exit {code}\n")),
                 None => out.push_str("exit (killed by a signal)\n"),
@@ -344,7 +344,7 @@ fn base_env(sb: &Path, extra: &BTreeMap<String, String>) -> BTreeMap<String, Str
         ("USER", "golden".into()),
         ("LANG", "C.UTF-8".into()),
         ("NO_COLOR", "1".into()),
-        ("WEFT_PLATFORM", "linux".into()),
+        ("MOCHILA_PLATFORM", "linux".into()),
         ("GIT_CONFIG_NOSYSTEM", "1".into()),
         ("GIT_AUTHOR_NAME", "Golden".into()),
         ("GIT_AUTHOR_EMAIL", "golden@example.com".into()),
@@ -431,7 +431,7 @@ enum Entry {
 }
 
 /// Every file and symlink under `home/` and `work/`, keyed by sandbox-relative path.
-/// `.git` directories are skipped: their contents aren't weft's output.
+/// `.git` directories are skipped: their contents aren't mochila's output.
 fn snapshot(sb: &Path) -> Result<BTreeMap<String, Entry>> {
     let mut entries = BTreeMap::new();
     for top in ["home", "work"] {

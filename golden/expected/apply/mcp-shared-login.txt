@@ -1,6 +1,6 @@
 # apply/mcp-shared-login
 
-$ weft apply dots --target claude,codex,cursor,opencode
+$ mochila apply dots --target claude,codex,cursor,opencode
 exit 0
 -- stdout
 |   set    ~/.claude.json mcpServers.notes
@@ -13,7 +13,7 @@ exit 0
 |   "mcpServers": {
 |     "notes": {
 |       "type": "stdio",
-|       "command": "weft",
+|       "command": "mochila",
 |       "args": [
 |         "mcp",
 |         "connect",
@@ -25,7 +25,7 @@ exit 0
 | }
 + home/.codex/config.toml
 | [mcp_servers.notes]
-| command = "weft"
+| command = "mochila"
 | args = [ "mcp", "connect", "https://notes.example/mcp" ]
 + home/.config/opencode/opencode.json
 | {
@@ -33,7 +33,7 @@ exit 0
 |     "notes": {
 |       "type": "local",
 |       "command": [
-|         "weft",
+|         "mochila",
 |         "mcp",
 |         "connect",
 |         "https://notes.example/mcp"
@@ -46,7 +46,7 @@ exit 0
 | {
 |   "mcpServers": {
 |     "notes": {
-|       "command": "weft",
+|       "command": "mochila",
 |       "args": [
 |         "mcp",
 |         "connect",
@@ -55,7 +55,7 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -71,7 +71,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "stdio",
-|             "command": "weft",
+|             "command": "mochila",
 |             "args": [
 |               "mcp",
 |               "connect",
@@ -92,7 +92,7 @@ exit 0
 |             "notes"
 |           ],
 |           "value": {
-|             "command": "weft",
+|             "command": "mochila",
 |             "args": [
 |               "mcp",
 |               "connect",
@@ -112,7 +112,7 @@ exit 0
 |             "notes"
 |           ],
 |           "value": {
-|             "command": "weft",
+|             "command": "mochila",
 |             "args": [
 |               "mcp",
 |               "connect",
@@ -134,7 +134,7 @@ exit 0
 |           "value": {
 |             "type": "local",
 |             "command": [
-|               "weft",
+|               "mochila",
 |               "mcp",
 |               "connect",
 |               "https://notes.example/mcp"

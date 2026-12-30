@@ -1,12 +1,22 @@
 # apply/mcp-launch-order
 
-$ weft build p --target claude,antigravity --no-harness-check
+$ mochila build p --target claude,antigravity --no-harness-check
 exit 0
 -- stdout
-| Built com.me/p -> .weft-out/
-|   claude: 4 files (catalog at .weft-out/claude)
-|   antigravity: 5 files (catalog at .weft-out/antigravity)
-+ work/.weft-out/antigravity/plugins/p/.antigravity-plugin/plugin.json
+| Built com.me/p -> .mochila-out/
+|   claude: 4 files (catalog at .mochila-out/claude)
+|   antigravity: 5 files (catalog at .mochila-out/antigravity)
++ work/.mochila-out/antigravity/mochila-marketplace.json
+| {
+|   "name": "p",
+|   "plugins": [
+|     {
+|       "name": "p",
+|       "source": "./plugins/p"
+|     }
+|   ]
+| }
++ work/.mochila-out/antigravity/plugins/p/.antigravity-plugin/plugin.json
 | {
 |   "name": "p",
 |   "version": "1.0.0",
@@ -14,7 +24,7 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/p/mcp/both/server.json
++ work/.mochila-out/antigravity/plugins/p/mcp/both/server.json
 | {
 |   "name": "com.me/both",
 |   "description": "A server with a package, a remote and a command.",
@@ -22,14 +32,14 @@ exit 0
 |   "remotes": [{ "type": "streamable-http", "url": "https://both.example/mcp" }],
 |   "command": "both-dev"
 | }
-+ work/.weft-out/antigravity/plugins/p/mcp/hosted/server.json
++ work/.mochila-out/antigravity/plugins/p/mcp/hosted/server.json
 | {
 |   "name": "com.me/hosted",
 |   "description": "A server with a remote and a command.",
 |   "remotes": [{ "type": "streamable-http", "url": "https://hosted.example/mcp" }],
 |   "command": "hosted-dev"
 | }
-+ work/.weft-out/antigravity/plugins/p/mcp_config.json
++ work/.mochila-out/antigravity/plugins/p/mcp_config.json
 | {
 |   "mcpServers": {
 |     "both": {
@@ -44,17 +54,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/antigravity/weft-marketplace.json
-| {
-|   "name": "p",
-|   "plugins": [
-|     {
-|       "name": "p",
-|       "source": "./plugins/p"
-|     }
-|   ]
-| }
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "p",
 |   "owner": {
@@ -68,7 +68,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/p/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/p/.claude-plugin/plugin.json
 | {
 |   "name": "p",
 |   "version": "1.0.0",
@@ -89,7 +89,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/claude/plugins/p/mcp/both/server.json
++ work/.mochila-out/claude/plugins/p/mcp/both/server.json
 | {
 |   "name": "com.me/both",
 |   "description": "A server with a package, a remote and a command.",
@@ -97,7 +97,7 @@ exit 0
 |   "remotes": [{ "type": "streamable-http", "url": "https://both.example/mcp" }],
 |   "command": "both-dev"
 | }
-+ work/.weft-out/claude/plugins/p/mcp/hosted/server.json
++ work/.mochila-out/claude/plugins/p/mcp/hosted/server.json
 | {
 |   "name": "com.me/hosted",
 |   "description": "A server with a remote and a command.",
@@ -105,7 +105,7 @@ exit 0
 |   "command": "hosted-dev"
 | }
 
-$ weft apply p --scope project --into proj --target claude,antigravity
+$ mochila apply p --scope project --into proj --target claude,antigravity
 exit 0
 -- stdout
 |   set    .mcp.json mcpServers.both
@@ -146,7 +146,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/proj/.weft/applied.json
++ work/proj/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

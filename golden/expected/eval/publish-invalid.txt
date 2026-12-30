@@ -1,6 +1,6 @@
 # eval/publish-invalid
 
-$ weft publish p
+$ mochila publish p
 exit 1
 -- stdout
 | Publish check: com.acme/sample-plugin@0.1.0
@@ -13,7 +13,7 @@ exit 1
 |
 | Publish BLOCKED: the deterministic tier failed.
 
-$ weft publish p --json
+$ mochila publish p --json
 exit 1
 -- stdout
 | {"id":"com.acme/sample-plugin","version":"0.1.0","ok":false,"valid":false,"scanClean":null,"badges":[],"harnessCoverage":[]}

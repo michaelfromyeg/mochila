@@ -1,16 +1,16 @@
 # build/native-version-reaches-the-catalog
 
-$ weft build mkt --target claude,cursor,copilot --no-harness-check
+$ mochila build mkt --target claude,cursor,copilot --no-harness-check
 exit 0
 -- stdout
-| Built marketplace mkt (1 plugins) -> .weft-out/
+| Built marketplace mkt (1 plugins) -> .mochila-out/
 |   claude: 3 files
 |   cursor: 3 files
 |   copilot: 3 files
 -- stderr
 | com.me/tools:
 |   warn  components[0].skill: description is very short; harnesses route on it -- make it specific
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "mkt",
 |   "owner": {
@@ -24,7 +24,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/tools/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/tools/.claude-plugin/plugin.json
 | {
 |   "name": "tools",
 |   "description": "Some tools.",
@@ -32,13 +32,13 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/claude/plugins/tools/skills/hello/SKILL.md
++ work/.mochila-out/claude/plugins/tools/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: Says hello.
 | ---
 | Say hello.
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "mkt",
 |   "owner": {
@@ -53,7 +53,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/tools/plugin.json
++ work/.mochila-out/copilot/plugins/tools/plugin.json
 | {
 |   "name": "tools",
 |   "version": "1.0.0",
@@ -62,13 +62,13 @@ exit 0
 |   },
 |   "description": "Some tools."
 | }
-+ work/.weft-out/copilot/plugins/tools/skills/hello/SKILL.md
++ work/.mochila-out/copilot/plugins/tools/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: Says hello.
 | ---
 | Say hello.
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "mkt",
 |   "owner": {
@@ -83,7 +83,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/tools/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/tools/.cursor-plugin/plugin.json
 | {
 |   "name": "tools",
 |   "version": "2.0.0",
@@ -92,14 +92,14 @@ exit 0
 |   },
 |   "description": "Some tools."
 | }
-+ work/.weft-out/cursor/plugins/tools/skills/hello/SKILL.md
++ work/.mochila-out/cursor/plugins/tools/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: Says hello.
 | ---
 | Say hello.
 
-$ weft build mkt/p --target claude --out plugin-out --no-harness-check
+$ mochila build mkt/p --target claude --out plugin-out --no-harness-check
 exit 0
 -- stdout
 | Built com.me/tools -> plugin-out/

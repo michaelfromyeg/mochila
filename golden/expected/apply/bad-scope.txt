@@ -1,6 +1,6 @@
 # apply/bad-scope
 
-$ weft apply dots --scope global
+$ mochila apply dots --scope global
 exit 2
 -- stderr
 | error: invalid value 'global' for '--scope <SCOPE>'

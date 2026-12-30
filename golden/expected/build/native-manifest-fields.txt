@@ -1,30 +1,18 @@
 # build/native-manifest-fields
 
-$ weft build p --target claude,codex,cursor,copilot,opencode,antigravity --no-harness-check
+$ mochila build p --target claude,codex,cursor,copilot,opencode,antigravity --no-harness-check
 exit 0
 -- stdout
-| Built com.me/tools -> .weft-out/
-|   claude: 3 files (catalog at .weft-out/claude)
-|   codex: 4 files (catalog at .weft-out/codex)
-|   cursor: 3 files (catalog at .weft-out/cursor)
-|   copilot: 3 files (catalog at .weft-out/copilot)
-|   opencode: 3 files (catalog at .weft-out/opencode)
-|   antigravity: 3 files (catalog at .weft-out/antigravity)
+| Built com.me/tools -> .mochila-out/
+|   claude: 3 files (catalog at .mochila-out/claude)
+|   codex: 4 files (catalog at .mochila-out/codex)
+|   cursor: 3 files (catalog at .mochila-out/cursor)
+|   copilot: 3 files (catalog at .mochila-out/copilot)
+|   opencode: 3 files (catalog at .mochila-out/opencode)
+|   antigravity: 3 files (catalog at .mochila-out/antigravity)
 -- stderr
 |   warn  components[0].skill: description is very short; harnesses route on it -- make it specific
-+ work/.weft-out/antigravity/plugins/tools/.antigravity-plugin/plugin.json
-| {
-|   "name": "tools",
-|   "version": "1.0.0",
-|   "description": "Some tools."
-| }
-+ work/.weft-out/antigravity/plugins/tools/skills/hello/SKILL.md
-| ---
-| name: hello
-| description: Says hello.
-| ---
-| Say hello.
-+ work/.weft-out/antigravity/weft-marketplace.json
++ work/.mochila-out/antigravity/mochila-marketplace.json
 | {
 |   "name": "tools",
 |   "plugins": [
@@ -34,7 +22,19 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/antigravity/plugins/tools/.antigravity-plugin/plugin.json
+| {
+|   "name": "tools",
+|   "version": "1.0.0",
+|   "description": "Some tools."
+| }
++ work/.mochila-out/antigravity/plugins/tools/skills/hello/SKILL.md
+| ---
+| name: hello
+| description: Says hello.
+| ---
+| Say hello.
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "tools",
 |   "owner": {
@@ -50,7 +50,7 @@ exit 0
 |   ],
 |   "description": "Some tools."
 | }
-+ work/.weft-out/claude/plugins/tools/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/tools/.claude-plugin/plugin.json
 | {
 |   "name": "tools",
 |   "version": "1.0.0",
@@ -60,13 +60,13 @@ exit 0
 |   "description": "Claude's own description",
 |   "homepage": "https://example.com"
 | }
-+ work/.weft-out/claude/plugins/tools/skills/hello/SKILL.md
++ work/.mochila-out/claude/plugins/tools/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: Says hello.
 | ---
 | Say hello.
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "tools",
 |   "interface": {
@@ -87,7 +87,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/tools/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/tools/.codex-plugin/plugin.json
 | {
 |   "name": "tools",
 |   "version": "1.0.0",
@@ -102,13 +102,13 @@ exit 0
 |     "brandColor": "#123456"
 |   }
 | }
-+ work/.weft-out/codex/plugins/tools/skills/hello/SKILL.md
++ work/.mochila-out/codex/plugins/tools/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: Says hello.
 | ---
 | Say hello.
-+ work/.weft-out/codex/plugins/tools/skills/hello/agents/openai.yaml
++ work/.mochila-out/codex/plugins/tools/skills/hello/agents/openai.yaml
 | interface:
 |   display_name: "hello"
 |   short_description: "Says hello."
@@ -116,7 +116,7 @@ exit 0
 |   allow_implicit_invocation: true
 | dependencies:
 |   tools: []
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "tools",
 |   "owner": {
@@ -134,7 +134,7 @@ exit 0
 |     "description": "Some tools."
 |   }
 | }
-+ work/.weft-out/copilot/plugins/tools/plugin.json
++ work/.mochila-out/copilot/plugins/tools/plugin.json
 | {
 |   "name": "tools",
 |   "version": "1.0.0",
@@ -144,13 +144,13 @@ exit 0
 |   "description": "Some tools.",
 |   "license": "MIT"
 | }
-+ work/.weft-out/copilot/plugins/tools/skills/hello/SKILL.md
++ work/.mochila-out/copilot/plugins/tools/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: Says hello.
 | ---
 | Say hello.
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "tools",
 |   "owner": {
@@ -168,7 +168,7 @@ exit 0
 |     "description": "Some tools."
 |   }
 | }
-+ work/.weft-out/cursor/plugins/tools/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/tools/.cursor-plugin/plugin.json
 | {
 |   "name": "tools",
 |   "version": "1.0.0",
@@ -180,23 +180,13 @@ exit 0
 |     "tools"
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/tools/skills/hello/SKILL.md
++ work/.mochila-out/cursor/plugins/tools/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: Says hello.
 | ---
 | Say hello.
-+ work/.weft-out/opencode/plugins/tools/opencode.json
-| {
-|   "$schema": "https://opencode.ai/config.json"
-| }
-+ work/.weft-out/opencode/plugins/tools/skills/hello/SKILL.md
-| ---
-| name: hello
-| description: Says hello.
-| ---
-| Say hello.
-+ work/.weft-out/opencode/weft-marketplace.json
++ work/.mochila-out/opencode/mochila-marketplace.json
 | {
 |   "name": "tools",
 |   "owner": {
@@ -213,8 +203,18 @@ exit 0
 |   ],
 |   "description": "Some tools."
 | }
++ work/.mochila-out/opencode/plugins/tools/opencode.json
+| {
+|   "$schema": "https://opencode.ai/config.json"
+| }
++ work/.mochila-out/opencode/plugins/tools/skills/hello/SKILL.md
+| ---
+| name: hello
+| description: Says hello.
+| ---
+| Say hello.
 
-$ weft validate p
+$ mochila validate p
 exit 0
 -- stdout
 | com.me/tools: valid (1 components)

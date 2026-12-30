@@ -1,6 +1,6 @@
 # install/no-harness-detected
 
-$ weft install plugin --target claude
+$ mochila install plugin --target claude
 exit 1
 -- stdout
 |   skipped claude: harness not detected

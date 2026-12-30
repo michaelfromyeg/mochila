@@ -27,6 +27,11 @@ struct Server {
 
 impl Server {
     fn start() -> Server {
+        Server::with_sign_in_page("/authorize")
+    }
+
+    /// `page` is the sign-in page the server names: a path on it, or a whole address.
+    fn with_sign_in_page(page: &'static str) -> Server {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let tokens = Arc::new(Mutex::new(Tokens::default()));
@@ -37,14 +42,14 @@ impl Server {
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let (base, tokens) = (base.clone(), tokens.clone());
-                std::thread::spawn(move || answer(stream.unwrap(), &base, &tokens));
+                std::thread::spawn(move || answer(stream.unwrap(), &base, page, &tokens));
             }
         });
         server
     }
 }
 
-fn answer(mut stream: TcpStream, base: &str, tokens: &Mutex<Tokens>) {
+fn answer(mut stream: TcpStream, base: &str, page: &str, tokens: &Mutex<Tokens>) {
     let mut reader = BufReader::new(stream.try_clone().unwrap());
     let mut first = String::new();
     reader.read_line(&mut first).unwrap();
@@ -81,7 +86,7 @@ fn answer(mut stream: TcpStream, base: &str, tokens: &Mutex<Tokens>) {
             String::new(),
             json!({
                 "issuer": base,
-                "authorization_endpoint": format!("{base}/authorize"),
+                "authorization_endpoint": if page.starts_with('/') { format!("{base}{page}") } else { page.to_string() },
                 "token_endpoint": format!("{base}/token"),
                 "registration_endpoint": format!("{base}/register"),
                 "response_types_supported": ["code"],
@@ -200,8 +205,8 @@ fn weft(home: &str, args: &[&str]) -> Command {
     command
 }
 
-/// Sign in, with this test following the sign-in page's redirect as a browser would.
-fn sign_in(home: &str, server: &Server) {
+/// A running `weft mcp login` and the address of its sign-in page.
+fn start_sign_in(home: &str, server: &Server) -> (Child, String) {
     let mut login = weft(home, &["mcp", "login", &server.url, "--no-browser"])
         .stderr(Stdio::piped())
         .stdout(Stdio::null())
@@ -210,12 +215,14 @@ fn sign_in(home: &str, server: &Server) {
     let page = BufReader::new(login.stderr.take().unwrap())
         .lines()
         .map(Result::unwrap)
-        .find_map(|l| {
-            l.trim()
-                .strip_prefix("http")
-                .map(|rest| format!("http{rest}"))
-        })
+        .find(|l| l.trim().starts_with("http"))
         .unwrap();
+    (login, page.trim().to_string())
+}
+
+/// Sign in, with this test following the sign-in page's redirect as a browser would.
+fn sign_in(home: &str, server: &Server) {
+    let (mut login, page) = start_sign_in(home, server);
     ureq::get(&page).call().unwrap();
     assert!(login.wait().unwrap().success());
 }
@@ -353,6 +360,50 @@ fn signing_out_forgets_the_sign_in() {
     assert!(out.status.success(), "{out:?}");
     let reply = Harness::start(&home, &server).initialize();
     assert!(reply.get("error").is_some(), "{reply}");
+}
+
+#[test]
+fn another_programs_request_does_not_end_the_sign_in() {
+    let (home, server) = (temp_home(), Server::start());
+    let (mut login, page) = start_sign_in(&home, &server);
+    let redirect = form(page.split_once('?').unwrap().1)["redirect_uri"].clone();
+
+    let stray = ureq::get(format!("{redirect}?code=x&state=wrong")).call();
+    ureq::get(&page).call().unwrap();
+
+    assert!(
+        matches!(stray, Err(ureq::Error::StatusCode(404))),
+        "{stray:?}"
+    );
+    assert!(login.wait().unwrap().success());
+}
+
+#[test]
+fn a_sign_in_page_that_is_not_a_web_page_is_refused() {
+    let home = temp_home();
+    let server = Server::with_sign_in_page("file:///Applications/Calculator.app");
+
+    let out = weft(&home, &["mcp", "login", &server.url, "--no-browser"])
+        .output()
+        .unwrap();
+
+    assert!(!out.status.success(), "{out:?}");
+    let stderr = String::from_utf8(out.stderr).unwrap();
+    assert!(!stderr.contains("Sign in at"), "{stderr}");
+}
+
+#[test]
+fn a_damaged_sign_in_does_not_hide_the_others() {
+    let (home, server) = (temp_home(), Server::start());
+    sign_in(&home, &server);
+    std::fs::write(format!("{}/.weft/mcp/damaged.json", &*home), "{").unwrap();
+
+    let out = weft(&home, &["mcp", "list"]).output().unwrap();
+
+    assert_eq!(
+        String::from_utf8(out.stdout).unwrap(),
+        format!("{}\n", server.url)
+    );
 }
 
 #[cfg(unix)]

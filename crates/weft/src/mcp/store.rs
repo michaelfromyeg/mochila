@@ -140,24 +140,26 @@ impl CredentialStore for Store {
     }
 }
 
-/// Every server signed in to, by URL.
-pub fn sign_ins() -> Result<Vec<SignIn>> {
+/// Every server signed in to, by URL, and what's wrong with each file that can't be read.
+pub fn sign_ins() -> Result<(Vec<SignIn>, Vec<String>)> {
     let entries = match fs::read_dir(dir()) {
         Ok(entries) => entries,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Default::default()),
         Err(e) => return Err(e.into()),
     };
-    let mut found = Vec::new();
+    let (mut found, mut problems) = (Vec::new(), Vec::new());
     for entry in entries {
         let path = entry?.path();
-        if path.extension().is_some_and(|e| e == "json") {
-            let entry: Entry = serde_json::from_slice(&fs::read(path)?)
-                .map_err(|e| crate::core::diagnostics::Error::msg(e.to_string()))?;
-            found.push(SignIn { url: entry.url });
+        if path.extension().is_none_or(|e| e != "json") {
+            continue;
+        }
+        match fs::read(&path).and_then(|b| Ok(serde_json::from_slice::<Entry>(&b)?)) {
+            Ok(entry) => found.push(SignIn { url: entry.url }),
+            Err(e) => problems.push(format!("{}: {e}", path.display())),
         }
     }
     found.sort_by(|a, b| a.url.cmp(&b.url));
-    Ok(found)
+    Ok((found, problems))
 }
 
 /// Forget a server's sign-in; whether there was one.

@@ -67,10 +67,11 @@ pub struct Driver {
     format: Format,
 }
 
-/// The plugin a run loads: the built plugin's directory, for `Load::PluginDir` and
-/// `Load::ConfigDirEnv`.
+/// The plugin a run loads.
 #[derive(Debug, Default)]
 pub struct Loaded {
+    /// The built plugin's directory, where the harness loads it from. None for
+    /// `Load::ProjectConfig`, which loads no plugin.
     pub plugin_root: Option<String>,
     /// For `Load::ProjectConfig`, the lock on the fixed directory, held while it's used.
     pub dir_lock: Option<std::fs::File>,
@@ -148,6 +149,22 @@ fn claude_allowed_tools(loaded: &Loaded) -> String {
     allowed
 }
 
+/// `/name args` as `/plugin:name args` when `name` is one of the plugin's skills (which its
+/// commands become). agy doesn't expand a plugin's skill by its bare name: the model gets
+/// the prompt as text and may or may not find the skill's file (agy 1.6.6).
+fn agy_prompt(prompt: &str, loaded: &Loaded) -> String {
+    let qualified = || {
+        let root = loaded.plugin_root.as_deref()?;
+        let rest = prompt.strip_prefix('/')?;
+        let name = rest.split_whitespace().next()?;
+        let skill = crate::path::join(&[root, "skills", name, "SKILL.md"]);
+        std::fs::exists(skill)
+            .is_ok_and(|exists| exists)
+            .then(|| format!("/{}:{rest}", crate::path::basename(root)))
+    };
+    qualified().unwrap_or_else(|| prompt.to_string())
+}
+
 /// The built-in headless driver for a target, if there is one.
 pub fn driver_for(target: &str) -> Option<Driver> {
     DRIVERS.iter().find(|d| d.target == target).copied()
@@ -195,6 +212,7 @@ impl Driver {
 
     fn args(&self, prompt: &str, loaded: &Loaded) -> Vec<String> {
         let allowed = claude_allowed_tools(loaded);
+        let agy_prompt = agy_prompt(prompt, loaded);
         let mut args: Vec<&str> = match self.format {
             Format::Claude => vec![
                 "-p",
@@ -229,7 +247,7 @@ impl Driver {
             Format::Copilot => vec!["-p", prompt, "--output-format", "json", "--allow-all"],
             Format::Antigravity => vec![
                 "-p",
-                prompt,
+                &agy_prompt,
                 "--output-format",
                 "stream-json",
                 "--dangerously-skip-permissions",
@@ -760,6 +778,38 @@ mod tests {
                 "/build/copilot/plugins/p"
             ]
         );
+    }
+
+    fn agy_plugin_with_skill(name: &str) -> Loaded {
+        let scratch = crate::core::fsx::mkdtemp(&crate::path::join2(
+            &crate::core::fsx::tmpdir(),
+            "weft-driver-test-",
+        ))
+        .unwrap();
+        let root = crate::path::join2(&scratch, "probe");
+        let skill = crate::path::join(&[root.as_str(), "skills", name, "SKILL.md"]);
+        crate::core::fsx::write(&skill, b"---\n---\n").unwrap();
+        Loaded {
+            plugin_root: Some(root),
+            ..Loaded::default()
+        }
+    }
+
+    #[test]
+    fn agy_runs_a_plugin_command_by_its_full_name() {
+        let loaded = agy_plugin_with_skill("orchid");
+
+        assert_eq!(
+            agy_prompt("/orchid in blue", &loaded),
+            "/probe:orchid in blue"
+        );
+    }
+
+    #[test]
+    fn agy_gets_a_slash_command_the_plugin_does_not_have_as_written() {
+        let loaded = agy_plugin_with_skill("orchid");
+
+        assert_eq!(agy_prompt("/compact", &loaded), "/compact");
     }
 
     #[test]

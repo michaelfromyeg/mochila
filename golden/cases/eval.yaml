@@ -36,6 +36,19 @@
     - weft: eval p
     - weft: eval p --json
 
+# agy only runs a plugin's command by its full name, so a case's `/orchid` reaches it as
+# `/eval-probe:orchid` (see the harness log).
+- name: agy-command
+  fixtures: { work/p: fixtures/eval-probe }
+  harnesses: [agy]
+  files:
+    t/agy.jsonl: |
+      {"event":"step_update","step_update":{"step_index":2,"state":"ACTIVE","step_type":"agent_response","text_delta":"ORCHID-5"}}
+      {"event":"result","result":{"status":"SUCCESS","response":"ORCHID-5\n","num_turns":1}}
+  env: { FAKE_AGY_OUTPUT: <SB>/t/agy.jsonl }
+  steps:
+    - weft: eval p --component orchid --harness antigravity
+
 # A harness that can't be tested says why: its install failed, or a case couldn't run.
 - name: untested-failures
   fixtures:

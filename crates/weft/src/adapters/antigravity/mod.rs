@@ -8,8 +8,9 @@ pub use plugin::Antigravity;
 
 use crate::kit::HarnessCompat;
 
-/// The agy versions weft's Antigravity formats were verified against: 1.5.27 signed in,
-/// and 1.6.3 signed out (`agy plugin validate --strict`, install, list and uninstall).
+/// The agy versions weft's Antigravity formats were verified against: 1.5.27 and
+/// 1.6.6 signed in (`weft eval fixtures/eval-probe`), and 1.6.3 signed out (`agy plugin
+/// validate --strict`, install, list and uninstall).
 /// Bump when re-verified.
 pub static COMPAT: HarnessCompat = HarnessCompat {
     name: "Antigravity CLI",

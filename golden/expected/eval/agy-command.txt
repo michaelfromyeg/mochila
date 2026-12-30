@@ -1,0 +1,12 @@
+# eval/agy-command
+
+$ weft eval p --component orchid --harness antigravity
+exit 0
+-- stdout
+|
+| Eval: dev.weft/eval-probe:orchid
+|   antigravity: PASS
+|     - runs-the-command: pass
+|         output: pass (1/1 samples matched (minPassRate 1))
++ home/.fake-harness.log
+| agy -p /eval-probe:orchid --output-format stream-json --dangerously-skip-permissions

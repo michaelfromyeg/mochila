@@ -1,6 +1,6 @@
 {
   "name": "@michaelfromyeg/mochila-schema",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "description": "JSON Schemas for mochila's manifests (mochila.yaml, marketplace.yaml, mochila.lock, cases.yaml, hooks.json, settings), for editor autocomplete via $schema.",
   "files": [
     "dist/schemas"

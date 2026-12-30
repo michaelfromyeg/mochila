@@ -160,7 +160,7 @@ exit 0
 |   tools: []
 + home/.mochila/mochila.lock
 | {
-|   "mochilaVersion": "2.6.0",
+|   "mochilaVersion": "3.0.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {

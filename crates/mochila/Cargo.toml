@@ -1,6 +1,6 @@
 [package]
 name = "mochila"
-version = "2.6.0"
+version = "3.0.0"
 description = "Author an agent plugin once, compile it to every coding-agent harness."
 edition.workspace = true
 license.workspace = true

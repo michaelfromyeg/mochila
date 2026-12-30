@@ -1,0 +1,10 @@
+name: developing-mochila
+version: 0.1.0
+owner:
+  name: Mochila
+  namespace: io.github.michaelfromyeg
+description: How to work on Mochila itself, the monorepo layout, the adapter seam, and the tests.
+license: MIT
+components:
+  - skill: skills/developing-mochila
+    evals: evals/developing-mochila.cases.yaml

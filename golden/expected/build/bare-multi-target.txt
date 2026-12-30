@@ -1,6 +1,6 @@
 # build/bare-multi-target
 
-$ weft build plugin --target claude,codex,copilot --out plugin --bare --no-harness-check
+$ mochila build plugin --target claude,codex,copilot --out plugin --bare --no-harness-check
 exit 0
 -- stdout
 | Built com.acme/sample-plugin -> plugin/
@@ -39,11 +39,11 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 | }
 + work/plugin/.github/plugin/marketplace.json
 | {
@@ -56,12 +56,12 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
 |   "metadata": {
-|     "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|     "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 |   }
 | }
 + work/plugin/plugins/sample-plugin/.claude-plugin/plugin.json
@@ -72,7 +72,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "command": "npx",
@@ -91,12 +91,12 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "skills": "./skills/",
 |   "mcpServers": "./.mcp.json",
 |   "interface": {
 |     "displayName": "sample-plugin",
-|     "shortDescription": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|     "shortDescription": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 |   }
 | }
 + work/plugin/plugins/sample-plugin/.mcp.json
@@ -134,7 +134,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "type": "local",

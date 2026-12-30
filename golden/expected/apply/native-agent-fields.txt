@@ -1,6 +1,6 @@
 # apply/native-agent-fields
 
-$ weft apply repo --target claude,codex
+$ mochila apply repo --target claude,codex
 exit 0
 -- stdout
 |   write  ~/.claude/agents/reviewer.md
@@ -21,7 +21,7 @@ exit 0
 | """
 | model = "gpt-6"
 | model_reasoning_effort = "high"
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -48,7 +48,7 @@ exit 0
 |   }
 | }
 
-$ weft apply --scope project --target claude,codex
+$ mochila apply --scope project --target claude,codex
 exit 0
 -- stdout
 |   write  .claude/agents/reviewer.md
@@ -69,7 +69,7 @@ exit 0
 | """
 | model = "gpt-6"
 | model_reasoning_effort = "high"
-+ work/repo/.weft/applied.json
++ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

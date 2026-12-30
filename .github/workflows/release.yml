@@ -1,8 +1,8 @@
 name: Release
 
-# Cuts a GitHub Release with standalone `weft` binaries attached, updates the Homebrew
+# Cuts a GitHub Release with standalone `mochila` binaries attached, updates the Homebrew
 # formula in michaelfromyeg/homebrew-tap, and publishes the JSON Schemas as the
-# @michaelfromyeg/weft-schema npm package. Trigger by pushing a version tag (git tag
+# @michaelfromyeg/mochila-schema npm package. Trigger by pushing a version tag (git tag
 # v2.0.0 && git push origin v2.0.0). Requires two repo secrets:
 #   NPM_TOKEN: an npm automation / granular token with "bypass 2FA" enabled.
 #   HOMEBREW_TAP_TOKEN: a fine-grained PAT with Contents read/write on
@@ -45,9 +45,9 @@ jobs:
           persist-credentials: false
       - name: Check the tag matches the crate version
         run: |
-          version="$(grep -m1 '^version' crates/weft/Cargo.toml | cut -d '"' -f2)"
+          version="$(grep -m1 '^version' crates/mochila/Cargo.toml | cut -d '"' -f2)"
           if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::the tag is ${GITHUB_REF_NAME}, but crates/weft/Cargo.toml says ${version}"
+            echo "::error::the tag is ${GITHUB_REF_NAME}, but crates/mochila/Cargo.toml says ${version}"
             exit 1
           fi
       - name: Create GitHub Release
@@ -77,15 +77,15 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - run: cargo xtask schemas
-      - name: Publish @michaelfromyeg/weft-schema
+      - name: Publish @michaelfromyeg/mochila-schema
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
         run: |
-          cd npm/weft-schema
+          cd npm/mochila-schema
           version="$(node -p "require('./package.json').version")"
-          if npm view "@michaelfromyeg/weft-schema@${version}" version >/dev/null 2>&1; then
-            echo "@michaelfromyeg/weft-schema@${version} is already published; skipping."
+          if npm view "@michaelfromyeg/mochila-schema@${version}" version >/dev/null 2>&1; then
+            echo "@michaelfromyeg/mochila-schema@${version} is already published; skipping."
           else
             npm publish --access public
           fi
@@ -129,14 +129,14 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           if [ "${NATIVE}" = windows-x64 ]; then
-            7z x -bso0 -o"${RUNNER_TEMP}" "dist/weft-${version}-${NATIVE}.zip"
-            actual="$("${RUNNER_TEMP}/weft.exe" --version)"
+            7z x -bso0 -o"${RUNNER_TEMP}" "dist/mochila-${version}-${NATIVE}.zip"
+            actual="$("${RUNNER_TEMP}/mochila.exe" --version)"
           else
-            tar -xzf "dist/weft-${version}-${NATIVE}.tar.gz" -C "${RUNNER_TEMP}"
-            actual="$("${RUNNER_TEMP}/weft" --version)"
+            tar -xzf "dist/mochila-${version}-${NATIVE}.tar.gz" -C "${RUNNER_TEMP}"
+            actual="$("${RUNNER_TEMP}/mochila" --version)"
           fi
           if [ "${actual}" != "${version}" ]; then
-            echo "::error::weft --version printed ${actual}, but the tag is ${GITHUB_REF_NAME}."
+            echo "::error::mochila --version printed ${actual}, but the tag is ${GITHUB_REF_NAME}."
             exit 1
           fi
       - name: Upload binaries to the GitHub Release
@@ -165,14 +165,14 @@ jobs:
       - name: Download the release binaries
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download "${GITHUB_REF_NAME}" --pattern "weft-*.tar.gz" --dir dist
+        run: gh release download "${GITHUB_REF_NAME}" --pattern "mochila-*.tar.gz" --dir dist
       - name: Render the formula
         run: |
           version="${GITHUB_REF_NAME#v}"
           bash packaging/homebrew/render-formula.sh "${version}" \
             "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}" \
-            dist > "${RUNNER_TEMP}/weft.rb"
-          ruby -c "${RUNNER_TEMP}/weft.rb"
+            dist > "${RUNNER_TEMP}/mochila.rb"
+          ruby -c "${RUNNER_TEMP}/mochila.rb"
       - name: Push the formula to michaelfromyeg/homebrew-tap
         env:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
@@ -180,14 +180,14 @@ jobs:
           tap="${RUNNER_TEMP}/homebrew-tap"
           git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/michaelfromyeg/homebrew-tap.git" "${tap}"
           mkdir -p "${tap}/Formula"
-          cp "${RUNNER_TEMP}/weft.rb" "${tap}/Formula/weft.rb"
+          cp "${RUNNER_TEMP}/mochila.rb" "${tap}/Formula/mochila.rb"
           cd "${tap}"
-          git add Formula/weft.rb
+          git add Formula/mochila.rb
           if git diff --cached --quiet; then
-            echo "Formula/weft.rb is already at ${GITHUB_REF_NAME}; nothing to push."
+            echo "Formula/mochila.rb is already at ${GITHUB_REF_NAME}; nothing to push."
             exit 0
           fi
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "weft ${GITHUB_REF_NAME#v}"
+            commit -m "mochila ${GITHUB_REF_NAME#v}"
           git push origin HEAD

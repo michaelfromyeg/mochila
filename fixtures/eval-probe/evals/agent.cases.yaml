@@ -1,4 +1,4 @@
-component: dev.weft/eval-probe:keeper
+component: sh.mochila/eval-probe:keeper
 harnesses: [claude, codex, cursor, copilot, opencode, antigravity]
 # The trace check catches a model that reads agents/keeper.md instead of running the
 # subagent. Each harness names the subagent call its own way: Agent (Claude Code),

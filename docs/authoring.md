@@ -1,19 +1,19 @@
 # Authoring plugins
 
-A plugin is a directory with a `weft.yaml` (or `weft.json5`) and the component files it
+A plugin is a directory with a `mochila.yaml` (or `mochila.json5`) and the component files it
 references. Manifests are parsed in YAML 1.2 core mode (so `no`/`yes`/`on`/`off` stay
 strings) or as JSON5, then validated with path-precise errors. A JSON Schema for each file
-is published in the `@michaelfromyeg/weft-schema` npm package, for editor autocomplete and
+is published in the `@michaelfromyeg/mochila-schema` npm package, for editor autocomplete and
 validators:
 
 ```yaml
-# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/weft-schema@2/dist/schemas/weft-yaml.schema.json
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@2/dist/schemas/mochila-yaml.schema.json
 ```
 
-The others are `marketplace-yaml`, `cases-yaml`, `weft-lock` and `hooks-json`
+The others are `marketplace-yaml`, `cases-yaml`, `mochila-lock` and `hooks-json`
 (`.schema.json` each, same directory).
 
-## `weft.yaml`
+## `mochila.yaml`
 
 The single file an author writes.
 
@@ -26,7 +26,7 @@ owner:
   email: tools@acme.example    # optional
 description: A sample plugin.   # recommended -- harnesses route on it
 license: MIT                    # optional
-weft_min_version: 0.1.0         # optional -- minimum Weft version
+mochila_min_version: 0.1.0         # optional -- minimum Mochila version
 components:
   - skill: skills/code-review
     evals: evals/code-review.cases.yaml   # optional
@@ -41,10 +41,10 @@ native:                         # optional -- a harness's own manifest fields
 ```
 
 `native` passes a harness's own plugin-manifest fields through, for that harness only,
-when weft has no portable equivalent. They are merged over the manifest weft generates
+when mochila has no portable equivalent. They are merged over the manifest mochila generates
 (`plugin.json`; for OpenCode, which has none, the plugin's `opencode.json`): objects
-merge key by key, `null` removes a key weft would write, and anything else replaces
-it. `weft import` uses it for Claude Code's `userConfig` (values asked for when the
+merge key by key, `null` removes a key mochila would write, and anything else replaces
+it. `mochila import` uses it for Claude Code's `userConfig` (values asked for when the
 plugin is enabled, read as `${user_config.KEY}`), which the Claude Code adapter leaves
 out when the declared or detected Claude Code version predates it; other targets warn
 that they can't fill `${user_config.*}`.
@@ -79,14 +79,14 @@ Shared optional fields on every kind except `passthrough`:
 
 - `targets: [claude, codex, cursor, copilot, opencode]`, which harnesses to emit for
   (default: all). Only targets with a registered adapter are emitted. `pi`, `omp` and
-  `claude-desktop` have no plugin format and are reached only by `weft apply` (user or
+  `claude-desktop` have no plugin format and are reached only by `mochila apply` (user or
   project config).
 - `evals: path/to/cases.yaml`.
 
 `agent` and `mcp` components also take `native`: a harness's own keys, by harness,
-for what has no portable form. An agent's are merged into the agent file weft writes
+for what has no portable form. An agent's are merged into the agent file mochila writes
 for that harness (frontmatter, or Codex's subagent TOML), so a model id can differ
-by harness; with `weft apply --scope project` such an agent is a copy rather than a
+by harness; with `mochila apply --scope project` such an agent is a copy rather than a
 link to the source. An MCP server's are merged into its entry in the harness's config
 or plugin manifest (Cursor's `envFile`, Copilot's `tools`, Codex's
 `startup_timeout_sec`). Objects merge key by key, `null` removes a key, anything else
@@ -108,7 +108,7 @@ sign-in: you sign in once instead of once per harness. See
 [One sign-in for every harness](apply.md#one-sign-in-for-every-harness).
 
 `skill`, `agent` and `command` components also take `projects`: the projects they load
-in, instead of everywhere. A user-scope `weft apply` places them in each checkout of
+in, instead of everywhere. A user-scope `mochila apply` places them in each checkout of
 those projects (git worktrees included) and not in the user's config. See
 [Project-scoped components](apply.md#project-scoped-components).
 
@@ -117,12 +117,12 @@ those projects (git worktrees included) and not in the user's config. See
   projects: [~/code/acme]
 ```
 
-A top-level `targets:` in `weft.yaml` is the default for every component that doesn't
+A top-level `targets:` in `mochila.yaml` is the default for every component that doesn't
 name its own, so a project that uses three harnesses doesn't need `--target` on each
-`weft apply`.
+`mochila apply`.
 
 A component path may be a glob, expanded into one component per match when the plugin
-loads, so adding a skill or a nested `AGENTS.md` doesn't mean editing `weft.yaml`.
+loads, so adding a skill or a nested `AGENTS.md` doesn't mean editing `mochila.yaml`.
 `skill` and `mcp` patterns match directories; the others match files. In a git checkout,
 files git ignores are never matched; elsewhere `node_modules` is skipped. A pattern that
 matches nothing is an error. Quote patterns that start with `*`.
@@ -153,29 +153,29 @@ instructions), text between two markers goes to the harnesses named and no other
 ```md
 Read the diff.
 
-<!-- weft:only claude, codex -->
+<!-- mochila:only claude, codex -->
 Review each file in its own sub-agent.
-<!-- weft:end -->
-<!-- weft:except claude, codex -->
+<!-- mochila:end -->
+<!-- mochila:except claude, codex -->
 Review the files one at a time.
-<!-- weft:end -->
+<!-- mochila:end -->
 ```
 
-`weft:except` is the opposite of `weft:only`. The names are the ones `targets:` takes.
-Markers also work inside a line. weft removes them from what it writes, along with the
-text a harness doesn't get; `weft build`, `install`, `apply` and `eval` all do this.
+`mochila:except` is the opposite of `mochila:only`. The names are the ones `targets:` takes.
+Markers also work inside a line. mochila removes them from what it writes, along with the
+text a harness doesn't get; `mochila build`, `install`, `apply` and `eval` all do this.
 
-- Blocks don't nest, and each needs a `weft:end`. `weft validate` reports a missing one
+- Blocks don't nest, and each needs a `mochila:end`. `mochila validate` reports a missing one
   or a mistyped harness.
 - Markers in code (a fenced block or backticks, not an indented block) are left as they are. A block may hold
   code.
 - They don't work in frontmatter. For an agent's keys use `native`, above; to keep a
   whole component from a harness, use `targets`.
-- There is no marker for a model: weft writes the files before you pick one, and you can
+- There is no marker for a model: mochila writes the files before you pick one, and you can
   switch in the middle of a session.
 
 Some harnesses read the same file, which can say only one thing. See
-[apply.md](apply.md#text-for-some-harnesses-only) for what `weft apply` does then.
+[apply.md](apply.md#text-for-some-harnesses-only) for what `mochila apply` does then.
 
 ### Hook components
 
@@ -208,7 +208,7 @@ hooks run. It is placed at its own path in the plugin, so a command reaches it a
 `tsconfig.json`) is a `file` component, since a `.json` hook is a hooks file; a `file` is
 placed at its own path the same way.
 
-`weft import` reads each harness's own hooks into this format: Cursor's (event and
+`mochila import` reads each harness's own hooks into this format: Cursor's (event and
 tool names mapped back, `./` and `${CURSOR_PLUGIN_ROOT}` commands rewritten to
 `${CLAUDE_PLUGIN_ROOT}`), Codex's (`${PLUGIN_ROOT}` likewise), and Copilot's (camelCase
 or PascalCase events, `bash` or `command`). An event or field with no portable
@@ -222,10 +222,10 @@ and only for Claude Code 2.1.287 or later.
 
 `instructions: AGENTS.md` is always-on guidance, placed under each harness's own name
 for it (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`). Harness plugins can't carry these, so
-they take effect only through `weft apply`.
+they take effect only through `mochila apply`.
 
 With `nested: true` the file applies to the directory it lives in rather than the whole
-project. `weft apply --scope project` leaves `frontend/AGENTS.md` where it is (Codex,
+project. `mochila apply --scope project` leaves `frontend/AGENTS.md` where it is (Codex,
 pi, omp and Cursor read nested `AGENTS.md` themselves) and gives Claude Code a
 `frontend/CLAUDE.md` that imports it. Nested instructions have no place at the user
 scope. Their leaf is the path without `.md` (`frontend/AGENTS`), so many can coexist.
@@ -233,7 +233,7 @@ scope. Their leaf is the path without `.md` (`frontend/AGENTS`), so many can coe
 ### Settings components
 
 `settings: agents/settings.yaml` points at agent settings that most harnesses share,
-written by `weft apply` into each harness's own settings file (see
+written by `mochila apply` into each harness's own settings file (see
 [apply.md](apply.md#settings)). Harness plugins can't carry settings.
 
 ```yaml
@@ -257,7 +257,7 @@ harness.
 
 `passthrough` is placed leaf by leaf: `codex: { tui: { vim_mode_default: true } }` sets
 only `tui.vim_mode_default`, so the other keys Codex keeps under `[tui]` stay, and
-`weft unapply` removes only that key. Arrays are placed whole.
+`mochila unapply` removes only that key. Arrays are placed whole.
 
 ### MCP components
 
@@ -303,13 +303,13 @@ plugins:
 allow_dependencies_on: [com.acme, com.partner]   # permitted external namespaces
 ```
 
-An entry's `plugin` can be a weft plugin or a native one (no `weft.yaml`), which the
+An entry's `plugin` can be a mochila plugin or a native one (no `mochila.yaml`), which the
 build imports the way its harness would load it: named after the entry, with the
 components the entry's `native` fields declare. A remote plugin that can't be fetched
 or compiled is left out with a warning rather than failing the build.
 
 An entry with `native` and no `plugin` is a harness's own catalog entry, listed as is
-for that harness only, for sources weft can't fetch (Claude Code's `command` and
+for that harness only, for sources mochila can't fetch (Claude Code's `command` and
 `archive` sources). The Claude Code adapter leaves out a source the declared or
 detected Claude Code version predates.
 
@@ -373,7 +373,7 @@ Evals work for every component kind, in one of two ways:
   `"${CLAUDE_PROJECT_DIR:-$PWD}"`: Cursor and Copilot run plugin hooks from the plugin's
   own directory and set `CLAUDE_PROJECT_DIR` to the project; Codex sets no such variable
   but runs hooks in the project. Antigravity runs hooks in the plugin's directory with no
-  project variable, so weft's Antigravity build sets `CLAUDE_PROJECT_DIR` for a hook
+  project variable, so mochila's Antigravity build sets `CLAUDE_PROJECT_DIR` for a hook
   that reads it.
 
 Each run loads only the component under test, and never touches your harness config:
@@ -385,15 +385,15 @@ Each run loads only the component under test, and never touches your harness con
 | copilot  | built plugin, `--plugin-dir`                                         |
 | opencode | built plugin as its config dir, `OPENCODE_CONFIG_DIR`                |
 | antigravity | built plugin in the scratch project's `.agents/plugins/`          |
-| codex    | `weft apply --scope project` into `~/.weft/eval/codex`               |
+| codex    | `mochila apply --scope project` into `~/.mochila/eval/codex`               |
 
 A case whose prompt starts with `/` runs that command: Claude Code, Cursor and Copilot
-take `/name args` as the prompt, and for Antigravity weft sends `/plugin:name args`, the only
+take `/name args` as the prompt, and for Antigravity mochila sends `/plugin:name args`, the only
 form agy runs a plugin's command by. Command evals are UNTESTED on Codex, which has no custom
 commands, and on OpenCode, whose `opencode run` can't run one. OpenCode evals need
 OpenCode 2; with OpenCode 1 installed they are UNTESTED.
 
-Codex has no per-run plugin flag, so it runs in a fixed directory, `~/.weft/eval/codex`,
+Codex has no per-run plugin flag, so it runs in a fixed directory, `~/.mochila/eval/codex`,
 emptied before each run. It runs with `--trust` (which Codex saves to
 `~/.codex/config.toml` once, for that directory) and `--dangerously-bypass-hook-trust`,
 since Codex leaves an untrusted project's MCP servers and hooks off. OpenCode has no
@@ -404,10 +404,10 @@ every sample fails the case. The report gives its exit code and error message, w
 `--json` has as the case's `harnessFailure`.
 
 `fixtures/eval-probe` is a plugin whose skill, MCP server, hook, subagent and command
-each hold a value the model can only get by loading them; `weft eval fixtures/eval-probe` shows what each
+each hold a value the model can only get by loading them; `mochila eval fixtures/eval-probe` shows what each
 installed harness really loads.
 
-## `weft.lock`
+## `mochila.lock`
 
 Generated by `install` and committed. Records the resolved plugin ref/SHA, every placed
 artifact with its content hash and scope, the adapter + target-schema versions, and the
@@ -420,17 +420,17 @@ Badges are computed artifacts, not self-claims:
 
 | Badge      | Earned by                                                                       |
 |------------|---------------------------------------------------------------------------------|
-| `valid`    | `weft validate` / `weft publish` static checks pass                             |
+| `valid`    | `mochila validate` / `mochila publish` static checks pass                             |
 | `tested`   | eval cases exist and the deterministic tier passes on a real harness            |
-| `scanned`  | the security scan finds nothing (`weft publish`)                                |
-| `signed`   | `weft sign` produces a valid ed25519 signature over the lockfile artifacts      |
+| `scanned`  | the security scan finds nothing (`mochila publish`)                                |
+| `signed`   | `mochila sign` produces a valid ed25519 signature over the lockfile artifacts      |
 | `verified` | publisher namespace ownership proven (MCP-Registry-style challenge; future)     |
 
-- `weft publish` is the deterministic gate: static `valid` plus a security scan plus
+- `mochila publish` is the deterministic gate: static `valid` plus a security scan plus
   trace/output evals. It exits non-zero (blocking) if validation fails or any available
   harness fails its evals; UNTESTED harnesses never block. `--snapshot` records baseline
   scores for the next release's differential evals.
-- `weft sign` / `weft verify` make the compiled artifacts tamper-evident (the `signed` badge).
-- `weft index [--federate]` builds a metadata-only index and can ingest the MCP Registry.
-- `weft install --managed <namespaces>` is enterprise managed mode: same mechanism, restricted
+- `mochila sign` / `mochila verify` make the compiled artifacts tamper-evident (the `signed` badge).
+- `mochila index [--federate]` builds a metadata-only index and can ingest the MCP Registry.
+- `mochila install --managed <namespaces>` is enterprise managed mode: same mechanism, restricted
   to an allowlist.

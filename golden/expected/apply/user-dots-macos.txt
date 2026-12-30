@@ -1,6 +1,6 @@
 # apply/user-dots-macos
 
-$ weft apply dots --target claude-desktop,claude
+$ mochila apply dots --target claude-desktop,claude
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -139,7 +139,7 @@ exit 0
 + home/.claude/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

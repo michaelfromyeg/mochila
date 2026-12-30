@@ -1,6 +1,6 @@
 # import/claude-marketplace-shapes
 
-$ weft import native --out imported
+$ mochila import native --out imported
 exit 0
 -- stdout
 | Imported marketplace "shapes" -> imported/marketplace.yaml
@@ -8,10 +8,10 @@ exit 0
 |   plugin "examples" -> imported/plugins/examples (1 component file(s))
 |   plugin "greetings" -> imported/plugins/greetings (1 component file(s))
 |   plugin "guarded" -> imported/plugins/guarded (7 component file(s))
-|   next: weft build imported
+|   next: mochila build imported
 -- stderr
 | ! docs: skills/xlsx/SKILL.md has no name; named it "xlsx" after its directory, as Claude Code does
-| ! guarded: hooks/hooks-cursor.json is a hooks file Claude Code doesn't load (another harness's, say); skipped, since weft writes each harness's hooks from hooks/hooks.json
+| ! guarded: hooks/hooks-cursor.json is a hooks file Claude Code doesn't load (another harness's, say); skipped, since mochila writes each harness's hooks from hooks/hooks.json
 | ! plugin "xcode" has a source only claude can use; kept as claude's own catalog entry
 + work/imported/marketplace.yaml
 | name: shapes
@@ -30,6 +30,15 @@ exit 0
 |           source: command
 |           command: xcrun agent plugin path
 |           mode: link
++ work/imported/plugins/docs/mochila.yaml
+| name: docs
+| version: 0.1.0
+| owner:
+|   name: docs
+|   namespace: com.imported
+| components:
+|   - skill: skills/pdf
+|   - skill: skills/xlsx
 + work/imported/plugins/docs/skills/pdf/SKILL.md
 | ---
 | name: pdf
@@ -40,25 +49,24 @@ exit 0
 | name: xlsx
 | description: Read spreadsheets.
 | ---
-+ work/imported/plugins/docs/weft.yaml
-| name: docs
++ work/imported/plugins/examples/mochila.yaml
+| name: examples
 | version: 0.1.0
 | owner:
-|   name: docs
+|   name: examples
 |   namespace: com.imported
 | components:
-|   - skill: skills/pdf
-|   - skill: skills/xlsx
+|   - skill: skills/hello
 + work/imported/plugins/examples/skills/hello/SKILL.md
 | ---
 | name: hello
 | description: "Say hello: politely."
 | ---
-+ work/imported/plugins/examples/weft.yaml
-| name: examples
++ work/imported/plugins/greetings/mochila.yaml
+| name: greetings
 | version: 0.1.0
 | owner:
-|   name: examples
+|   name: greetings
 |   namespace: com.imported
 | components:
 |   - skill: skills/hello
@@ -67,14 +75,6 @@ exit 0
 | name: hello
 | description: "Say hello: politely."
 | ---
-+ work/imported/plugins/greetings/weft.yaml
-| name: greetings
-| version: 0.1.0
-| owner:
-|   name: greetings
-|   namespace: com.imported
-| components:
-|   - skill: skills/hello
 + work/imported/plugins/guarded/.claude-plugin/launcher.cjs
 | console.log(process.argv[2]);
 + work/imported/plugins/guarded/hooks/hooks.json
@@ -149,12 +149,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/imported/plugins/guarded/scripts/lib.sh (executable)
-| greet() { echo hi; }
-+ work/imported/plugins/guarded/scripts/start.sh (executable)
-| #!/bin/sh
-| . "$(dirname "$0")/lib.sh"
-+ work/imported/plugins/guarded/weft.yaml
++ work/imported/plugins/guarded/mochila.yaml
 | name: guarded
 | version: 1.0.0
 | owner:
@@ -174,8 +169,13 @@ exit 0
 |         type: string
 |         title: API key
 |         sensitive: true
++ work/imported/plugins/guarded/scripts/lib.sh (executable)
+| greet() { echo hi; }
++ work/imported/plugins/guarded/scripts/start.sh (executable)
+| #!/bin/sh
+| . "$(dirname "$0")/lib.sh"
 
-$ weft validate imported
+$ mochila validate imported
 exit 0
 -- stdout
 | shapes: valid (4 plugins, 1 native entry)
@@ -183,7 +183,7 @@ exit 0
 | com.imported/docs:
 |   warn  components[0].skill: description is very short; harnesses route on it -- make it specific
 
-$ weft build imported --target claude,cursor,gemini --out old --harness claude@2.1.200
+$ mochila build imported --target claude,cursor,gemini --out old --harness claude@2.1.200
 exit 0
 -- stdout
 | Built marketplace shapes (4 plugins) -> old/
@@ -532,7 +532,7 @@ exit 0
 | description: Read spreadsheets.
 | ---
 
-$ weft build imported --target claude --out new --harness claude@2.1.300
+$ mochila build imported --target claude --out new --harness claude@2.1.300
 exit 0
 -- stdout
 | Built marketplace shapes (4 plugins) -> new/

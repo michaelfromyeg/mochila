@@ -1,6 +1,6 @@
 # eval/harness-filter
 
-$ weft eval p --harness codex,opencode
+$ mochila eval p --harness codex,opencode
 exit 0
 -- stdout
 |
@@ -11,8 +11,8 @@ exit 0
 |   opencode: UNTESTED (CLI not installed or not headless-capable)
 + home/.fake-harness.log
 | codex exec --json --dangerously-bypass-approvals-and-sandbox --trust --dangerously-bypass-hook-trust --skip-git-repo-check Review it.
-+ home/.weft/eval/codex.lock
-+ home/.weft/eval/codex/.agents/skills/code-review/SKILL.md
++ home/.mochila/eval/codex.lock
++ home/.mochila/eval/codex/.agents/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -25,7 +25,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ home/.weft/eval/codex/.weft/applied.json
++ home/.mochila/eval/codex/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -47,7 +47,7 @@ exit 0
 |   }
 | }
 
-$ weft eval p --harness zed
+$ mochila eval p --harness zed
 exit 0
 -- stdout
 |

@@ -2,7 +2,7 @@
 
 $ sh: mkdir proj
 
-$ weft install plugin --all --target claude --cwd proj
+$ mochila install plugin --all --target claude --cwd proj
 exit 0
 -- stdout
 |
@@ -15,15 +15,15 @@ exit 0
 |
 | Installed com.acme/sample-plugin@0.1.0 (project)
 |   4 artifacts placed
-|   lockfile: proj/weft.lock
+|   lockfile: proj/mochila.lock
 -- stderr
-| claude: its CLI isn't on PATH; to finish, run `claude plugin marketplace add proj/.weft/marketplaces/claude/sample-plugin --scope local`
-| claude: its CLI isn't on PATH; to finish, run `claude plugin install sample-plugin@weft-sample-plugin --scope local`
-+ work/proj/.weft/marketplaces/.gitignore
+| claude: its CLI isn't on PATH; to finish, run `claude plugin marketplace add proj/.mochila/marketplaces/claude/sample-plugin --scope local`
+| claude: its CLI isn't on PATH; to finish, run `claude plugin install sample-plugin@mochila-sample-plugin --scope local`
++ work/proj/.mochila/marketplaces/.gitignore
 | *
-+ work/proj/.weft/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json
++ work/proj/.mochila/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json
 | {
-|   "name": "weft-sample-plugin",
+|   "name": "mochila-sample-plugin",
 |   "owner": {
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
@@ -32,13 +32,13 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 | }
-+ work/proj/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json
++ work/proj/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -46,7 +46,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "command": "npx",
@@ -57,7 +57,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/proj/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
++ work/proj/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -72,7 +72,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/proj/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
++ work/proj/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -85,9 +85,9 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ work/proj/weft.lock
++ work/proj/mochila.lock
 | {
-|   "weftVersion": "2.6.0",
+|   "mochilaVersion": "2.6.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -108,7 +108,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:code-review",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "proj/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
+|       "path": "proj/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
 |       "hash": "d08df9702861bac473913f7bcbb674c1a21e8769dbdd36481e19aa58b34cc8d1",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -118,7 +118,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:weather",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "proj/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
+|       "path": "proj/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
 |       "hash": "f29d4f4dfad4c6d14ff4b80217782237d465698c407b6f71315e1082bfbb9c90",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -128,8 +128,8 @@ exit 0
 |       "component": "com.acme/sample-plugin",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "proj/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json",
-|       "hash": "f3ea0b0e3f60ecc1090344e4b6a0687a8fb220c266589d3dede45e673ba9d4fe",
+|       "path": "proj/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json",
+|       "hash": "3c44a5fb001722a2afc3b3c2f9e3d8f97e5a84c0ba7add7825741d99233c8d93",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -138,8 +138,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "proj/.weft/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json",
-|       "hash": "5f949fe6023cca05f3c401c6f042b18c7867b070ec68524327e5b8bc84014b1f",
+|       "path": "proj/.mochila/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json",
+|       "hash": "a4984b83357c7851e4a669c04499cc6f56c80f5427739c3eeb58cebec2a97401",
 |       "placement": "marketplace",
 |       "enabled": true
 |     }

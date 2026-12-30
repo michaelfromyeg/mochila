@@ -1,11 +1,11 @@
 # import/claude-mcp-config-file
 
-$ weft import native --out imported
+$ mochila import native --out imported
 exit 0
 -- stdout
-| Imported plugin "servers" -> imported/weft.yaml
+| Imported plugin "servers" -> imported/mochila.yaml
 |   2 component file(s)
-|   next: weft build imported
+|   next: mochila build imported
 + work/imported/mcp/api/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
@@ -36,7 +36,7 @@ exit 0
 |     "server.js"
 |   ]
 | }
-+ work/imported/weft.yaml
++ work/imported/mochila.yaml
 | name: servers
 | version: 0.1.0
 | owner:
@@ -46,7 +46,7 @@ exit 0
 |   - mcp: mcp/api
 |   - mcp: mcp/local
 
-$ weft build imported --target claude --out again --no-harness-check
+$ mochila build imported --target claude --out again --no-harness-check
 exit 0
 -- stdout
 | Built com.imported/servers -> again/

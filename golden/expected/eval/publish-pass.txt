@@ -1,6 +1,6 @@
 # eval/publish-pass
 
-$ weft publish p
+$ mochila publish p
 exit 0
 -- stdout
 | Publish check: com.acme/sample-plugin@0.1.0
@@ -19,7 +19,7 @@ exit 0
 + home/.fake-harness.log
 | claude -p Review the change described in CHANGES.md and list any correctness bugs. --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools Read,Edit,Write,Bash,Grep,Glob,WebFetch,Skill,Task --plugin-dir <SB>/tmp/<TMP>/build/claude/plugins/sample-plugin
 
-$ weft publish p --snapshot
+$ mochila publish p --snapshot
 exit 0
 -- stdout
 | Publish check: com.acme/sample-plugin@0.1.0
@@ -44,7 +44,7 @@ exit 0
 |   "score": 1
 | }
 
-$ weft publish p --json
+$ mochila publish p --json
 exit 0
 -- stdout
 | {"id":"com.acme/sample-plugin","version":"0.1.0","ok":true,"valid":true,"scanClean":true,"badges":["valid","tested","scanned"],"harnessCoverage":["claude"]}

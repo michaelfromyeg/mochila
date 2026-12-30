@@ -1,12 +1,12 @@
-name: weft
+name: mochila
 owner:
-  name: Weft
+  name: Mochila
   namespace: io.github.michaelfromyeg
-description: Weft's own skills, compiled with Weft. One for using Weft, one for developing it.
+description: Mochila's own skills, compiled with Mochila. One for using Mochila, one for developing it.
 plugins:
-  - plugin: ./plugins/using-weft
+  - plugin: ./plugins/using-mochila
     category: docs
-    tags: [weft, getting-started]
-  - plugin: ./plugins/developing-weft
+    tags: [mochila, getting-started]
+  - plugin: ./plugins/developing-mochila
     category: docs
-    tags: [weft, contributing]
+    tags: [mochila, contributing]

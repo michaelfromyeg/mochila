@@ -1,17 +1,17 @@
 # build/mcp-per-harness
 
-$ weft build plugin --target claude,codex,cursor,copilot,opencode --no-harness-check
+$ mochila build plugin --target claude,codex,cursor,copilot,opencode --no-harness-check
 exit 0
 -- stdout
-| Built com.acme/served -> .weft-out/
-|   claude: 7 files (catalog at .weft-out/claude)
-|   codex: 8 files (catalog at .weft-out/codex)
-|   cursor: 7 files (catalog at .weft-out/cursor)
-|   copilot: 7 files (catalog at .weft-out/copilot)
-|   opencode: 7 files (catalog at .weft-out/opencode)
+| Built com.acme/served -> .mochila-out/
+|   claude: 7 files (catalog at .mochila-out/claude)
+|   codex: 8 files (catalog at .mochila-out/codex)
+|   cursor: 7 files (catalog at .mochila-out/cursor)
+|   copilot: 7 files (catalog at .mochila-out/copilot)
+|   opencode: 7 files (catalog at .mochila-out/opencode)
 -- stderr
 |   warn  codex: Codex has no SSE MCP servers; left out sse
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "served",
 |   "owner": {
@@ -25,7 +25,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/served/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/served/.claude-plugin/plugin.json
 | {
 |   "name": "served",
 |   "version": "1.0.0",
@@ -66,7 +66,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/claude/plugins/served/mcp/http/server.json
++ work/.mochila-out/claude/plugins/served/mcp/http/server.json
 | {
 |   "name": "com.acme/http",
 |   "description": "A streamable HTTP server.",
@@ -76,9 +76,9 @@ exit 0
 |     "headers": [{ "name": "X-Team", "value": "tools" }]
 |   }]
 | }
-+ work/.weft-out/claude/plugins/served/mcp/local/server.js
++ work/.mochila-out/claude/plugins/served/mcp/local/server.js
 | process.exit(0);
-+ work/.weft-out/claude/plugins/served/mcp/local/server.json
++ work/.mochila-out/claude/plugins/served/mcp/local/server.json
 | {
 |   "name": "com.acme/local",
 |   "description": "A server in the plugin.",
@@ -86,7 +86,7 @@ exit 0
 |   "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/local/server.js"],
 |   "env": { "DATA": "${CLAUDE_PLUGIN_ROOT}/data" }
 | }
-+ work/.weft-out/claude/plugins/served/mcp/package/server.json
++ work/.mochila-out/claude/plugins/served/mcp/package/server.json
 | {
 |   "name": "com.acme/package",
 |   "description": "A server from npm.",
@@ -101,13 +101,13 @@ exit 0
 |     ]
 |   }]
 | }
-+ work/.weft-out/claude/plugins/served/mcp/sse/server.json
++ work/.mochila-out/claude/plugins/served/mcp/sse/server.json
 | {
 |   "name": "com.acme/sse",
 |   "description": "A server that speaks SSE.",
 |   "remotes": [{ "type": "sse", "url": "https://mcp.acme.test/sse" }]
 | }
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "served",
 |   "interface": {
@@ -128,7 +128,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/served/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/served/.codex-plugin/plugin.json
 | {
 |   "name": "served",
 |   "version": "1.0.0",
@@ -140,7 +140,7 @@ exit 0
 |     "displayName": "served"
 |   }
 | }
-+ work/.weft-out/codex/plugins/served/.mcp.json
++ work/.mochila-out/codex/plugins/served/.mcp.json
 | {
 |   "mcpServers": {
 |     "local": {
@@ -172,7 +172,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/codex/plugins/served/mcp/http/server.json
++ work/.mochila-out/codex/plugins/served/mcp/http/server.json
 | {
 |   "name": "com.acme/http",
 |   "description": "A streamable HTTP server.",
@@ -182,9 +182,9 @@ exit 0
 |     "headers": [{ "name": "X-Team", "value": "tools" }]
 |   }]
 | }
-+ work/.weft-out/codex/plugins/served/mcp/local/server.js
++ work/.mochila-out/codex/plugins/served/mcp/local/server.js
 | process.exit(0);
-+ work/.weft-out/codex/plugins/served/mcp/local/server.json
++ work/.mochila-out/codex/plugins/served/mcp/local/server.json
 | {
 |   "name": "com.acme/local",
 |   "description": "A server in the plugin.",
@@ -192,7 +192,7 @@ exit 0
 |   "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/local/server.js"],
 |   "env": { "DATA": "${CLAUDE_PLUGIN_ROOT}/data" }
 | }
-+ work/.weft-out/codex/plugins/served/mcp/package/server.json
++ work/.mochila-out/codex/plugins/served/mcp/package/server.json
 | {
 |   "name": "com.acme/package",
 |   "description": "A server from npm.",
@@ -207,13 +207,13 @@ exit 0
 |     ]
 |   }]
 | }
-+ work/.weft-out/codex/plugins/served/mcp/sse/server.json
++ work/.mochila-out/codex/plugins/served/mcp/sse/server.json
 | {
 |   "name": "com.acme/sse",
 |   "description": "A server that speaks SSE.",
 |   "remotes": [{ "type": "sse", "url": "https://mcp.acme.test/sse" }]
 | }
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "served",
 |   "owner": {
@@ -227,7 +227,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/served/mcp/http/server.json
++ work/.mochila-out/copilot/plugins/served/mcp/http/server.json
 | {
 |   "name": "com.acme/http",
 |   "description": "A streamable HTTP server.",
@@ -237,9 +237,9 @@ exit 0
 |     "headers": [{ "name": "X-Team", "value": "tools" }]
 |   }]
 | }
-+ work/.weft-out/copilot/plugins/served/mcp/local/server.js
++ work/.mochila-out/copilot/plugins/served/mcp/local/server.js
 | process.exit(0);
-+ work/.weft-out/copilot/plugins/served/mcp/local/server.json
++ work/.mochila-out/copilot/plugins/served/mcp/local/server.json
 | {
 |   "name": "com.acme/local",
 |   "description": "A server in the plugin.",
@@ -247,7 +247,7 @@ exit 0
 |   "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/local/server.js"],
 |   "env": { "DATA": "${CLAUDE_PLUGIN_ROOT}/data" }
 | }
-+ work/.weft-out/copilot/plugins/served/mcp/package/server.json
++ work/.mochila-out/copilot/plugins/served/mcp/package/server.json
 | {
 |   "name": "com.acme/package",
 |   "description": "A server from npm.",
@@ -262,13 +262,13 @@ exit 0
 |     ]
 |   }]
 | }
-+ work/.weft-out/copilot/plugins/served/mcp/sse/server.json
++ work/.mochila-out/copilot/plugins/served/mcp/sse/server.json
 | {
 |   "name": "com.acme/sse",
 |   "description": "A server that speaks SSE.",
 |   "remotes": [{ "type": "sse", "url": "https://mcp.acme.test/sse" }]
 | }
-+ work/.weft-out/copilot/plugins/served/plugin.json
++ work/.mochila-out/copilot/plugins/served/plugin.json
 | {
 |   "name": "served",
 |   "version": "1.0.0",
@@ -323,7 +323,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "served",
 |   "owner": {
@@ -337,7 +337,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/served/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/served/.cursor-plugin/plugin.json
 | {
 |   "name": "served",
 |   "version": "1.0.0",
@@ -376,7 +376,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/plugins/served/mcp/http/server.json
++ work/.mochila-out/cursor/plugins/served/mcp/http/server.json
 | {
 |   "name": "com.acme/http",
 |   "description": "A streamable HTTP server.",
@@ -386,9 +386,9 @@ exit 0
 |     "headers": [{ "name": "X-Team", "value": "tools" }]
 |   }]
 | }
-+ work/.weft-out/cursor/plugins/served/mcp/local/server.js
++ work/.mochila-out/cursor/plugins/served/mcp/local/server.js
 | process.exit(0);
-+ work/.weft-out/cursor/plugins/served/mcp/local/server.json
++ work/.mochila-out/cursor/plugins/served/mcp/local/server.json
 | {
 |   "name": "com.acme/local",
 |   "description": "A server in the plugin.",
@@ -396,7 +396,7 @@ exit 0
 |   "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/local/server.js"],
 |   "env": { "DATA": "${CLAUDE_PLUGIN_ROOT}/data" }
 | }
-+ work/.weft-out/cursor/plugins/served/mcp/package/server.json
++ work/.mochila-out/cursor/plugins/served/mcp/package/server.json
 | {
 |   "name": "com.acme/package",
 |   "description": "A server from npm.",
@@ -411,13 +411,28 @@ exit 0
 |     ]
 |   }]
 | }
-+ work/.weft-out/cursor/plugins/served/mcp/sse/server.json
++ work/.mochila-out/cursor/plugins/served/mcp/sse/server.json
 | {
 |   "name": "com.acme/sse",
 |   "description": "A server that speaks SSE.",
 |   "remotes": [{ "type": "sse", "url": "https://mcp.acme.test/sse" }]
 | }
-+ work/.weft-out/opencode/plugins/served/mcp/http/server.json
++ work/.mochila-out/opencode/mochila-marketplace.json
+| {
+|   "name": "served",
+|   "owner": {
+|     "name": "Acme",
+|     "namespace": "com.acme"
+|   },
+|   "plugins": [
+|     {
+|       "name": "served",
+|       "source": "./plugins/served",
+|       "version": "1.0.0"
+|     }
+|   ]
+| }
++ work/.mochila-out/opencode/plugins/served/mcp/http/server.json
 | {
 |   "name": "com.acme/http",
 |   "description": "A streamable HTTP server.",
@@ -427,9 +442,9 @@ exit 0
 |     "headers": [{ "name": "X-Team", "value": "tools" }]
 |   }]
 | }
-+ work/.weft-out/opencode/plugins/served/mcp/local/server.js
++ work/.mochila-out/opencode/plugins/served/mcp/local/server.js
 | process.exit(0);
-+ work/.weft-out/opencode/plugins/served/mcp/local/server.json
++ work/.mochila-out/opencode/plugins/served/mcp/local/server.json
 | {
 |   "name": "com.acme/local",
 |   "description": "A server in the plugin.",
@@ -437,7 +452,7 @@ exit 0
 |   "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/local/server.js"],
 |   "env": { "DATA": "${CLAUDE_PLUGIN_ROOT}/data" }
 | }
-+ work/.weft-out/opencode/plugins/served/mcp/package/server.json
++ work/.mochila-out/opencode/plugins/served/mcp/package/server.json
 | {
 |   "name": "com.acme/package",
 |   "description": "A server from npm.",
@@ -452,13 +467,13 @@ exit 0
 |     ]
 |   }]
 | }
-+ work/.weft-out/opencode/plugins/served/mcp/sse/server.json
++ work/.mochila-out/opencode/plugins/served/mcp/sse/server.json
 | {
 |   "name": "com.acme/sse",
 |   "description": "A server that speaks SSE.",
 |   "remotes": [{ "type": "sse", "url": "https://mcp.acme.test/sse" }]
 | }
-+ work/.weft-out/opencode/plugins/served/opencode.json
++ work/.mochila-out/opencode/plugins/served/opencode.json
 | {
 |   "mcp": {
 |     "local": {
@@ -499,19 +514,4 @@ exit 0
 |       "enabled": true
 |     }
 |   }
-| }
-+ work/.weft-out/opencode/weft-marketplace.json
-| {
-|   "name": "served",
-|   "owner": {
-|     "name": "Acme",
-|     "namespace": "com.acme"
-|   },
-|   "plugins": [
-|     {
-|       "name": "served",
-|       "source": "./plugins/served",
-|       "version": "1.0.0"
-|     }
-|   ]
 | }

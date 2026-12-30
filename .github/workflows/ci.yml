@@ -52,7 +52,7 @@ jobs:
 
       # Everything local `cargo xtask check` runs: format, lint, tests, the golden
       # corpus, the generated CLI reference, and this repo's agent config (applied from
-      # weft.yaml) being current.
+      # mochila.yaml) being current.
       - name: cargo xtask check
         run: cargo xtask check
 
@@ -63,11 +63,11 @@ jobs:
       - name: Release binary builds and reports its version
         shell: bash
         run: |
-          cargo build --release -p weft --locked
-          expected="$(cargo pkgid -p weft | sed 's/.*[#@]//')"
-          actual="$(./target/release/weft --version)"
+          cargo build --release -p mochila --locked
+          expected="$(cargo pkgid -p mochila | sed 's/.*[#@]//')"
+          actual="$(./target/release/mochila --version)"
           if [ "${actual}" != "${expected}" ]; then
-            echo "::error::weft --version printed '${actual}', expected '${expected}'"
+            echo "::error::mochila --version printed '${actual}', expected '${expected}'"
             exit 1
           fi
 
@@ -115,31 +115,31 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           for f in dist/*.tar.gz; do
-            tar -xzf "$f" -C "${RUNNER_TEMP}" && file "${RUNNER_TEMP}/weft"
+            tar -xzf "$f" -C "${RUNNER_TEMP}" && file "${RUNNER_TEMP}/mochila"
           done
-          tar -xzf "dist/weft-ci-${NATIVE}.tar.gz" -C "${RUNNER_TEMP}"
-          expected="$(cargo pkgid -p weft | sed 's/.*[#@]//')"
-          actual="$("${RUNNER_TEMP}/weft" --version)"
+          tar -xzf "dist/mochila-ci-${NATIVE}.tar.gz" -C "${RUNNER_TEMP}"
+          expected="$(cargo pkgid -p mochila | sed 's/.*[#@]//')"
+          actual="$("${RUNNER_TEMP}/mochila" --version)"
           if [ "${actual}" != "${expected}" ]; then
-            echo "::error::weft --version printed '${actual}', expected '${expected}'"
+            echo "::error::mochila --version printed '${actual}', expected '${expected}'"
             exit 1
           fi
       - name: The Windows binary runs and reports its version
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          7z x -bso0 -o"${RUNNER_TEMP}" "dist/weft-ci-${NATIVE}.zip"
-          expected="$(cargo pkgid -p weft | sed 's/.*[#@]//')"
-          actual="$("${RUNNER_TEMP}/weft.exe" --version)"
+          7z x -bso0 -o"${RUNNER_TEMP}" "dist/mochila-ci-${NATIVE}.zip"
+          expected="$(cargo pkgid -p mochila | sed 's/.*[#@]//')"
+          actual="$("${RUNNER_TEMP}/mochila.exe" --version)"
           if [ "${actual}" != "${expected}" ]; then
-            echo "::error::weft --version printed '${actual}', expected '${expected}'"
+            echo "::error::mochila --version printed '${actual}', expected '${expected}'"
             exit 1
           fi
       - name: Linux binaries are static
         if: runner.os == 'Linux'
         run: |
-          tar -xzf "dist/weft-ci-${NATIVE}.tar.gz" -C "${RUNNER_TEMP}"
-          file "${RUNNER_TEMP}/weft" | grep -Eq "statically linked|static-pie linked"
+          tar -xzf "dist/mochila-ci-${NATIVE}.tar.gz" -C "${RUNNER_TEMP}"
+          file "${RUNNER_TEMP}/mochila" | grep -Eq "statically linked|static-pie linked"
 
   # The workflows themselves: actionlint (syntax, expressions, shellcheck on run:
   # blocks) and zizmor (security: injection, permissions, unpinned actions).

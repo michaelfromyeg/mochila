@@ -1,11 +1,11 @@
 # sign/sign-without-lock
 
-$ weft sign
+$ mochila sign
 exit 1
 -- stderr
-| no weft.lock found (run `weft install` first)
+| no mochila.lock found (run `mochila install` first)
 
-$ weft verify
+$ mochila verify
 exit 1
 -- stderr
-| no weft.lock found
+| no mochila.lock found

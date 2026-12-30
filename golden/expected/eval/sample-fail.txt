@@ -1,6 +1,6 @@
 # eval/sample-fail
 
-$ weft eval p
+$ mochila eval p
 exit 1
 -- stdout
 |
@@ -12,7 +12,7 @@ exit 1
 + home/.fake-harness.log
 | claude -p Review the change described in CHANGES.md and list any correctness bugs. --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools Read,Edit,Write,Bash,Grep,Glob,WebFetch,Skill,Task --plugin-dir <SB>/tmp/<TMP>/build/claude/plugins/sample-plugin
 
-$ weft eval p --json
+$ mochila eval p --json
 exit 1
 -- stdout
 | {"component":"com.acme/sample-plugin:code-review","harnesses":[{"harness":"claude","status":"tested","cases":[{"name":"reads-before-reviewing","assertions":[{"kind":"trace","status":"fail","detail":"0/1 samples passed (minPassRate 1); a failing sample called no tools"},{"kind":"output","status":"fail","detail":"0/1 samples matched (minPassRate 1)"}],"score":0,"pass":false}],"score":0,"pass":false}]}

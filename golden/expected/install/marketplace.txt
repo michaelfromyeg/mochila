@@ -1,29 +1,29 @@
 # install/marketplace
 
-$ weft install mkt --all --target claude,codex
+$ mochila install mkt --all --target claude,codex
 exit 0
 -- stdout
 | Installed marketplace acme-tools (2 plugins, project)
 |   com.acme/code-tools@1.0.0: 3 artifacts
 |   com.acme/weather-tools@0.2.0: 3 artifacts
-|   lockfile: <SB>/work/weft.lock
-|   claude: ran `claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/code-tools --scope local`
-|   claude: ran `claude plugin install code-tools@weft-code-tools --scope local`
-|   claude: ran `claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/weather-tools --scope local`
-|   claude: ran `claude plugin install weather-tools@weft-weather-tools --scope local`
+|   lockfile: <SB>/work/mochila.lock
+|   claude: ran `claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/code-tools --scope local`
+|   claude: ran `claude plugin install code-tools@mochila-code-tools --scope local`
+|   claude: ran `claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/weather-tools --scope local`
+|   claude: ran `claude plugin install weather-tools@mochila-weather-tools --scope local`
 -- stderr
-| skipped codex: Codex installs plugins for the user only; use --scope user, or `weft apply --scope project` for a project's config
-| skipped codex: Codex installs plugins for the user only; use --scope user, or `weft apply --scope project` for a project's config
+| skipped codex: Codex installs plugins for the user only; use --scope user, or `mochila apply --scope project` for a project's config
+| skipped codex: Codex installs plugins for the user only; use --scope user, or `mochila apply --scope project` for a project's config
 + home/.fake-harness.log
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/code-tools --scope local
-| claude plugin install code-tools@weft-code-tools --scope local
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/weather-tools --scope local
-| claude plugin install weather-tools@weft-weather-tools --scope local
-+ work/.weft/marketplaces/.gitignore
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/code-tools --scope local
+| claude plugin install code-tools@mochila-code-tools --scope local
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/weather-tools --scope local
+| claude plugin install weather-tools@mochila-weather-tools --scope local
++ work/.mochila/marketplaces/.gitignore
 | *
-+ work/.weft/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
++ work/.mochila/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
 | {
-|   "name": "weft-code-tools",
+|   "name": "mochila-code-tools",
 |   "owner": {
 |     "name": "Acme Tools"
 |   },
@@ -37,7 +37,7 @@ exit 0
 |   ],
 |   "description": "Linting and review helpers."
 | }
-+ work/.weft/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
++ work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
 | {
 |   "name": "code-tools",
 |   "version": "1.0.0",
@@ -46,7 +46,7 @@ exit 0
 |   },
 |   "description": "Linting and review helpers."
 | }
-+ work/.weft/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
++ work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -54,9 +54,9 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft/marketplaces/claude/weather-tools/.claude-plugin/marketplace.json
++ work/.mochila/marketplaces/claude/weather-tools/.claude-plugin/marketplace.json
 | {
-|   "name": "weft-weather-tools",
+|   "name": "mochila-weather-tools",
 |   "owner": {
 |     "name": "Acme Tools"
 |   },
@@ -70,7 +70,7 @@ exit 0
 |   ],
 |   "description": "Weather lookup tooling."
 | }
-+ work/.weft/marketplaces/claude/weather-tools/plugins/weather-tools/.claude-plugin/plugin.json
++ work/.mochila/marketplaces/claude/weather-tools/plugins/weather-tools/.claude-plugin/plugin.json
 | {
 |   "name": "weather-tools",
 |   "version": "0.2.0",
@@ -88,7 +88,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft/marketplaces/claude/weather-tools/plugins/weather-tools/mcp/weather/server.json
++ work/.mochila/marketplaces/claude/weather-tools/plugins/weather-tools/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -103,9 +103,9 @@ exit 0
 |     }
 |   ]
 | }
-+ work/weft.lock
++ work/mochila.lock
 | {
-|   "weftVersion": "2.6.0",
+|   "mochilaVersion": "2.6.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -135,7 +135,7 @@ exit 0
 |       "component": "com.acme/code-tools:lint",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md",
 |       "hash": "5defab72502e554253c75f354d80d46c131ebc3b3afae1952f17c04ece926605",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -145,7 +145,7 @@ exit 0
 |       "component": "com.acme/code-tools",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json",
 |       "hash": "b6cb1dcd9273cdb809d92e4b1d2f3290fad25f64f18e886fb9aae7cdfb2e74bc",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -155,8 +155,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/.claude-plugin/marketplace.json",
-|       "hash": "8e2fc10a21ffd25710cb6cbc9df4f8ba69aa5fd04fa87cf90e3b40807aea79ca",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/.claude-plugin/marketplace.json",
+|       "hash": "446b08ab1296ae9daf5c923a4ea6a92f7328aa2eeeda4ba72c05325c1187b1c6",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -165,7 +165,7 @@ exit 0
 |       "component": "com.acme/weather-tools:weather",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/weather-tools/plugins/weather-tools/mcp/weather/server.json",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/weather-tools/plugins/weather-tools/mcp/weather/server.json",
 |       "hash": "f29d4f4dfad4c6d14ff4b80217782237d465698c407b6f71315e1082bfbb9c90",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -175,7 +175,7 @@ exit 0
 |       "component": "com.acme/weather-tools",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/weather-tools/plugins/weather-tools/.claude-plugin/plugin.json",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/weather-tools/plugins/weather-tools/.claude-plugin/plugin.json",
 |       "hash": "e030cef4a9725bfadb61555ca06273fee3db679565474d36db2315c36c52136c",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -185,8 +185,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/weather-tools/.claude-plugin/marketplace.json",
-|       "hash": "edb2ed3973315a84dc2e42c1d473f7eded46294c930624d493f653758634ca18",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/weather-tools/.claude-plugin/marketplace.json",
+|       "hash": "2c83f275c6e772e4582cd34cf41f85681c0cceecabeea0c156ec064dcbbfb680",
 |       "placement": "marketplace",
 |       "enabled": true
 |     }
@@ -205,25 +205,25 @@ exit 0
 |   }
 | }
 
-$ weft uninstall --plugin weather-tools
+$ mochila uninstall --plugin weather-tools
 exit 0
 -- stdout
 | Uninstalled 1 plugin(s), 3 artifact(s)
-|   claude: ran `claude plugin uninstall weather-tools@weft-weather-tools --scope local`
-|   claude: ran `claude plugin marketplace remove weft-weather-tools --scope local`
+|   claude: ran `claude plugin uninstall weather-tools@mochila-weather-tools --scope local`
+|   claude: ran `claude plugin marketplace remove mochila-weather-tools --scope local`
 ~ home/.fake-harness.log
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/code-tools --scope local
-| claude plugin install code-tools@weft-code-tools --scope local
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/weather-tools --scope local
-| claude plugin install weather-tools@weft-weather-tools --scope local
-| claude plugin uninstall weather-tools@weft-weather-tools --scope local
-| claude plugin marketplace remove weft-weather-tools --scope local
-- work/.weft/marketplaces/claude/weather-tools/.claude-plugin/marketplace.json
-- work/.weft/marketplaces/claude/weather-tools/plugins/weather-tools/.claude-plugin/plugin.json
-- work/.weft/marketplaces/claude/weather-tools/plugins/weather-tools/mcp/weather/server.json
-~ work/weft.lock
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/code-tools --scope local
+| claude plugin install code-tools@mochila-code-tools --scope local
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/weather-tools --scope local
+| claude plugin install weather-tools@mochila-weather-tools --scope local
+| claude plugin uninstall weather-tools@mochila-weather-tools --scope local
+| claude plugin marketplace remove mochila-weather-tools --scope local
+- work/.mochila/marketplaces/claude/weather-tools/.claude-plugin/marketplace.json
+- work/.mochila/marketplaces/claude/weather-tools/plugins/weather-tools/.claude-plugin/plugin.json
+- work/.mochila/marketplaces/claude/weather-tools/plugins/weather-tools/mcp/weather/server.json
+~ work/mochila.lock
 | {
-|   "weftVersion": "2.6.0",
+|   "mochilaVersion": "2.6.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -243,7 +243,7 @@ exit 0
 |       "component": "com.acme/code-tools:lint",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md",
 |       "hash": "5defab72502e554253c75f354d80d46c131ebc3b3afae1952f17c04ece926605",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -253,7 +253,7 @@ exit 0
 |       "component": "com.acme/code-tools",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json",
 |       "hash": "b6cb1dcd9273cdb809d92e4b1d2f3290fad25f64f18e886fb9aae7cdfb2e74bc",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -263,8 +263,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/.claude-plugin/marketplace.json",
-|       "hash": "8e2fc10a21ffd25710cb6cbc9df4f8ba69aa5fd04fa87cf90e3b40807aea79ca",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/.claude-plugin/marketplace.json",
+|       "hash": "446b08ab1296ae9daf5c923a4ea6a92f7328aa2eeeda4ba72c05325c1187b1c6",
 |       "placement": "marketplace",
 |       "enabled": true
 |     }
@@ -283,22 +283,22 @@ exit 0
 |   }
 | }
 
-$ weft uninstall
+$ mochila uninstall
 exit 0
 -- stdout
 | Uninstalled 1 plugin(s), 3 artifact(s)
-|   claude: ran `claude plugin uninstall code-tools@weft-code-tools --scope local`
-|   claude: ran `claude plugin marketplace remove weft-code-tools --scope local`
+|   claude: ran `claude plugin uninstall code-tools@mochila-code-tools --scope local`
+|   claude: ran `claude plugin marketplace remove mochila-code-tools --scope local`
 ~ home/.fake-harness.log
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/code-tools --scope local
-| claude plugin install code-tools@weft-code-tools --scope local
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/weather-tools --scope local
-| claude plugin install weather-tools@weft-weather-tools --scope local
-| claude plugin uninstall weather-tools@weft-weather-tools --scope local
-| claude plugin marketplace remove weft-weather-tools --scope local
-| claude plugin uninstall code-tools@weft-code-tools --scope local
-| claude plugin marketplace remove weft-code-tools --scope local
-- work/.weft/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
-- work/.weft/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
-- work/.weft/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
-- work/weft.lock
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/code-tools --scope local
+| claude plugin install code-tools@mochila-code-tools --scope local
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/weather-tools --scope local
+| claude plugin install weather-tools@mochila-weather-tools --scope local
+| claude plugin uninstall weather-tools@mochila-weather-tools --scope local
+| claude plugin marketplace remove mochila-weather-tools --scope local
+| claude plugin uninstall code-tools@mochila-code-tools --scope local
+| claude plugin marketplace remove mochila-code-tools --scope local
+- work/.mochila/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
+- work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
+- work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
+- work/mochila.lock

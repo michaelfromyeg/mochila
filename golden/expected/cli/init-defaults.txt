@@ -1,13 +1,22 @@
 # cli/init-defaults
 
-$ weft init
+$ mochila init
 exit 0
 -- stdout
 | Scaffolded plugin "work" in <SB>/work
-|   + weft.yaml
+|   + mochila.yaml
 |   + skills/hello/SKILL.md
 |
-| Next: weft validate . && weft build .
+| Next: mochila validate . && mochila build .
++ work/mochila.yaml
+| name: work
+| version: 0.1.0
+| owner:
+|   name: Your Name
+|   namespace: com.example
+| description: A Mochila plugin.
+| components:
+|   - skill: skills/hello
 + work/skills/hello/SKILL.md
 | ---
 | name: hello
@@ -15,12 +24,3 @@ exit 0
 | ---
 |
 | When invoked, greet the user warmly and summarize the task at hand.
-+ work/weft.yaml
-| name: work
-| version: 0.1.0
-| owner:
-|   name: Your Name
-|   namespace: com.example
-| description: A Weft plugin.
-| components:
-|   - skill: skills/hello

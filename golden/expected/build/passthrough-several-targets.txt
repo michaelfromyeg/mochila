@@ -1,13 +1,13 @@
 # build/passthrough-several-targets
 
-$ weft build p --target claude,codex,cursor --no-harness-check
+$ mochila build p --target claude,codex,cursor --no-harness-check
 exit 0
 -- stdout
-| Built com.me/guard -> .weft-out/
-|   claude: 3 files (catalog at .weft-out/claude)
-|   codex: 3 files (catalog at .weft-out/codex)
-|   cursor: 2 files (catalog at .weft-out/cursor)
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
+| Built com.me/guard -> .mochila-out/
+|   claude: 3 files (catalog at .mochila-out/claude)
+|   codex: 3 files (catalog at .mochila-out/codex)
+|   cursor: 2 files (catalog at .mochila-out/cursor)
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "guard",
 |   "owner": {
@@ -21,7 +21,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/guard/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/guard/.claude-plugin/plugin.json
 | {
 |   "name": "guard",
 |   "version": "1.0.0",
@@ -29,10 +29,10 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/claude/plugins/guard/hooks/guard.sh (executable)
++ work/.mochila-out/claude/plugins/guard/hooks/guard.sh (executable)
 | #!/bin/sh
 | exit 0
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "guard",
 |   "interface": {
@@ -53,7 +53,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/guard/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/guard/.codex-plugin/plugin.json
 | {
 |   "name": "guard",
 |   "version": "1.0.0",
@@ -64,10 +64,10 @@ exit 0
 |     "displayName": "guard"
 |   }
 | }
-+ work/.weft-out/codex/plugins/guard/hooks/guard.sh (executable)
++ work/.mochila-out/codex/plugins/guard/hooks/guard.sh (executable)
 | #!/bin/sh
 | exit 0
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "guard",
 |   "owner": {
@@ -81,7 +81,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/guard/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/guard/.cursor-plugin/plugin.json
 | {
 |   "name": "guard",
 |   "version": "1.0.0",

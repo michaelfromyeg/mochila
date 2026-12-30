@@ -1,6 +1,6 @@
 # eval/publish-scan
 
-$ weft publish b
+$ mochila publish b
 exit 0
 -- stdout
 | Publish check: com.example/all-kinds@1.0.0
@@ -29,7 +29,7 @@ exit 0
 |
 | Publish gate passed.
 
-$ weft publish b --json
+$ mochila publish b --json
 exit 0
 -- stdout
 | {"id":"com.example/all-kinds","version":"1.0.0","ok":true,"valid":true,"scanClean":false,"badges":["valid"],"harnessCoverage":[]}

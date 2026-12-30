@@ -1,8 +1,8 @@
 # cli/validate-missing-manifest
 
-$ weft validate .
+$ mochila validate .
 exit 1
 -- stderr
 |
 | failed to load plugin in .:
-|   error .: no plugin manifest found (one of: weft.yaml, weft.yml, weft.json5, weft.json)
+|   error .: no plugin manifest found (one of: mochila.yaml, mochila.yml, mochila.json5, mochila.json)

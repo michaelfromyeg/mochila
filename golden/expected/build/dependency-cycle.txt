@@ -1,6 +1,6 @@
 # build/dependency-cycle
 
-$ weft build a --target claude --no-harness-check
+$ mochila build a --target claude --no-harness-check
 exit 1
 -- stderr
 |

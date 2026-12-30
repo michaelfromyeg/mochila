@@ -1,14 +1,14 @@
 # build/repo-globs
 
-$ weft build repo --target claude,codex --no-harness-check
+$ mochila build repo --target claude,codex --no-harness-check
 exit 0
 -- stdout
-| Built com.acme/repo -> .weft-out/
-|   claude: 7 files (catalog at .weft-out/claude)
-|   codex: 9 files (catalog at .weft-out/codex)
+| Built com.acme/repo -> .mochila-out/
+|   claude: 7 files (catalog at .mochila-out/claude)
+|   codex: 9 files (catalog at .mochila-out/codex)
 -- stderr
-|   warn  codex: Codex plugins can't carry subagents; left out planner (use `weft apply` to add it to Codex's config)
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
+|   warn  codex: Codex plugins can't carry subagents; left out planner (use `mochila apply` to add it to Codex's config)
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "repo",
 |   "owner": {
@@ -24,7 +24,7 @@ exit 0
 |   ],
 |   "description": "The acme repo's agent config."
 | }
-+ work/.weft-out/claude/plugins/repo/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/repo/.claude-plugin/plugin.json
 | {
 |   "name": "repo",
 |   "version": "1.0.0",
@@ -42,13 +42,13 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/claude/plugins/repo/agents/planner.md
++ work/.mochila-out/claude/plugins/repo/agents/planner.md
 | ---
 | name: planner
 | description: Breaks a large change into small, reviewable steps.
 | ---
 | Write a numbered plan.
-+ work/.weft-out/claude/plugins/repo/hooks/hooks.json
++ work/.mochila-out/claude/plugins/repo/hooks/hooks.json
 | {
 |   "hooks": {
 |     "PostToolUse": [
@@ -65,7 +65,7 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/claude/plugins/repo/mcp/postgres/server.json
++ work/.mochila-out/claude/plugins/repo/mcp/postgres/server.json
 | {
 |   "name": "io.acme/postgres",
 |   "description": "Query the local development database.",
@@ -80,19 +80,19 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/repo/skills/lint/SKILL.md
++ work/.mochila-out/claude/plugins/repo/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Runs the linters and fixes what they report.
 | ---
 | Run `make lint` and fix every finding.
-+ work/.weft-out/claude/plugins/repo/skills/test-runner/SKILL.md
++ work/.mochila-out/claude/plugins/repo/skills/test-runner/SKILL.md
 | ---
 | name: test-runner
 | description: Runs the tests that cover the files you changed.
 | ---
 | Run `make test`.
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "repo",
 |   "interface": {
@@ -113,7 +113,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/repo/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/repo/.codex-plugin/plugin.json
 | {
 |   "name": "repo",
 |   "version": "1.0.0",
@@ -128,7 +128,7 @@ exit 0
 |     "shortDescription": "The acme repo's agent config."
 |   }
 | }
-+ work/.weft-out/codex/plugins/repo/.mcp.json
++ work/.mochila-out/codex/plugins/repo/.mcp.json
 | {
 |   "mcpServers": {
 |     "postgres": {
@@ -140,7 +140,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/codex/plugins/repo/hooks/hooks.json
++ work/.mochila-out/codex/plugins/repo/hooks/hooks.json
 | {
 |   "hooks": {
 |     "PostToolUse": [
@@ -157,7 +157,7 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/codex/plugins/repo/mcp/postgres/server.json
++ work/.mochila-out/codex/plugins/repo/mcp/postgres/server.json
 | {
 |   "name": "io.acme/postgres",
 |   "description": "Query the local development database.",
@@ -172,13 +172,13 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/repo/skills/lint/SKILL.md
++ work/.mochila-out/codex/plugins/repo/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Runs the linters and fixes what they report.
 | ---
 | Run `make lint` and fix every finding.
-+ work/.weft-out/codex/plugins/repo/skills/lint/agents/openai.yaml
++ work/.mochila-out/codex/plugins/repo/skills/lint/agents/openai.yaml
 | interface:
 |   display_name: "lint"
 |   short_description: "Runs the linters and fixes what they report."
@@ -186,13 +186,13 @@ exit 0
 |   allow_implicit_invocation: true
 | dependencies:
 |   tools: []
-+ work/.weft-out/codex/plugins/repo/skills/test-runner/SKILL.md
++ work/.mochila-out/codex/plugins/repo/skills/test-runner/SKILL.md
 | ---
 | name: test-runner
 | description: Runs the tests that cover the files you changed.
 | ---
 | Run `make test`.
-+ work/.weft-out/codex/plugins/repo/skills/test-runner/agents/openai.yaml
++ work/.mochila-out/codex/plugins/repo/skills/test-runner/agents/openai.yaml
 | interface:
 |   display_name: "test-runner"
 |   short_description: "Runs the tests that cover the files you changed."

@@ -1,12 +1,12 @@
 # cargo deny check: known vulnerabilities, licenses, and where crates come from.
 
 [advisories]
-# RustSec advisories, yanked crates, and unmaintained crates weft depends on directly.
+# RustSec advisories, yanked crates, and unmaintained crates mochila depends on directly.
 yanked = "deny"
 unmaintained = "workspace"
 
 [licenses]
-# Permissive licenses only; weft ships as MIT.
+# Permissive licenses only; mochila ships as MIT.
 allow = [
   "0BSD",
   "Apache-2.0",

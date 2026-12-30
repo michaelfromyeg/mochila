@@ -1,10 +1,10 @@
 # install/marketplace-entry-fails
 
-$ sh: echo 'name: weather-tools' > mkt/plugins/weather-tools/weft.yaml
-~ work/mkt/plugins/weather-tools/weft.yaml
+$ sh: echo 'name: weather-tools' > mkt/plugins/weather-tools/mochila.yaml
+~ work/mkt/plugins/weather-tools/mochila.yaml
 | name: weather-tools
 
-$ weft install mkt --target claude
+$ mochila install mkt --target claude
 exit 1
 -- stderr
 |
@@ -13,13 +13,13 @@ exit 1
 |   version: Invalid input: expected string, received undefined
 |   owner: Invalid input: expected object, received undefined
 + home/.fake-harness.log
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/code-tools --scope local
-| claude plugin install code-tools@weft-code-tools --scope local
-+ work/.weft/marketplaces/.gitignore
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/code-tools --scope local
+| claude plugin install code-tools@mochila-code-tools --scope local
++ work/.mochila/marketplaces/.gitignore
 | *
-+ work/.weft/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
++ work/.mochila/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
 | {
-|   "name": "weft-code-tools",
+|   "name": "mochila-code-tools",
 |   "owner": {
 |     "name": "Acme Tools"
 |   },
@@ -33,7 +33,7 @@ exit 1
 |   ],
 |   "description": "Linting and review helpers."
 | }
-+ work/.weft/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
++ work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
 | {
 |   "name": "code-tools",
 |   "version": "1.0.0",
@@ -42,7 +42,7 @@ exit 1
 |   },
 |   "description": "Linting and review helpers."
 | }
-+ work/.weft/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
++ work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -50,9 +50,9 @@ exit 1
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/weft.lock
++ work/mochila.lock
 | {
-|   "weftVersion": "2.6.0",
+|   "mochilaVersion": "2.6.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -72,7 +72,7 @@ exit 1
 |       "component": "com.acme/code-tools:lint",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md",
 |       "hash": "5defab72502e554253c75f354d80d46c131ebc3b3afae1952f17c04ece926605",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -82,7 +82,7 @@ exit 1
 |       "component": "com.acme/code-tools",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json",
 |       "hash": "b6cb1dcd9273cdb809d92e4b1d2f3290fad25f64f18e886fb9aae7cdfb2e74bc",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -92,8 +92,8 @@ exit 1
 |       "component": "marketplace",
 |       "target": "claude",
 |       "scope": "project",
-|       "path": "<SB>/work/.weft/marketplaces/claude/code-tools/.claude-plugin/marketplace.json",
-|       "hash": "8e2fc10a21ffd25710cb6cbc9df4f8ba69aa5fd04fa87cf90e3b40807aea79ca",
+|       "path": "<SB>/work/.mochila/marketplaces/claude/code-tools/.claude-plugin/marketplace.json",
+|       "hash": "446b08ab1296ae9daf5c923a4ea6a92f7328aa2eeeda4ba72c05325c1187b1c6",
 |       "placement": "marketplace",
 |       "enabled": true
 |     }
@@ -107,18 +107,18 @@ exit 1
 |   }
 | }
 
-$ weft uninstall
+$ mochila uninstall
 exit 0
 -- stdout
 | Uninstalled 1 plugin(s), 3 artifact(s)
-|   claude: ran `claude plugin uninstall code-tools@weft-code-tools --scope local`
-|   claude: ran `claude plugin marketplace remove weft-code-tools --scope local`
+|   claude: ran `claude plugin uninstall code-tools@mochila-code-tools --scope local`
+|   claude: ran `claude plugin marketplace remove mochila-code-tools --scope local`
 ~ home/.fake-harness.log
-| claude plugin marketplace add <SB>/work/.weft/marketplaces/claude/code-tools --scope local
-| claude plugin install code-tools@weft-code-tools --scope local
-| claude plugin uninstall code-tools@weft-code-tools --scope local
-| claude plugin marketplace remove weft-code-tools --scope local
-- work/.weft/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
-- work/.weft/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
-- work/.weft/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
-- work/weft.lock
+| claude plugin marketplace add <SB>/work/.mochila/marketplaces/claude/code-tools --scope local
+| claude plugin install code-tools@mochila-code-tools --scope local
+| claude plugin uninstall code-tools@mochila-code-tools --scope local
+| claude plugin marketplace remove mochila-code-tools --scope local
+- work/.mochila/marketplaces/claude/code-tools/.claude-plugin/marketplace.json
+- work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/.claude-plugin/plugin.json
+- work/.mochila/marketplaces/claude/code-tools/plugins/code-tools/skills/lint/SKILL.md
+- work/mochila.lock

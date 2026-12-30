@@ -1,6 +1,6 @@
 # apply/project
 
-$ weft apply --scope project
+$ mochila apply --scope project
 exit 0
 -- stdout
 |   write  CLAUDE.md
@@ -133,7 +133,7 @@ exit 0
 |   }
 | }
 + work/repo/.codex/rules/repo.rules
-| # Written by weft from com.acme/repo.
+| # Written by mochila from com.acme/repo.
 | prefix_rule(pattern = ["terraform", "apply"], decision = "forbidden")
 + work/repo/.cursor/cli.json
 | {
@@ -176,51 +176,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/repo/.omp/agents/planner.md -> ../../agents/subagents/planner.md
-+ work/repo/.omp/config.yml
-| tools:
-|   approvalMode: always-ask
-| bash:
-|   patterns:
-|     - match: terraform apply
-|       approval: deny
-|     - match: terraform apply *
-|       approval: deny
-|     - match: make test
-|       approval: allow
-|     - match: make test *
-|       approval: allow
-|     - match: make lint
-|       approval: allow
-|     - match: make lint *
-|       approval: allow
-+ work/repo/.omp/mcp.json
-| {
-|   "mcpServers": {
-|     "postgres": {
-|       "command": "npx",
-|       "args": [
-|         "-y",
-|         "@acme/postgres-mcp@0.3.0"
-|       ]
-|     }
-|   }
-| }
-+ work/repo/.omp/skills/lint -> ../../.agents/skills/lint
-+ work/repo/.omp/skills/test-runner -> ../../.agents/skills/test-runner
-+ work/repo/.pi/mcp.json
-| {
-|   "mcpServers": {
-|     "postgres": {
-|       "command": "npx",
-|       "args": [
-|         "-y",
-|         "@acme/postgres-mcp@0.3.0"
-|       ]
-|     }
-|   }
-| }
-+ work/repo/.weft/applied.json
++ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -522,7 +478,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/repo.rules",
-|           "hash": "4ccc4af4ef26920eb0fff3a355d0606caf2f804e9370766599adc87170cad4b2",
+|           "hash": "58fcc27f40dcd01ec378f4ab3c50cbc7b13f050f433f3087e0aee31da5615d02",
 |           "targets": [
 |             "codex"
 |           ]
@@ -784,6 +740,50 @@ exit 0
 |     }
 |   }
 | }
++ work/repo/.omp/agents/planner.md -> ../../agents/subagents/planner.md
++ work/repo/.omp/config.yml
+| tools:
+|   approvalMode: always-ask
+| bash:
+|   patterns:
+|     - match: terraform apply
+|       approval: deny
+|     - match: terraform apply *
+|       approval: deny
+|     - match: make test
+|       approval: allow
+|     - match: make test *
+|       approval: allow
+|     - match: make lint
+|       approval: allow
+|     - match: make lint *
+|       approval: allow
++ work/repo/.omp/mcp.json
+| {
+|   "mcpServers": {
+|     "postgres": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/postgres-mcp@0.3.0"
+|       ]
+|     }
+|   }
+| }
++ work/repo/.omp/skills/lint -> ../../.agents/skills/lint
++ work/repo/.omp/skills/test-runner -> ../../.agents/skills/test-runner
++ work/repo/.pi/mcp.json
+| {
+|   "mcpServers": {
+|     "postgres": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/postgres-mcp@0.3.0"
+|       ]
+|     }
+|   }
+| }
 + work/repo/CLAUDE.md
 | @AGENTS.md
 + work/repo/frontend/CLAUDE.md
@@ -791,7 +791,7 @@ exit 0
 + work/repo/infra/CLAUDE.md
 | @AGENTS.md
 
-$ weft apply --scope project --check
+$ mochila apply --scope project --check
 exit 0
 -- stdout
 | com.acme/repo: would make 0 change(s)
@@ -815,7 +815,7 @@ $ sh: printf 'hand edit\n' >> CLAUDE.md
 | @AGENTS.md
 | hand edit
 
-$ weft apply --scope project --check
+$ mochila apply --scope project --check
 exit 1
 -- stdout
 |   write  CLAUDE.md
@@ -834,7 +834,7 @@ exit 1
 |   skip   com.acme/repo:settings for pi: env: pi has no setting for command environment variables
 |   skip   com.acme/repo:settings for omp: permissions.deny {"read":"./.env"}: oh-my-pi rules match commands and exact MCP tools only
 |   skip   com.acme/repo:settings for omp: env: oh-my-pi has no setting for command environment variables
-| Out of date: run `weft apply --scope project` and commit the result.
+| Out of date: run `mochila apply --scope project` and commit the result.
 
 $ sh: rm -r infra
 > mkdir -p .agents/skills/deploy
@@ -848,7 +848,7 @@ $ sh: rm -r infra
 - work/repo/infra/AGENTS.md
 - work/repo/infra/CLAUDE.md
 
-$ weft apply --scope project
+$ mochila apply --scope project
 exit 0
 -- stdout
 |   write  CLAUDE.md
@@ -870,8 +870,7 @@ exit 0
 |   skip   com.acme/repo:settings for omp: permissions.deny {"read":"./.env"}: oh-my-pi rules match commands and exact MCP tools only
 |   skip   com.acme/repo:settings for omp: env: oh-my-pi has no setting for command environment variables
 + work/repo/.claude/skills/deploy -> ../../.agents/skills/deploy
-+ work/repo/.omp/skills/deploy -> ../../.agents/skills/deploy
-~ work/repo/.weft/applied.json
+~ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -1173,7 +1172,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/repo.rules",
-|           "hash": "4ccc4af4ef26920eb0fff3a355d0606caf2f804e9370766599adc87170cad4b2",
+|           "hash": "58fcc27f40dcd01ec378f4ab3c50cbc7b13f050f433f3087e0aee31da5615d02",
 |           "targets": [
 |             "codex"
 |           ]
@@ -1443,10 +1442,11 @@ exit 0
 |     }
 |   }
 | }
++ work/repo/.omp/skills/deploy -> ../../.agents/skills/deploy
 ~ work/repo/CLAUDE.md
 | @AGENTS.md
 
-$ weft unapply com.acme/repo --scope project
+$ mochila unapply com.acme/repo --scope project
 exit 0
 -- stdout
 |   delete CLAUDE.md
@@ -1506,6 +1506,11 @@ exit 0
 - work/repo/.cursor/mcp.json
 - work/repo/.cursor/permissions.json
 - work/repo/.mcp.json
+~ work/repo/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {}
+| }
 - work/repo/.omp/agents/planner.md
 - work/repo/.omp/config.yml
 - work/repo/.omp/mcp.json
@@ -1513,10 +1518,5 @@ exit 0
 - work/repo/.omp/skills/lint
 - work/repo/.omp/skills/test-runner
 - work/repo/.pi/mcp.json
-~ work/repo/.weft/applied.json
-| {
-|   "version": 1,
-|   "sources": {}
-| }
 - work/repo/CLAUDE.md
 - work/repo/frontend/CLAUDE.md

@@ -4,5 +4,5 @@
 # edit (see AGENTS.md).
 docs/cli.md linguist-generated=true
 golden/expected/** linguist-generated=true
-crates/weft/tests/data/** linguist-generated=true
-.weft/applied.json linguist-generated=true
+crates/mochila/tests/data/** linguist-generated=true
+.mochila/applied.json linguist-generated=true

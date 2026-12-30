@@ -1,6 +1,6 @@
 # apply/local-instructions-and-settings
 
-$ weft apply --scope local --only AGENTS,settings --target claude,codex
+$ mochila apply --scope local --only AGENTS,settings --target claude,codex
 exit 0
 -- stdout
 |   write  CLAUDE.local.md
@@ -44,10 +44,10 @@ exit 0
 |     "ACME_ENV": "dev"
 |   }
 | }
-+ work/repo/.weft/.gitignore
++ work/repo/.mochila/.gitignore
 | backup/
 | applied.local.json
-+ work/repo/.weft/applied.local.json
++ work/repo/.mochila/applied.local.json
 | {
 |   "version": 1,
 |   "sources": {

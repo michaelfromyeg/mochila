@@ -8,7 +8,7 @@ $ sh: printf '%s\n' --- 'name: code-review' 'description: Edited.' --- '{"type":
 | ---
 | {"type":"assistant.message","data":{"content":"Edited instructions."}}
 
-$ weft eval p --compare HEAD
+$ mochila eval p --compare HEAD
 exit 0
 -- stdout
 |
@@ -26,7 +26,7 @@ exit 0
 | copilot -p Review the change. --output-format json --allow-all --plugin-dir <SB>/tmp/<TMP>/build/copilot/plugins/sample-plugin
 | copilot -p Review the change. --output-format json --allow-all --plugin-dir <SB>/tmp/<TMP>/build/copilot/plugins/sample-plugin
 
-$ weft eval p --compare no-such-ref
+$ mochila eval p --compare no-such-ref
 exit 1
 -- stderr
 |

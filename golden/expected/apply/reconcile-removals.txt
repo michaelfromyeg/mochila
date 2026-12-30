@@ -1,6 +1,6 @@
 # apply/reconcile-removals
 
-$ weft apply dots --target claude,codex,cursor
+$ mochila apply dots --target claude,codex,cursor
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -246,7 +246,7 @@ exit 0
 |   }
 | }
 + home/.codex/rules/dots.rules
-| # Written by weft from com.me/dots.
+| # Written by mochila from com.me/dots.
 | prefix_rule(pattern = ["git", "push"], decision = "prompt")
 + home/.cursor/cli-config.json
 | {
@@ -296,7 +296,7 @@ exit 0
 |     "github:get_issue"
 |   ]
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -765,7 +765,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]
@@ -970,8 +970,8 @@ exit 0
 |   }
 | }
 
-$ sh: sed -i.bak -e '/skill: skills\/greet/d' -e '/mcp: mcp\/tldraw/d' -e '/hook: hooks/d' dots/weft.yaml && rm dots/weft.yaml.bak
-~ work/dots/weft.yaml
+$ sh: sed -i.bak -e '/skill: skills\/greet/d' -e '/mcp: mcp\/tldraw/d' -e '/hook: hooks/d' dots/mochila.yaml && rm dots/mochila.yaml.bak
+~ work/dots/mochila.yaml
 | name: dots
 | version: "1.0.0"
 | owner: { name: Me, namespace: com.me }
@@ -987,7 +987,7 @@ $ sh: sed -i.bak -e '/skill: skills\/greet/d' -e '/mcp: mcp\/tldraw/d' -e '/hook
 |         prompt: Your weather API key
 |   - settings: settings.yaml
 
-$ weft apply dots --target claude,codex,cursor
+$ mochila apply dots --target claude,codex,cursor
 exit 0
 -- stdout
 |   delete ~/.claude/skills/greet/SKILL.md
@@ -1092,7 +1092,7 @@ exit 0
 |     }
 |   }
 | }
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -1374,7 +1374,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/dots.rules",
-|           "hash": "e5a157111d0b96e929becafdfc1fb7bbbfb98f0cccef2f6df88dad8500fe550f",
+|           "hash": "95d755db5c14385dd7f12b130bac59fe229796f9ab5a1cb7cf7bda4f982b8194",
 |           "targets": [
 |             "codex"
 |           ]

@@ -1,42 +1,52 @@
 # build/dots-all-targets
 
-$ weft build dots --no-harness-check
+$ mochila build dots --no-harness-check
 exit 0
 -- stdout
-| Built com.me/dots -> .weft-out/
-|   claude: 9 files (catalog at .weft-out/claude)
-|   codex: 10 files (catalog at .weft-out/codex)
-|   cursor: 9 files (catalog at .weft-out/cursor)
-|   copilot: 9 files (catalog at .weft-out/copilot)
-|   opencode: 8 files (catalog at .weft-out/opencode)
-|   antigravity: 12 files (catalog at .weft-out/antigravity)
-|   zed: 2 files (catalog at .weft-out/zed)
-|   gemini: 2 files (catalog at .weft-out/gemini)
-|   amp: 2 files (catalog at .weft-out/amp)
-|   aider: 2 files (catalog at .weft-out/aider)
+| Built com.me/dots -> .mochila-out/
+|   claude: 9 files (catalog at .mochila-out/claude)
+|   codex: 10 files (catalog at .mochila-out/codex)
+|   cursor: 9 files (catalog at .mochila-out/cursor)
+|   copilot: 9 files (catalog at .mochila-out/copilot)
+|   opencode: 8 files (catalog at .mochila-out/opencode)
+|   antigravity: 12 files (catalog at .mochila-out/antigravity)
+|   zed: 2 files (catalog at .mochila-out/zed)
+|   gemini: 2 files (catalog at .mochila-out/gemini)
+|   amp: 2 files (catalog at .mochila-out/amp)
+|   aider: 2 files (catalog at .mochila-out/aider)
 -- stderr
-|   warn  codex: Codex plugins can't carry subagents; left out reviewer (use `weft apply` to add it to Codex's config)
+|   warn  codex: Codex plugins can't carry subagents; left out reviewer (use `mochila apply` to add it to Codex's config)
 |   warn  opencode: OpenCode has no command hooks (its plugins are JavaScript modules); hooks left out
 |   warn  antigravity: agent reviewer: Antigravity's models are inherit, flash_lite, flash, pro; model sonnet left out
-+ work/.weft-out/aider/skills/greet/SKILL.md
++ work/.mochila-out/aider/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/aider/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/aider/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/amp/skills/greet/SKILL.md
++ work/.mochila-out/amp/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/amp/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/amp/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/antigravity/plugins/dots/.antigravity-plugin/plugin.json
++ work/.mochila-out/antigravity/mochila-marketplace.json
+| {
+|   "name": "dots",
+|   "plugins": [
+|     {
+|       "name": "dots",
+|       "source": "./plugins/dots"
+|     }
+|   ]
+| }
++ work/.mochila-out/antigravity/plugins/dots/.antigravity-plugin/plugin.json
 | {
 |   "name": "dots",
 |   "version": "1.0.0",
@@ -45,7 +55,7 @@ exit 0
 |     "name": "Me"
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/dots/agents/reviewer.md
++ work/.mochila-out/antigravity/plugins/dots/agents/reviewer.md
 | ---
 | name: reviewer
 | description: Reviews a diff for correctness bugs before it is committed.
@@ -55,13 +65,13 @@ exit 0
 |   - run_command
 | ---
 | You review diffs. Report only high-confidence bugs, each with a file and line.
-+ work/.weft-out/antigravity/plugins/dots/hooks.json
++ work/.mochila-out/antigravity/plugins/dots/hooks.json
 | {
 |   "dots": {
 |     "SessionStart": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|         "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |         "timeout": 10
 |       }
 |     ],
@@ -71,7 +81,7 @@ exit 0
 |         "hooks": [
 |           {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|             "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |           }
 |         ]
 |       }
@@ -79,19 +89,19 @@ exit 0
 |     "Stop": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|         "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |       }
 |     ]
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/dots/mcp/tldraw/server.json
++ work/.mochila-out/antigravity/plugins/dots/mcp/tldraw/server.json
 | {
 |   "name": "com.tldraw/tldraw",
 |   "description": "Draw on a tldraw canvas from the agent.",
 |   "version": "1.0.0",
 |   "remotes": [{ "type": "streamable-http", "url": "https://tldraw.example/mcp" }]
 | }
-+ work/.weft-out/antigravity/plugins/dots/mcp/weather/server.json
++ work/.mochila-out/antigravity/plugins/dots/mcp/weather/server.json
 | {
 |   "name": "com.acme/weather",
 |   "description": "Weather lookup: current conditions and forecasts.",
@@ -106,7 +116,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/antigravity/plugins/dots/mcp_config.json
++ work/.mochila-out/antigravity/plugins/dots/mcp_config.json
 | {
 |   "mcpServers": {
 |     "tldraw": {
@@ -121,27 +131,9 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/dots/rules/AGENTS.md
-| Be concise. Prefer plain text.
-+ work/.weft-out/antigravity/plugins/dots/skills/greet/SKILL.md
-| ---
-| name: greet
-| description: Greets the user warmly by name when they say hello.
-| ---
-| Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/antigravity/plugins/dots/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/antigravity/plugins/dots/mochila-hooks/dots.sh
 | #!/bin/sh
-| echo wave
-+ work/.weft-out/antigravity/plugins/dots/skills/ship/SKILL.md
-| ---
-| name: ship
-| description: Commit, push and open a pull request for the current branch.
-| disable-model-invocation: true
-| ---
-| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ work/.weft-out/antigravity/plugins/dots/weft-hooks/dots.sh
-| #!/bin/sh
-| # Written by weft. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
 | # JSON on stdin and answer in other JSON on stdout:
 | #   sh claude-hook.sh <event> <command>
 | # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
@@ -314,17 +306,25 @@ exit 0
 |     ;;
 |   *) echo '{}' ;;
 | esac
-+ work/.weft-out/antigravity/weft-marketplace.json
-| {
-|   "name": "dots",
-|   "plugins": [
-|     {
-|       "name": "dots",
-|       "source": "./plugins/dots"
-|     }
-|   ]
-| }
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/antigravity/plugins/dots/rules/AGENTS.md
+| Be concise. Prefer plain text.
++ work/.mochila-out/antigravity/plugins/dots/skills/greet/SKILL.md
+| ---
+| name: greet
+| description: Greets the user warmly by name when they say hello.
+| ---
+| Say hi, then run `scripts/wave.sh`.
++ work/.mochila-out/antigravity/plugins/dots/skills/greet/scripts/wave.sh (executable)
+| #!/bin/sh
+| echo wave
++ work/.mochila-out/antigravity/plugins/dots/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Commit, push and open a pull request for the current branch.
+| disable-model-invocation: true
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "dots",
 |   "owner": {
@@ -340,7 +340,7 @@ exit 0
 |   ],
 |   "description": "My agent config, applied to every harness."
 | }
-+ work/.weft-out/claude/plugins/dots/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/dots/.claude-plugin/plugin.json
 | {
 |   "name": "dots",
 |   "version": "1.0.0",
@@ -362,7 +362,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/claude/plugins/dots/agents/reviewer.md
++ work/.mochila-out/claude/plugins/dots/agents/reviewer.md
 | ---
 | name: reviewer
 | description: Reviews a diff for correctness bugs before it is committed.
@@ -370,13 +370,13 @@ exit 0
 | model: sonnet
 | ---
 | You review diffs. Report only high-confidence bugs, each with a file and line.
-+ work/.weft-out/claude/plugins/dots/commands/ship.md
++ work/.mochila-out/claude/plugins/dots/commands/ship.md
 | ---
 | description: Commit, push and open a pull request for the current branch.
 | argument-hint: "[title]"
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ work/.weft-out/claude/plugins/dots/hooks/hooks.json
++ work/.mochila-out/claude/plugins/dots/hooks/hooks.json
 | {
 |   "hooks": {
 |     "SessionStart": [
@@ -413,14 +413,14 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/claude/plugins/dots/mcp/tldraw/server.json
++ work/.mochila-out/claude/plugins/dots/mcp/tldraw/server.json
 | {
 |   "name": "com.tldraw/tldraw",
 |   "description": "Draw on a tldraw canvas from the agent.",
 |   "version": "1.0.0",
 |   "remotes": [{ "type": "streamable-http", "url": "https://tldraw.example/mcp" }]
 | }
-+ work/.weft-out/claude/plugins/dots/mcp/weather/server.json
++ work/.mochila-out/claude/plugins/dots/mcp/weather/server.json
 | {
 |   "name": "com.acme/weather",
 |   "description": "Weather lookup: current conditions and forecasts.",
@@ -435,16 +435,16 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/claude/plugins/dots/skills/greet/SKILL.md
++ work/.mochila-out/claude/plugins/dots/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/claude/plugins/dots/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/claude/plugins/dots/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "dots",
 |   "interface": {
@@ -465,7 +465,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/dots/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/dots/.codex-plugin/plugin.json
 | {
 |   "name": "dots",
 |   "version": "1.0.0",
@@ -480,7 +480,7 @@ exit 0
 |     "shortDescription": "My agent config, applied to every harness."
 |   }
 | }
-+ work/.weft-out/codex/plugins/dots/.mcp.json
++ work/.mochila-out/codex/plugins/dots/.mcp.json
 | {
 |   "mcpServers": {
 |     "tldraw": {
@@ -495,13 +495,13 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/codex/plugins/dots/commands/ship.md
++ work/.mochila-out/codex/plugins/dots/commands/ship.md
 | ---
 | description: Commit, push and open a pull request for the current branch.
 | argument-hint: "[title]"
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ work/.weft-out/codex/plugins/dots/hooks/hooks.json
++ work/.mochila-out/codex/plugins/dots/hooks/hooks.json
 | {
 |   "hooks": {
 |     "SessionStart": [
@@ -538,14 +538,14 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/codex/plugins/dots/mcp/tldraw/server.json
++ work/.mochila-out/codex/plugins/dots/mcp/tldraw/server.json
 | {
 |   "name": "com.tldraw/tldraw",
 |   "description": "Draw on a tldraw canvas from the agent.",
 |   "version": "1.0.0",
 |   "remotes": [{ "type": "streamable-http", "url": "https://tldraw.example/mcp" }]
 | }
-+ work/.weft-out/codex/plugins/dots/mcp/weather/server.json
++ work/.mochila-out/codex/plugins/dots/mcp/weather/server.json
 | {
 |   "name": "com.acme/weather",
 |   "description": "Weather lookup: current conditions and forecasts.",
@@ -560,13 +560,13 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/dots/skills/greet/SKILL.md
++ work/.mochila-out/codex/plugins/dots/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/codex/plugins/dots/skills/greet/agents/openai.yaml
++ work/.mochila-out/codex/plugins/dots/skills/greet/agents/openai.yaml
 | interface:
 |   display_name: "greet"
 |   short_description: "Greets the user warmly by name when they say hello."
@@ -574,10 +574,10 @@ exit 0
 |   allow_implicit_invocation: true
 | dependencies:
 |   tools: []
-+ work/.weft-out/codex/plugins/dots/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/codex/plugins/dots/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "dots",
 |   "owner": {
@@ -595,7 +595,7 @@ exit 0
 |     "description": "My agent config, applied to every harness."
 |   }
 | }
-+ work/.weft-out/copilot/plugins/dots/agents/reviewer.agent.md
++ work/.mochila-out/copilot/plugins/dots/agents/reviewer.agent.md
 | ---
 | name: reviewer
 | description: Reviews a diff for correctness bugs before it is committed.
@@ -603,13 +603,13 @@ exit 0
 | model: sonnet
 | ---
 | You review diffs. Report only high-confidence bugs, each with a file and line.
-+ work/.weft-out/copilot/plugins/dots/commands/ship.md
++ work/.mochila-out/copilot/plugins/dots/commands/ship.md
 | ---
 | description: Commit, push and open a pull request for the current branch.
 | argument-hint: "[title]"
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ work/.weft-out/copilot/plugins/dots/hooks/hooks.json
++ work/.mochila-out/copilot/plugins/dots/hooks/hooks.json
 | {
 |   "version": 1,
 |   "hooks": {
@@ -635,14 +635,14 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/copilot/plugins/dots/mcp/tldraw/server.json
++ work/.mochila-out/copilot/plugins/dots/mcp/tldraw/server.json
 | {
 |   "name": "com.tldraw/tldraw",
 |   "description": "Draw on a tldraw canvas from the agent.",
 |   "version": "1.0.0",
 |   "remotes": [{ "type": "streamable-http", "url": "https://tldraw.example/mcp" }]
 | }
-+ work/.weft-out/copilot/plugins/dots/mcp/weather/server.json
++ work/.mochila-out/copilot/plugins/dots/mcp/weather/server.json
 | {
 |   "name": "com.acme/weather",
 |   "description": "Weather lookup: current conditions and forecasts.",
@@ -657,7 +657,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/dots/plugin.json
++ work/.mochila-out/copilot/plugins/dots/plugin.json
 | {
 |   "name": "dots",
 |   "version": "1.0.0",
@@ -687,16 +687,16 @@ exit 0
 |   },
 |   "hooks": "./hooks/hooks.json"
 | }
-+ work/.weft-out/copilot/plugins/dots/skills/greet/SKILL.md
++ work/.mochila-out/copilot/plugins/dots/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/copilot/plugins/dots/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/copilot/plugins/dots/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "dots",
 |   "owner": {
@@ -714,7 +714,7 @@ exit 0
 |     "description": "My agent config, applied to every harness."
 |   }
 | }
-+ work/.weft-out/cursor/plugins/dots/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/dots/.cursor-plugin/plugin.json
 | {
 |   "name": "dots",
 |   "version": "1.0.0",
@@ -735,7 +735,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/plugins/dots/agents/reviewer.md
++ work/.mochila-out/cursor/plugins/dots/agents/reviewer.md
 | ---
 | name: reviewer
 | description: Reviews a diff for correctness bugs before it is committed.
@@ -743,13 +743,13 @@ exit 0
 | model: sonnet
 | ---
 | You review diffs. Report only high-confidence bugs, each with a file and line.
-+ work/.weft-out/cursor/plugins/dots/commands/ship.md
++ work/.mochila-out/cursor/plugins/dots/commands/ship.md
 | ---
 | description: Commit, push and open a pull request for the current branch.
 | argument-hint: "[title]"
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ work/.weft-out/cursor/plugins/dots/hooks/hooks.json
++ work/.mochila-out/cursor/plugins/dots/hooks/hooks.json
 | {
 |   "version": 1,
 |   "hooks": {
@@ -772,14 +772,14 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/cursor/plugins/dots/mcp/tldraw/server.json
++ work/.mochila-out/cursor/plugins/dots/mcp/tldraw/server.json
 | {
 |   "name": "com.tldraw/tldraw",
 |   "description": "Draw on a tldraw canvas from the agent.",
 |   "version": "1.0.0",
 |   "remotes": [{ "type": "streamable-http", "url": "https://tldraw.example/mcp" }]
 | }
-+ work/.weft-out/cursor/plugins/dots/mcp/weather/server.json
++ work/.mochila-out/cursor/plugins/dots/mcp/weather/server.json
 | {
 |   "name": "com.acme/weather",
 |   "description": "Weather lookup: current conditions and forecasts.",
@@ -794,43 +794,60 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/cursor/plugins/dots/skills/greet/SKILL.md
++ work/.mochila-out/cursor/plugins/dots/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/cursor/plugins/dots/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/cursor/plugins/dots/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/gemini/skills/greet/SKILL.md
++ work/.mochila-out/gemini/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/gemini/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/gemini/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/opencode/plugins/dots/agents/reviewer.md
++ work/.mochila-out/opencode/mochila-marketplace.json
+| {
+|   "name": "dots",
+|   "owner": {
+|     "name": "Me",
+|     "namespace": "com.me"
+|   },
+|   "plugins": [
+|     {
+|       "name": "dots",
+|       "source": "./plugins/dots",
+|       "description": "My agent config, applied to every harness.",
+|       "version": "1.0.0"
+|     }
+|   ],
+|   "description": "My agent config, applied to every harness."
+| }
++ work/.mochila-out/opencode/plugins/dots/agents/reviewer.md
 | ---
 | description: Reviews a diff for correctness bugs before it is committed.
 | mode: subagent
 | ---
 | You review diffs. Report only high-confidence bugs, each with a file and line.
-+ work/.weft-out/opencode/plugins/dots/commands/ship.md
++ work/.mochila-out/opencode/plugins/dots/commands/ship.md
 | ---
 | description: Commit, push and open a pull request for the current branch.
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ work/.weft-out/opencode/plugins/dots/mcp/tldraw/server.json
++ work/.mochila-out/opencode/plugins/dots/mcp/tldraw/server.json
 | {
 |   "name": "com.tldraw/tldraw",
 |   "description": "Draw on a tldraw canvas from the agent.",
 |   "version": "1.0.0",
 |   "remotes": [{ "type": "streamable-http", "url": "https://tldraw.example/mcp" }]
 | }
-+ work/.weft-out/opencode/plugins/dots/mcp/weather/server.json
++ work/.mochila-out/opencode/plugins/dots/mcp/weather/server.json
 | {
 |   "name": "com.acme/weather",
 |   "description": "Weather lookup: current conditions and forecasts.",
@@ -845,7 +862,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/opencode/plugins/dots/opencode.json
++ work/.mochila-out/opencode/plugins/dots/opencode.json
 | {
 |   "mcp": {
 |     "tldraw": {
@@ -864,38 +881,21 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/opencode/plugins/dots/skills/greet/SKILL.md
++ work/.mochila-out/opencode/plugins/dots/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/opencode/plugins/dots/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/opencode/plugins/dots/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/.weft-out/opencode/weft-marketplace.json
-| {
-|   "name": "dots",
-|   "owner": {
-|     "name": "Me",
-|     "namespace": "com.me"
-|   },
-|   "plugins": [
-|     {
-|       "name": "dots",
-|       "source": "./plugins/dots",
-|       "description": "My agent config, applied to every harness.",
-|       "version": "1.0.0"
-|     }
-|   ],
-|   "description": "My agent config, applied to every harness."
-| }
-+ work/.weft-out/zed/skills/greet/SKILL.md
++ work/.mochila-out/zed/skills/greet/SKILL.md
 | ---
 | name: greet
 | description: Greets the user warmly by name when they say hello.
 | ---
 | Say hi, then run `scripts/wave.sh`.
-+ work/.weft-out/zed/skills/greet/scripts/wave.sh (executable)
++ work/.mochila-out/zed/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave

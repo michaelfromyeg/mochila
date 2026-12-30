@@ -1,149 +1,149 @@
 - name: project-all
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: install plugin --all --target claude,codex,cursor,copilot,opencode,zed
-    - weft: uninstall
+    - mochila: install plugin --all --target claude,codex,cursor,copilot,opencode,zed
+    - mochila: uninstall
 
 - name: detects-harnesses
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude, opencode]
   steps:
-    - weft: install plugin
+    - mochila: install plugin
 
 - name: no-harness-detected
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: install plugin --target claude
+    - mochila: install plugin --target claude
 
 - name: user-scope
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude, codex]
   steps:
-    - weft: install plugin --scope user --all --target claude,codex --json
-    - weft: uninstall --scope user
+    - mochila: install plugin --scope user --all --target claude,codex --json
+    - mochila: uninstall --scope user
 
 - name: only
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: install plugin --all --target claude --only code-review
-    - weft: install plugin --all --target claude --only nope
+    - mochila: install plugin --all --target claude --only code-review
+    - mochila: install plugin --all --target claude --only nope
 
 - name: managed
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: install plugin --all --target claude --managed com.other
-    - weft: install plugin --all --target claude --managed com.other,com.acme
+    - mochila: install plugin --all --target claude --managed com.other
+    - mochila: install plugin --all --target claude --managed com.other,com.acme
 
 - name: all-kinds
   fixtures: { work/plugin: fixtures/all-kinds }
   steps:
-    - weft: install plugin --all --target claude,codex,cursor,copilot,opencode
+    - mochila: install plugin --all --target claude,codex,cursor,copilot,opencode
 
 - name: secrets
   fixtures: { work/dots: golden/fixtures/dots }
   env: { WEATHER_API_KEY: sk-not-a-real-key }
   steps:
-    - weft: install dots --all --target claude
+    - mochila: install dots --all --target claude
 
 - name: secrets-keep-ignored-files
   fixtures: { work/dots: golden/fixtures/dots }
-  files: { work/.weft/.gitignore: "backup/\napplied.local.json\n" }
+  files: { work/.mochila/.gitignore: "backup/\napplied.local.json\n" }
   env: { WEATHER_API_KEY: sk-not-a-real-key }
   steps:
-    - weft: install dots --all --target claude
+    - mochila: install dots --all --target claude
 
 - name: secrets-missing
   fixtures: { work/dots: golden/fixtures/dots }
   steps:
-    - weft: install dots --all --target claude
+    - mochila: install dots --all --target claude
 
 - name: marketplace
   fixtures: { work/mkt: fixtures/sample-marketplace }
   harnesses: [claude]
   steps:
-    - weft: install mkt --all --target claude,codex
-    - weft: uninstall --plugin weather-tools
-    - weft: uninstall
+    - mochila: install mkt --all --target claude,codex
+    - mochila: uninstall --plugin weather-tools
+    - mochila: uninstall
 
 - name: two-plugins-one-lock
   fixtures:
     work/a: fixtures/sample-plugin
     work/b: fixtures/all-kinds
   steps:
-    - weft: install a --all --target claude
-    - weft: install b --all --target claude
-    - weft: uninstall --plugin com.acme/sample-plugin
-    - weft: uninstall --plugin nope
+    - mochila: install a --all --target claude
+    - mochila: install b --all --target claude
+    - mochila: uninstall --plugin com.acme/sample-plugin
+    - mochila: uninstall --plugin nope
 
 - name: update
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude, codex]
   steps:
-    - weft: install plugin --all --target claude,codex
-    - weft: update plugin
+    - mochila: install plugin --all --target claude,codex
+    - mochila: update plugin
     - sh: printf '\nAlso check error handling.\n' >> plugin/skills/code-review/SKILL.md
-    - weft: update plugin
-    - weft: update plugin --target claude --json
+    - mochila: update plugin
+    - mochila: update plugin --target claude --json
 
 - name: uninstall-without-lock
   steps:
-    - weft: uninstall
+    - mochila: uninstall
 
 - name: install-into-cwd
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
     - sh: mkdir proj
-    - weft: install plugin --all --target claude --cwd proj
+    - mochila: install plugin --all --target claude --cwd proj
 
 - name: remote-file-url
   fixtures: { work/src: fixtures/sample-plugin }
   git: [work/src]
   steps:
-    - weft: install file://<SB>/work/src --all --target claude
+    - mochila: install file://<SB>/work/src --all --target claude
 
 - name: user-every-harness
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude, codex, copilot, cursor-agent, opencode]
   steps:
-    - weft: install plugin --scope user --target claude,codex,copilot,cursor,opencode
-    - weft: uninstall --scope user
+    - mochila: install plugin --scope user --target claude,codex,copilot,cursor,opencode
+    - mochila: uninstall --scope user
 
 - name: update-user
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude, codex]
   steps:
-    - weft: install plugin --scope user --target claude,codex
+    - mochila: install plugin --scope user --target claude,codex
     - sh: printf '\nAlso check error handling.\n' >> plugin/skills/code-review/SKILL.md
-    - weft: update plugin --scope user
-    - sh: "grep -v 'mcp/weather' plugin/weft.yaml > weft.yaml.new && mv weft.yaml.new plugin/weft.yaml"
-    - weft: update plugin --scope user
+    - mochila: update plugin --scope user
+    - sh: "grep -v 'mcp/weather' plugin/mochila.yaml > mochila.yaml.new && mv mochila.yaml.new plugin/mochila.yaml"
+    - mochila: update plugin --scope user
 
 - name: harness-command-fails
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude]
   env: { FAKE_EXIT: "1" }
   steps:
-    - weft: install plugin --target claude
+    - mochila: install plugin --target claude
 
 - name: reinstall-one-target
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [claude, codex]
   steps:
-    - weft: install plugin --scope user --target claude,codex
-    - weft: install plugin --scope user --target codex
-    - weft: uninstall --scope user
+    - mochila: install plugin --scope user --target claude,codex
+    - mochila: install plugin --scope user --target codex
+    - mochila: uninstall --scope user
 
 - name: reinstall-copilot
   fixtures: { work/plugin: fixtures/sample-plugin }
   harnesses: [copilot]
   steps:
-    - weft: install plugin --scope user --target copilot
-    - weft: install plugin --scope user --target copilot
+    - mochila: install plugin --scope user --target copilot
+    - mochila: install plugin --scope user --target copilot
 
 - name: marketplace-entry-fails
   fixtures: { work/mkt: fixtures/sample-marketplace }
   harnesses: [claude]
   steps:
-    - sh: "echo 'name: weather-tools' > mkt/plugins/weather-tools/weft.yaml"
-    - weft: install mkt --target claude
-    - weft: uninstall
+    - sh: "echo 'name: weather-tools' > mkt/plugins/weather-tools/mochila.yaml"
+    - mochila: install mkt --target claude
+    - mochila: uninstall

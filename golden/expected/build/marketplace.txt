@@ -1,9 +1,9 @@
 # build/marketplace
 
-$ weft build mkt --no-harness-check
+$ mochila build mkt --no-harness-check
 exit 0
 -- stdout
-| Built marketplace acme-tools (2 plugins) -> .weft-out/
+| Built marketplace acme-tools (2 plugins) -> .mochila-out/
 |   claude: 5 files
 |   codex: 7 files
 |   cursor: 5 files
@@ -14,7 +14,7 @@ exit 0
 |   gemini: 1 files
 |   amp: 1 files
 |   aider: 1 files
-+ work/.weft-out/aider/skills/lint/SKILL.md
++ work/.mochila-out/aider/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -22,7 +22,7 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/amp/skills/lint/SKILL.md
++ work/.mochila-out/amp/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -30,7 +30,21 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/antigravity/plugins/code-tools/.antigravity-plugin/plugin.json
++ work/.mochila-out/antigravity/mochila-marketplace.json
+| {
+|   "name": "acme-tools",
+|   "plugins": [
+|     {
+|       "name": "code-tools",
+|       "source": "./plugins/code-tools"
+|     },
+|     {
+|       "name": "weather-tools",
+|       "source": "./plugins/weather-tools"
+|     }
+|   ]
+| }
++ work/.mochila-out/antigravity/plugins/code-tools/.antigravity-plugin/plugin.json
 | {
 |   "name": "code-tools",
 |   "version": "1.0.0",
@@ -39,7 +53,7 @@ exit 0
 |     "name": "Acme Tools"
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/code-tools/skills/lint/SKILL.md
++ work/.mochila-out/antigravity/plugins/code-tools/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -47,7 +61,7 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/antigravity/plugins/weather-tools/.antigravity-plugin/plugin.json
++ work/.mochila-out/antigravity/plugins/weather-tools/.antigravity-plugin/plugin.json
 | {
 |   "name": "weather-tools",
 |   "version": "0.2.0",
@@ -56,7 +70,7 @@ exit 0
 |     "name": "Acme Tools"
 |   }
 | }
-+ work/.weft-out/antigravity/plugins/weather-tools/mcp/weather/server.json
++ work/.mochila-out/antigravity/plugins/weather-tools/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -71,7 +85,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/antigravity/plugins/weather-tools/mcp_config.json
++ work/.mochila-out/antigravity/plugins/weather-tools/mcp_config.json
 | {
 |   "mcpServers": {
 |     "weather": {
@@ -83,21 +97,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/antigravity/weft-marketplace.json
-| {
-|   "name": "acme-tools",
-|   "plugins": [
-|     {
-|       "name": "code-tools",
-|       "source": "./plugins/code-tools"
-|     },
-|     {
-|       "name": "weather-tools",
-|       "source": "./plugins/weather-tools"
-|     }
-|   ]
-| }
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "acme-tools",
 |   "owner": {
@@ -125,7 +125,7 @@ exit 0
 |   ],
 |   "description": "Acme's internal marketplace -- code and weather tooling for every harness."
 | }
-+ work/.weft-out/claude/plugins/code-tools/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/code-tools/.claude-plugin/plugin.json
 | {
 |   "name": "code-tools",
 |   "version": "1.0.0",
@@ -134,7 +134,7 @@ exit 0
 |   },
 |   "description": "Linting and review helpers."
 | }
-+ work/.weft-out/claude/plugins/code-tools/skills/lint/SKILL.md
++ work/.mochila-out/claude/plugins/code-tools/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -142,7 +142,7 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/claude/plugins/weather-tools/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/weather-tools/.claude-plugin/plugin.json
 | {
 |   "name": "weather-tools",
 |   "version": "0.2.0",
@@ -160,7 +160,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/claude/plugins/weather-tools/mcp/weather/server.json
++ work/.mochila-out/claude/plugins/weather-tools/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -175,7 +175,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "acme-tools",
 |   "interface": {
@@ -208,7 +208,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/code-tools/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/code-tools/.codex-plugin/plugin.json
 | {
 |   "name": "code-tools",
 |   "version": "1.0.0",
@@ -222,7 +222,7 @@ exit 0
 |     "shortDescription": "Linting and review helpers."
 |   }
 | }
-+ work/.weft-out/codex/plugins/code-tools/skills/lint/SKILL.md
++ work/.mochila-out/codex/plugins/code-tools/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -230,7 +230,7 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/codex/plugins/code-tools/skills/lint/agents/openai.yaml
++ work/.mochila-out/codex/plugins/code-tools/skills/lint/agents/openai.yaml
 | interface:
 |   display_name: "lint"
 |   short_description: "Lint a file and report style and correctness issues with concrete fixes."
@@ -238,7 +238,7 @@ exit 0
 |   allow_implicit_invocation: true
 | dependencies:
 |   tools: []
-+ work/.weft-out/codex/plugins/weather-tools/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/weather-tools/.codex-plugin/plugin.json
 | {
 |   "name": "weather-tools",
 |   "version": "0.2.0",
@@ -252,7 +252,7 @@ exit 0
 |     "shortDescription": "Weather lookup tooling."
 |   }
 | }
-+ work/.weft-out/codex/plugins/weather-tools/.mcp.json
++ work/.mochila-out/codex/plugins/weather-tools/.mcp.json
 | {
 |   "mcpServers": {
 |     "weather": {
@@ -264,7 +264,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/codex/plugins/weather-tools/mcp/weather/server.json
++ work/.mochila-out/codex/plugins/weather-tools/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -279,7 +279,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/.github/plugin/marketplace.json
++ work/.mochila-out/copilot/.github/plugin/marketplace.json
 | {
 |   "name": "acme-tools",
 |   "owner": {
@@ -309,7 +309,7 @@ exit 0
 |     "description": "Acme's internal marketplace -- code and weather tooling for every harness."
 |   }
 | }
-+ work/.weft-out/copilot/plugins/code-tools/plugin.json
++ work/.mochila-out/copilot/plugins/code-tools/plugin.json
 | {
 |   "name": "code-tools",
 |   "version": "1.0.0",
@@ -318,7 +318,7 @@ exit 0
 |   },
 |   "description": "Linting and review helpers."
 | }
-+ work/.weft-out/copilot/plugins/code-tools/skills/lint/SKILL.md
++ work/.mochila-out/copilot/plugins/code-tools/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -326,7 +326,7 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/copilot/plugins/weather-tools/mcp/weather/server.json
++ work/.mochila-out/copilot/plugins/weather-tools/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -341,7 +341,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/copilot/plugins/weather-tools/plugin.json
++ work/.mochila-out/copilot/plugins/weather-tools/plugin.json
 | {
 |   "name": "weather-tools",
 |   "version": "0.2.0",
@@ -363,7 +363,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/.cursor-plugin/marketplace.json
++ work/.mochila-out/cursor/.cursor-plugin/marketplace.json
 | {
 |   "name": "acme-tools",
 |   "owner": {
@@ -393,7 +393,7 @@ exit 0
 |     "description": "Acme's internal marketplace -- code and weather tooling for every harness."
 |   }
 | }
-+ work/.weft-out/cursor/plugins/code-tools/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/code-tools/.cursor-plugin/plugin.json
 | {
 |   "name": "code-tools",
 |   "version": "1.0.0",
@@ -402,7 +402,7 @@ exit 0
 |   },
 |   "description": "Linting and review helpers."
 | }
-+ work/.weft-out/cursor/plugins/code-tools/skills/lint/SKILL.md
++ work/.mochila-out/cursor/plugins/code-tools/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -410,7 +410,7 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/cursor/plugins/weather-tools/.cursor-plugin/plugin.json
++ work/.mochila-out/cursor/plugins/weather-tools/.cursor-plugin/plugin.json
 | {
 |   "name": "weather-tools",
 |   "version": "0.2.0",
@@ -428,7 +428,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft-out/cursor/plugins/weather-tools/mcp/weather/server.json
++ work/.mochila-out/cursor/plugins/weather-tools/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -443,7 +443,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/gemini/skills/lint/SKILL.md
++ work/.mochila-out/gemini/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.
@@ -451,44 +451,7 @@ exit 0
 |
 | When asked to lint, read the file, list issues with `file:line` references, and
 | propose the minimal fix for each.
-+ work/.weft-out/opencode/plugins/code-tools/skills/lint/SKILL.md
-| ---
-| name: lint
-| description: Lint a file and report style and correctness issues with concrete fixes.
-| ---
-|
-| When asked to lint, read the file, list issues with `file:line` references, and
-| propose the minimal fix for each.
-+ work/.weft-out/opencode/plugins/weather-tools/mcp/weather/server.json
-| {
-|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-|   "name": "com.acme/weather",
-|   "description": "Weather lookup MCP server: current conditions and forecasts.",
-|   "version": "1.0.0",
-|   "packages": [
-|     {
-|       "registryType": "npm",
-|       "identifier": "@acme/weather-mcp",
-|       "version": "1.0.0",
-|       "transport": { "type": "stdio" }
-|     }
-|   ]
-| }
-+ work/.weft-out/opencode/plugins/weather-tools/opencode.json
-| {
-|   "mcp": {
-|     "weather": {
-|       "type": "local",
-|       "command": [
-|         "npx",
-|         "-y",
-|         "@acme/weather-mcp@1.0.0"
-|       ],
-|       "enabled": true
-|     }
-|   }
-| }
-+ work/.weft-out/opencode/weft-marketplace.json
++ work/.mochila-out/opencode/mochila-marketplace.json
 | {
 |   "name": "acme-tools",
 |   "owner": {
@@ -517,7 +480,44 @@ exit 0
 |   ],
 |   "description": "Acme's internal marketplace -- code and weather tooling for every harness."
 | }
-+ work/.weft-out/zed/skills/lint/SKILL.md
++ work/.mochila-out/opencode/plugins/code-tools/skills/lint/SKILL.md
+| ---
+| name: lint
+| description: Lint a file and report style and correctness issues with concrete fixes.
+| ---
+|
+| When asked to lint, read the file, list issues with `file:line` references, and
+| propose the minimal fix for each.
++ work/.mochila-out/opencode/plugins/weather-tools/mcp/weather/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.acme/weather",
+|   "description": "Weather lookup MCP server: current conditions and forecasts.",
+|   "version": "1.0.0",
+|   "packages": [
+|     {
+|       "registryType": "npm",
+|       "identifier": "@acme/weather-mcp",
+|       "version": "1.0.0",
+|       "transport": { "type": "stdio" }
+|     }
+|   ]
+| }
++ work/.mochila-out/opencode/plugins/weather-tools/opencode.json
+| {
+|   "mcp": {
+|     "weather": {
+|       "type": "local",
+|       "command": [
+|         "npx",
+|         "-y",
+|         "@acme/weather-mcp@1.0.0"
+|       ],
+|       "enabled": true
+|     }
+|   }
+| }
++ work/.mochila-out/zed/skills/lint/SKILL.md
 | ---
 | name: lint
 | description: Lint a file and report style and correctness issues with concrete fixes.

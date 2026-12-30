@@ -4,7 +4,7 @@
 #
 # Usage: render-formula.sh <version> <base-url> <dist-dir>
 #   base-url: where the tarballs are downloadable, e.g.
-#     https://github.com/michaelfromyeg/weft/releases/download/v2.0.0
+#     https://github.com/michaelfromyeg/mochila/releases/download/v2.0.0
 set -euo pipefail
 
 if [ "$#" -ne 3 ]; then
@@ -15,10 +15,10 @@ fi
 version="$1"
 base_url="${2%/}"
 dist_dir="$3"
-template="$(dirname "$0")/weft.rb.template"
+template="$(dirname "$0")/mochila.rb.template"
 
 sha256_of() {
-  local file="$dist_dir/weft-$version-$1.tar.gz"
+  local file="$dist_dir/mochila-$version-$1.tar.gz"
   if [ ! -f "$file" ]; then
     echo "missing $file" >&2
     exit 1

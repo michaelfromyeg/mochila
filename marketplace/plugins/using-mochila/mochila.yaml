@@ -1,0 +1,10 @@
+name: using-mochila
+version: 0.1.0
+owner:
+  name: Mochila
+  namespace: io.github.michaelfromyeg
+description: How to author a capability once and compile it to every coding-agent harness with Mochila.
+license: MIT
+components:
+  - skill: skills/using-mochila
+    evals: evals/using-mochila.cases.yaml

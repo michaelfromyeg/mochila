@@ -1,12 +1,12 @@
 # index/index
 
-$ weft index a b --out index.json
+$ mochila index a b --out index.json
 exit 0
 -- stdout
 | Wrote index (2 plugins) -> index.json
 + work/index.json
 | {
-|   "schema": "weft.index/1",
+|   "schema": "mochila.index/1",
 |   "plugins": [
 |     {
 |       "id": "com.acme/sample-plugin",
@@ -41,13 +41,13 @@ exit 0
 |   ]
 | }
 
-$ weft index a --json
+$ mochila index a --json
 exit 0
 -- stdout
 | {"plugins":1,"federated":0,"out":"index.json"}
 ~ work/index.json
 | {
-|   "schema": "weft.index/1",
+|   "schema": "mochila.index/1",
 |   "plugins": [
 |     {
 |       "id": "com.acme/sample-plugin",

@@ -1,6 +1,6 @@
 # marketplace/command-fails
 
-$ weft marketplace add acme/tools --target claude
+$ mochila marketplace add acme/tools --target claude
 exit 1
 -- stdout
 | Registering marketplace acme/tools:

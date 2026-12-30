@@ -1,6 +1,6 @@
 # build/marketplace-entry-without-a-plugin
 
-$ weft build mkt --no-harness-check
+$ mochila build mkt --no-harness-check
 exit 1
 -- stderr
 |

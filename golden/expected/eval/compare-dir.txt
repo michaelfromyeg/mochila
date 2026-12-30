@@ -1,6 +1,6 @@
 # eval/compare-dir
 
-$ weft eval p --compare old
+$ mochila eval p --compare old
 exit 0
 -- stdout
 |
@@ -51,7 +51,7 @@ exit 0
 | copilot -p Review the change. --output-format json --allow-all --plugin-dir <SB>/tmp/<TMP>/build/copilot/plugins/sample-plugin
 | copilot -p Again. --output-format json --allow-all --plugin-dir <SB>/tmp/<TMP>/build/copilot/plugins/sample-plugin
 
-$ weft eval p --compare old --json
+$ mochila eval p --compare old --json
 exit 0
 -- stdout
 | {"component":"code-review","ref":"old","reports":[{"harness":"claude","cases":[{"name":"reviews","prompt":"Review the change.","before":"  Same answer either way.  ","after":"  Same answer either way.  "},{"name":"second","prompt":"Again.","before":"  Same answer either way.  ","after":"  Same answer either way.  "}]},{"harness":"copilot","cases":[{"name":"reviews","prompt":"Review the change.","before":"Old instructions: skim the diff.","after":"New instructions: read every line."},{"name":"second","prompt":"Again.","before":"Old instructions: skim the diff.","after":"New instructions: read every line."}]}]}
@@ -73,13 +73,13 @@ exit 0
 | copilot -p Review the change. --output-format json --allow-all --plugin-dir <SB>/tmp/<TMP>/build/copilot/plugins/sample-plugin
 | copilot -p Again. --output-format json --allow-all --plugin-dir <SB>/tmp/<TMP>/build/copilot/plugins/sample-plugin
 
-$ weft eval p --compare old --harness zed
+$ mochila eval p --compare old --harness zed
 exit 0
 -- stdout
 |
 | code-review: no runnable harness to compare (all UNTESTED).
 
-$ weft eval p --compare nowhere
+$ mochila eval p --compare nowhere
 exit 1
 -- stderr
 |

@@ -1,6 +1,6 @@
 # apply/mcp-server-in-the-plugin
 
-$ weft apply p --target claude,codex,opencode
+$ mochila apply p --target claude,codex,opencode
 exit 0
 -- stdout
 |   set    ~/.claude.json mcpServers.vault
@@ -45,7 +45,7 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -122,7 +122,7 @@ exit 0
 |   }
 | }
 
-$ weft apply p --scope project --target claude,codex,opencode
+$ mochila apply p --scope project --target claude,codex,opencode
 exit 0
 -- stdout
 |   set    .mcp.json mcpServers.vault
@@ -151,7 +151,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/.weft/applied.json
++ work/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

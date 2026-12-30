@@ -3,7 +3,7 @@
 $ sh: mkdir -p .claude && ln -s ../.agents/skills .claude/skills
 + work/repo/.claude/skills -> ../.agents/skills
 
-$ weft apply --scope project --target claude
+$ mochila apply --scope project --target claude
 exit 0
 -- stdout
 |   write  CLAUDE.md
@@ -71,7 +71,7 @@ exit 0
 |     }
 |   }
 | }
-+ work/repo/.weft/applied.json
++ work/repo/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {

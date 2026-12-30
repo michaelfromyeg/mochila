@@ -1,35 +1,35 @@
 - name: version
   steps:
-    - weft: --version
+    - mochila: --version
 
 - name: init
   steps:
-    - weft: init my-plugin --name "My Plugin" --namespace com.test
-    - weft: validate my-plugin
-    - weft: init my-plugin --name "My Plugin" --namespace com.test
+    - mochila: init my-plugin --name "My Plugin" --namespace com.test
+    - mochila: validate my-plugin
+    - mochila: init my-plugin --name "My Plugin" --namespace com.test
 
 - name: init-defaults
   steps:
-    - weft: init
+    - mochila: init
 
 - name: validate-sample
   fixtures: { work/plugin: fixtures/sample-plugin }
   steps:
-    - weft: validate plugin
-    - weft: validate plugin --json
+    - mochila: validate plugin
+    - mochila: validate plugin --json
 
 - name: validate-all-kinds
   fixtures: { work/plugin: fixtures/all-kinds }
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-missing-manifest
   steps:
-    - weft: validate .
+    - mochila: validate .
 
 - name: validate-schema-errors
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: Not_Kebab
       version: 1.10
       owner: { name: Me, namespace: acme }
@@ -43,33 +43,33 @@
           target: nowhere
           kind: script
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-norway
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: norway
       version: "1.0.0"
       owner: { name: no, namespace: com.no }
       description: on
       components: []
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-duplicate-keys
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: dup
       name: dup2
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
       components: []
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-json5
   files:
-    work/plugin/weft.json5: |
+    work/plugin/mochila.json5: |
       // a JSON5 manifest
       {
         name: 'json-five',
@@ -84,11 +84,11 @@
       ---
       Say hello.
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-missing-files
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: broken
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -101,11 +101,11 @@
         - instructions: NOPE.md
         - settings: nope.yaml
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-bad-components
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: bad
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -141,11 +141,11 @@
         mode: yolo
         allow: [{ shell: "rm -rf / && echo" }]
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-collisions
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: collide
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -172,22 +172,22 @@
       ---
       Review.
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-min-version
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: future
       version: "1.0.0"
-      weft_min_version: "99.0.0"
+      mochila_min_version: "99.0.0"
       owner: { name: Me, namespace: com.me }
       components: []
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin
 
 - name: validate-mcp-args-not-a-list
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: p
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -196,12 +196,12 @@
     work/plugin/mcp/node/server.json: |
       { "name": "com.me/node", "description": "Runs a local Node MCP server for tests.", "command": "node", "args": "server.js" }
   steps:
-    - weft: validate plugin
-    - weft: build plugin --target opencode --no-harness-check
+    - mochila: validate plugin
+    - mochila: build plugin --target opencode --no-harness-check
 
 - name: validate-native-unknown-harness
   files:
-    work/plugin/weft.yaml: |
+    work/plugin/mochila.yaml: |
       name: p
       version: "1.0.0"
       owner: { name: Me, namespace: com.me }
@@ -209,4 +209,4 @@
       native:
         cladue: { homepage: https://example.com }
   steps:
-    - weft: validate plugin
+    - mochila: validate plugin

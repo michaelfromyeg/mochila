@@ -1,11 +1,11 @@
 # import/claude-hooks
 
-$ weft import native --out imported --namespace com.me
+$ mochila import native --out imported --namespace com.me
 exit 0
 -- stdout
-| Imported plugin "guarded" -> imported/weft.yaml
+| Imported plugin "guarded" -> imported/mochila.yaml
 |   3 component file(s)
-|   next: weft build imported
+|   next: mochila build imported
 -- stderr
 | ! a prompt hook on UserPromptSubmit isn't a command hook; skipped
 + work/imported/hooks/guard.sh (executable)
@@ -47,10 +47,7 @@ exit 0
 |     ]
 |   }
 | }
-+ work/imported/scripts/notify.sh (executable)
-| #!/bin/sh
-| echo done
-+ work/imported/weft.yaml
++ work/imported/mochila.yaml
 | name: guarded
 | version: 1.0.0
 | owner:
@@ -61,13 +58,16 @@ exit 0
 |   - hook: hooks/hooks.json
 |   - hook: hooks/guard.sh
 |   - hook: scripts
++ work/imported/scripts/notify.sh (executable)
+| #!/bin/sh
+| echo done
 
-$ weft build imported --target claude --no-harness-check
+$ mochila build imported --target claude --no-harness-check
 exit 0
 -- stdout
-| Built com.me/guarded -> .weft-out/
-|   claude: 5 files (catalog at .weft-out/claude)
-+ work/.weft-out/claude/.claude-plugin/marketplace.json
+| Built com.me/guarded -> .mochila-out/
+|   claude: 5 files (catalog at .mochila-out/claude)
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
 | {
 |   "name": "guarded",
 |   "owner": {
@@ -83,7 +83,7 @@ exit 0
 |   ],
 |   "description": "A Claude plugin with hooks in every form the plugin format allows."
 | }
-+ work/.weft-out/claude/plugins/guarded/.claude-plugin/plugin.json
++ work/.mochila-out/claude/plugins/guarded/.claude-plugin/plugin.json
 | {
 |   "name": "guarded",
 |   "version": "1.0.0",
@@ -92,10 +92,10 @@ exit 0
 |   },
 |   "description": "A Claude plugin with hooks in every form the plugin format allows."
 | }
-+ work/.weft-out/claude/plugins/guarded/hooks/guard.sh (executable)
++ work/.mochila-out/claude/plugins/guarded/hooks/guard.sh (executable)
 | #!/bin/sh
 | exit 0
-+ work/.weft-out/claude/plugins/guarded/hooks/hooks.json
++ work/.mochila-out/claude/plugins/guarded/hooks/hooks.json
 | {
 |   "hooks": {
 |     "PreToolUse": [
@@ -131,6 +131,6 @@ exit 0
 |     ]
 |   }
 | }
-+ work/.weft-out/claude/plugins/guarded/scripts/notify.sh (executable)
++ work/.mochila-out/claude/plugins/guarded/scripts/notify.sh (executable)
 | #!/bin/sh
 | echo done

@@ -2,13 +2,13 @@
 
 $ sh: mkdir empty
 
-$ weft import empty
+$ mochila import empty
 exit 1
 -- stderr
 |
 | no claude plugin or marketplace found in empty
 
-$ weft import empty --from nowhere
+$ mochila import empty --from nowhere
 exit 1
 -- stderr
 | unknown source harness "nowhere"

@@ -1,11 +1,11 @@
 # build/codex-own-skill-sidecar
 
-$ weft build plugin --target codex --no-harness-check
+$ mochila build plugin --target codex --no-harness-check
 exit 0
 -- stdout
-| Built com.me/own-sidecar -> .weft-out/
-|   codex: 4 files (catalog at .weft-out/codex)
-+ work/.weft-out/codex/.agents/plugins/marketplace.json
+| Built com.me/own-sidecar -> .mochila-out/
+|   codex: 4 files (catalog at .mochila-out/codex)
++ work/.mochila-out/codex/.agents/plugins/marketplace.json
 | {
 |   "name": "own-sidecar",
 |   "interface": {
@@ -26,7 +26,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/.weft-out/codex/plugins/own-sidecar/.codex-plugin/plugin.json
++ work/.mochila-out/codex/plugins/own-sidecar/.codex-plugin/plugin.json
 | {
 |   "name": "own-sidecar",
 |   "version": "1.0.0",
@@ -38,19 +38,19 @@ exit 0
 |     "displayName": "own-sidecar"
 |   }
 | }
-+ work/.weft-out/codex/plugins/own-sidecar/skills/tuned/SKILL.md
++ work/.mochila-out/codex/plugins/own-sidecar/skills/tuned/SKILL.md
 | ---
 | name: tuned
 | description: A skill that ships its own Codex interface sidecar.
 | ---
 | Tuned.
-+ work/.weft-out/codex/plugins/own-sidecar/skills/tuned/agents/openai.yaml
++ work/.mochila-out/codex/plugins/own-sidecar/skills/tuned/agents/openai.yaml
 | interface:
 |   display_name: "Tuned by hand"
 | policy:
 |   allow_implicit_invocation: false
 
-$ weft build mkt --target codex --out mkt-out --no-harness-check
+$ mochila build mkt --target codex --out mkt-out --no-harness-check
 exit 0
 -- stdout
 | Built marketplace mkt (1 plugins) -> mkt-out/

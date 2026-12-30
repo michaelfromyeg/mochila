@@ -1,6 +1,6 @@
 # eval/output-schema
 
-$ weft eval p
+$ mochila eval p
 exit 1
 -- stdout
 |
@@ -12,13 +12,13 @@ exit 1
 + home/.fake-harness.log
 | claude -p Report the bugs as JSON. --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools Read,Edit,Write,Bash,Grep,Glob,WebFetch,Skill,Task --plugin-dir <SB>/tmp/<TMP>/build/claude/plugins/sample-plugin
 
-$ weft eval missing
+$ mochila eval missing
 exit 1
 -- stderr
 |
 | invalid evals "evals/code-review.cases.yaml": case "reports": jsonSchema could not be read (ENOENT: no such file or directory, open 'missing/evals/nowhere.schema.json')
 
-$ weft eval invalid
+$ mochila eval invalid
 exit 1
 -- stderr
 |

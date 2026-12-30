@@ -1,7 +1,7 @@
 # apply/two-sources-conflict
 
-$ sh: sed -i.bak 's/^name: dots/name: other/' other/weft.yaml && rm other/weft.yaml.bak
-~ work/other/weft.yaml
+$ sh: sed -i.bak 's/^name: dots/name: other/' other/mochila.yaml && rm other/mochila.yaml.bak
+~ work/other/mochila.yaml
 | name: other
 | version: "1.0.0"
 | owner: { name: Me, namespace: com.me }
@@ -20,7 +20,7 @@ $ sh: sed -i.bak 's/^name: dots/name: other/' other/weft.yaml && rm other/weft.y
 |   - hook: hooks/agent-env.json
 |   - settings: settings.yaml
 
-$ weft apply dots --target claude
+$ mochila apply dots --target claude
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -158,7 +158,7 @@ exit 0
 + home/.claude/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -501,7 +501,7 @@ exit 0
 |   }
 | }
 
-$ weft apply other --target claude
+$ mochila apply other --target claude
 exit 1
 -- stderr
 |

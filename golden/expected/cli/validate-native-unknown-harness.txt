@@ -1,6 +1,6 @@
 # cli/validate-native-unknown-harness
 
-$ weft validate plugin
+$ mochila validate plugin
 exit 1
 -- stderr
 |

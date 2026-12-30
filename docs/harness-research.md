@@ -54,7 +54,7 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
   is loaded by default; `plugin.json`'s `hooks` field (a `./` path to a hooks file, an
   inline event map, or an array of either) merges into it. A hooks file wraps the event
   map in a top-level `"hooks"` key; an inline value is the event map itself. Hook
-  commands reach plugin files through `${CLAUDE_PLUGIN_ROOT}`. `weft import` reads all
+  commands reach plugin files through `${CLAUDE_PLUGIN_ROOT}`. `mochila import` reads all
   of these and writes one `hooks/hooks.json`.
 - Marketplace `metadata.pluginRoot` (code.claude.com/docs/en/plugins/marketplace-reference):
   "Directory that bare plugin source names resolve under". A bare name is a single
@@ -85,7 +85,7 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
   - Verified locally: a `url` source whose repository root has no plugin.json and no
     component directories (crowdsec-skill, whose root holds a marketplace) installs with
     no components; Claude Code doesn't follow the repository's own marketplace.
-  - Other plugin features weft has no component for: `lspServers`/`.lsp.json`,
+  - Other plugin features mochila has no component for: `lspServers`/`.lsp.json`,
     `outputStyles`, `workflows`, `experimental.themes`/`monitors`, `channels`, `bin/`.
 
 ## OpenAI Codex (`codex`) — confidence: high
@@ -116,11 +116,11 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
   Plugin-scoped MCP lives in a sibling `.mcp.json`: the wrapped `{"mcpServers":{...}}` form
   (camelCase; the only form 0.121 and 0.122 parse), or since 0.123 a bare
   `{<name>:{command,args,env|url}}` map (codex-mcp/src/plugin_config.rs). Not a
-  plugin-local config.toml. weft writes the wrapped form. Skills at
+  plugin-local config.toml. mochila writes the wrapped form. Skills at
   `<plugin>/skills/<skill>/SKILL.md`. A plugin's servers take the same keys as
   config.toml's (`http_headers` included), stdio or streamable HTTP, no SSE. Codex
   expands neither `${CLAUDE_PLUGIN_ROOT}` nor `${PLUGIN_ROOT}` in them, but resolves a
-  relative `cwd` against the installed plugin, so weft writes a server in the plugin with
+  relative `cwd` against the installed plugin, so mochila writes a server in the plugin with
   `./` paths and `"cwd": "."` (checked with `codex exec` 0.180: `python3
   ./mcp/vault/server.py` and a relative command, `./bin/srv`, both start).
 - Marketplace (v0.121): catalog at `.agents/plugins/marketplace.json` (repo) or
@@ -130,8 +130,8 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
   ref?, sha?}`, or `{source:"git-subdir", url, path, ref?, sha?}` (path resolves from the
   repo root and is REQUIRED for git-subdir: an entry without it is silently dropped,
   confirmed with `codex plugin list` on 0.174). 0.143 added `{source:"npm", package,
-  version?, registry?}` and a plain-string local path. `weft import --from codex` reads
-  all of these except an npm `registry` (weft fetches from the public registry only).
+  version?, registry?}` and a plain-string local path. `mochila import --from codex` reads
+  all of these except an npm `registry` (mochila fetches from the public registry only).
   `policy.installation`:
   AVAILABLE|INSTALLED_BY_DEFAULT|NOT_AVAILABLE; `policy.authentication`: ON_INSTALL|ON_USE;
   `category` required. Register a repo: `codex plugin marketplace add owner/repo` (or in-session
@@ -151,7 +151,7 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
   codex-rs/hooks/src/lib.rs, the same in 0.175 and 0.180).
 - Changes from 0.121 to 0.175 (Codex source at rust-v0.139.0 and rust-v0.175.0, and the
   release notes):
-  - Custom prompts (`~/.codex/prompts`) were removed in 0.118 (#16115); weft apply
+  - Custom prompts (`~/.codex/prompts`) were removed in 0.118 (#16115); mochila apply
     skips commands for Codex.
   - A plugin's `commands/*.md` become skills on install since 0.145 (#33411), unless a
     command has no frontmatter `description`, uses `$ARGUMENTS`/`$1`/`{{...}}`/`` !` ``/
@@ -161,7 +161,7 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
     (agent-roles/src/loader.rs, same at 0.139 and 0.175).
   - 0.146-0.147 added portable Agent Plugins: a root `plugin.json` with `$schema`, a
     `mcp.json`, and an `extensions["com.openai"]` overlay. `.codex-plugin/plugin.json`
-    remains supported. weft still emits `.codex-plugin/`.
+    remains supported. mochila still emits `.codex-plugin/`.
   - 0.169: `codex exec` leaves project config and MCP servers disabled in untrusted
     directories unless run with `--trust`.
 - Changes from 0.175 to 0.180 (source at both tags; 0.180.0 run against a mock model):
@@ -293,7 +293,7 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
 _Sources: official docs + live API per harness; full URLs in the workflow result
 `tasks/weyjbun3r.output`._
 
-## Project config for `weft apply` (Dec 2026)
+## Project config for `mochila apply` (Dec 2026)
 
 Verified for the Cursor `apply` adapter, nested instructions and linked sources.
 Local versions: Claude Code 2.1.332, Codex 0.174.0, pi 1.8.0, omp 19.4.2; Cursor from docs.
@@ -333,7 +333,7 @@ cursor.com/docs 308-redirects to https://docs.grok.com/build and `cursor-agent` 
   `.claude/CLAUDE.md` or CLAUDE.local.md exists at or above the working directory.
   Nested CLAUDE.md files load when Claude reads a file in that directory, and `@`
   imports resolve relative to the importing file (https://code.claude.com/docs/en/memory).
-  So with weft's root `CLAUDE.md` (`@AGENTS.md`), each nested AGENTS.md needs its own
+  So with mochila's root `CLAUDE.md` (`@AGENTS.md`), each nested AGENTS.md needs its own
   `CLAUDE.md` importing it.
 - Codex: one file per directory from the project root down to the working directory
   (AGENTS.override.md, then AGENTS.md), nothing below it, 32 KiB total
@@ -400,17 +400,17 @@ Verified for `settings` components. Local: Claude Code 2.1.332, Codex 0.174.0, p
 - Not apply targets yet, for later: Gemini CLI (`general.defaultApprovalMode`, YOLO
   CLI-only, workspace policies non-functional), Copilot CLI (`defaultPermissionMode`
   user-only, tool rules only as flags), OpenCode 2's native `permissions`
-  rule array (last match wins; weft writes the V1 `permission` object, which it converts).
+  rule array (last match wins; mochila writes the V1 `permission` object, which it converts).
 
 ## Installing plugins through each harness's CLI (verified 2026-12-08)
 
-`weft install` uses these behaviors; each was checked by hand in a sandboxed home.
+`mochila install` uses these behaviors; each was checked by hand in a sandboxed home.
 
 - Claude Code 2.1.332: `claude plugin marketplace add <dir> --scope user|project|local`
   and `claude plugin install <p>@<m> --scope ...` both succeed when repeated. A plugin
   from a local directory marketplace "loads in place", so edits take effect at the next
   session. At project scope Claude writes the marketplace's absolute path into
-  `.claude/settings.json`, so weft uses `--scope local` (`settings.local.json`).
+  `.claude/settings.json`, so mochila uses `--scope local` (`settings.local.json`).
   `claude plugin uninstall <p>@<m> --scope ...` and `marketplace remove <m>` undo it.
 - Codex 0.174, rechecked with 0.180: `codex plugin marketplace add <dir>` and `codex plugin add <p>@<m>`
   succeed when repeated. Codex copies the plugin to
@@ -426,12 +426,12 @@ Verified for `settings` components. Local: Claude Code 2.1.332, Codex 0.174.0, p
   registered fails with "already registered" (1.0.129).
 - Cursor (cursor-agent 2026.12.04): `agent plugin marketplace add <git URL> [--git-ref
   <ref>]` registers a marketplace at user scope (checked on a real account with a
-  weft-built marketplace pushed to a branch); it rejects a bare `owner/repo` ("Expected:
+  mochila-built marketplace pushed to a branch); it rejects a bare `owner/repo` ("Expected:
   github.com/owner/repo"). `marketplace update <name>` re-indexes and `marketplace
   remove <name>` removes it. There is no `plugin install`: plugins install from
-  `/plugins` in interactive mode. `weft marketplace` drives add and remove and prints
+  `/plugins` in interactive mode. `mochila marketplace` drives add and remove and prints
   the in-app step for install. Cursor loads a user's local plugins from
-  `~/.cursor/plugins/local/<plugin>/` (`loadUserLocalPlugins` in the bundled JS), so weft
+  `~/.cursor/plugins/local/<plugin>/` (`loadUserLocalPlugins` in the bundled JS), so mochila
   copies them there. There's no project-level plugin directory.
 
 ## OpenCode config (verified 2026-12-09, OpenCode 1.19.6)
@@ -453,7 +453,7 @@ against OpenCode 1.19.6:
 - Commands: `commands/<name>.md` (the legacy `command/` is still read), frontmatter
   `description`, `agent`, `model`, `subagent`; `$ARGUMENTS`, `$1`... and `` !`cmd` ``.
 - MCP: the docs now show `mcp.servers.<name>` with `disabled`; OpenCode 1.19.6 still
-  reads `mcp.<name>` with `enabled`, which weft writes. Local: `type: local`, `command`
+  reads `mcp.<name>` with `enabled`, which mochila writes. Local: `type: local`, `command`
   as the whole argv, `environment`; remote: `type: remote`, `url`, `headers`.
 - Instructions: `~/.config/opencode/AGENTS.md` and each `AGENTS.md` up from the
   workspace, with `CLAUDE.md` read where there's no `AGENTS.md`.
@@ -472,7 +472,7 @@ against OpenCode 1.19.6:
 ## OpenCode 2 (2.6.7, verified 2026-12-23)
 
 Run against a mock model, with source at v2.6.7
-(https://github.com/anomalyco/opencode/releases/tag/v2.6.7). `weft eval` on the probe
+(https://github.com/anomalyco/opencode/releases/tag/v2.6.7). `mochila eval` on the probe
 plugin also passes with 2.5.1, signed in. With no `model` in its config, 2.5.1 picks Google
 Vertex when `GOOGLE_CLOUD_PROJECT` is set, and fails if there are no Google credentials.
 
@@ -480,7 +480,7 @@ Vertex when `GOOGLE_CLOUD_PROJECT` is set, and fails if there are no Google cred
   `curl -fsSL https://opencode.ai/v2/install | bash` or
   `brew install anomalyco/tap/opencode-v2`. The old `opencode-ai` package stops at 1.19.6.
   The binary is still `opencode`; `--version` prints `opencode v2.6.7`.
-- What `weft apply` writes for OpenCode 1 loads as it is: OpenCode 2 converts V1's
+- What `mochila apply` writes for OpenCode 1 loads as it is: OpenCode 2 converts V1's
   `permission` and `mcp.<name>` (`enabled`) in memory. Its own forms are a `permissions`
   list and `mcp.servers.<name>` (`disabled`); when both name a server, the native one wins,
   and `mcp.servers` or `mcp.timeout` is a V1 server only when it has `type: local` or
@@ -508,14 +508,14 @@ Where a newer version behaved as the sections above say:
   install, uninstall and marketplace remove. `--plugin-dir` wasn't run again.
 - cursor-agent 2026.12.15: the bundled JS compared with 2026.12.04 is unchanged for the
   plugin loader, permissions, plugin-root variables, hook mapping and tool names, and
-  every flag weft uses is still in `--help`. Not run signed in.
+  every flag mochila uses is still in `--help`. Not run signed in.
 - Antigravity 1.6.3, signed out: `agy plugin validate --strict`, install, list and
   uninstall. `agy -p` and project plugins need a sign-in and weren't run.
-  Antigravity 1.6.6, signed in (2026-12-30): `weft eval fixtures/eval-probe` passes for the
+  Antigravity 1.6.6, signed in (2026-12-30): `mochila eval fixtures/eval-probe` passes for the
   skill, MCP server, hook, sub-agent and command.
 - pi 1.11.0: prompts, `.agents/skills` and `.pi/mcp.json` load; a project's files load only
   once the project is trusted (`--approve`).
-- omp 19.8.12: `omp config list` read every setting weft writes, and a `.omp/commands`
+- omp 19.8.12: `omp config list` read every setting mochila writes, and a `.omp/commands`
   file ran. omp also reads `.agents/skills`, at lower priority than `.omp/skills`, and drops
   identical copies.
 
@@ -527,7 +527,7 @@ logged-in CLIs, and nothing installed: Claude Code 2.1.332, Codex 0.175.0, curso
 
 - `--plugin-dir <dir>` loads a plugin for one session in Claude Code, cursor-agent and
   Copilot CLI: skills, MCP servers and hooks all ran. Codex has no equivalent.
-- OpenCode reads `OPENCODE_CONFIG_DIR` as an extra config directory: weft's OpenCode
+- OpenCode reads `OPENCODE_CONFIG_DIR` as an extra config directory: mochila's OpenCode
   output (`opencode.json` with an `mcp` block, `skills/`) loads from it.
 - Codex loads `.agents/skills` from an untrusted project. Its project MCP servers and
   hooks stay off unless the project is trusted, and `codex exec --trust` saves that trust
@@ -557,7 +557,7 @@ logged-in CLIs, and nothing installed: Claude Code 2.1.332, Codex 0.175.0, curso
 ## Antigravity plugins (agy 1.5.27, verified 2026-12-09)
 
 From antigravity.google/docs (build-plugins, plugins, marketplace, hooks, mcp,
-subagents), `agy plugin validate`, and `agy changelog`. weft's output is checked with
+subagents), `agy plugin validate`, and `agy changelog`. mochila's output is checked with
 `agy plugin validate --strict`.
 
 - Manifest `.antigravity-plugin/plugin.json` (or `.gemini-plugin/`, or `plugin.json` at
@@ -569,7 +569,7 @@ subagents), `agy plugin validate`, and `agy changelog`. weft's output is checked
   Antigravity's tool names), `rules/AGENTS.md` (always on), `hooks.json`,
   `mcp_config.json`.
 - No commands: `commands/` is never loaded. `agy plugin import` turns Claude Code's
-  commands into skills; weft does too, with `disable-model-invocation: true`.
+  commands into skills; mochila does too, with `disable-model-invocation: true`.
 - `hooks.json`: `{"<group>": {"PreToolUse": [{"matcher", "hooks": [...]}],
   "SessionStart": [handlers]}}`. Events: SessionStart, PreInvocation, PostInvocation,
   Stop, PreToolUse, PostToolUse. Commands run in the plugin's directory (`./x.sh`);
@@ -593,17 +593,17 @@ subagents), `agy plugin validate`, and `agy changelog`. weft's output is checked
   skills and hooks. An MCP command inside the plugin runs as
   `./<path>` with `cwd: ${PLUGIN_ROOT}`. Hooks run with `PWD` and `PLUGIN_ROOT` set to
   the plugin directory and no project variable; the project is `cwd` in the stdin JSON,
-  so weft exports it as `CLAUDE_PROJECT_DIR` for a hook that reads it.
+  so mochila exports it as `CLAUDE_PROJECT_DIR` for a hook that reads it.
 - A plugin's command skill runs as `/<plugin>:<name>` (agy 1.6.6). `agy -p "/<name>"` sends
   the model plain text: it may find and read the skill's file, or not. A skill that
-  `weft apply` puts in `.agents/skills` does run as `/<name>`.
+  `mochila apply` puts in `.agents/skills` does run as `/<name>`.
 - `agy -p --output-format stream-json`: `step_update` events (`state` ACTIVE/DONE,
   `step_type` tool | subagent | agent_response, `tool_name`; an MCP call is
   `call_mcp_tool` with `ServerName` and `ToolName`; a subagent is `invoke_subagent`),
   then a `result` event with `response`. The validator doesn't check that a command
   exists.
 
-## Antigravity config for `weft apply` (agy 1.6.3, Dec 2026)
+## Antigravity config for `mochila apply` (agy 1.6.3, Dec 2026)
 
 From antigravity.google/docs (skills, subagents, hooks, mcp, rules, workspace-trust) and
 the `agy-customizations` skill bundled with agy 1.6.3. The app, the IDE and the CLI share
@@ -630,16 +630,16 @@ these, except where noted.
 - A project's sub-agents, hooks and MCP servers load only once its folder is trusted
   (`trustedWorkspaces` in `~/.gemini/antigravity-cli/settings.json` for the CLI); its
   skills and rules always load.
-- Checked signed out with agy 1.6.3 on weft's output: `agy agents` lists the applied user
+- Checked signed out with agy 1.6.3 on mochila's output: `agy agents` lists the applied user
   sub-agent, and the project one once the folder is trusted; `cli.log` reports the trusted
   project's `hooks.json` as loaded; `agy mcp list` lists the user's servers; and
   `agy plugin validate` accepts the same files as a plugin.
 - Checked signed in with agy 1.6.3 (`agy -p --dangerously-skip-permissions`) on a project
-  `weft apply` wrote:
+  `mochila apply` wrote:
   - The model reads an applied skill when asked for what it holds, and calls the applied
     MCP server, which starts in the project root.
   - An applied `SessionStart` hook runs in `.agents/`, with `CLAUDE_PROJECT_DIR` set to the
-    project by weft's wrapper.
+    project by mochila's wrapper.
   - The hook and the MCP server loaded although the folder isn't in `trustedWorkspaces`.
   - A `PreToolUse` hook matching `run_command` that exits 2 doesn't stop the command. One
     that prints `{"decision": "deny", "reason": "..."}` and exits 0 does, and the model is

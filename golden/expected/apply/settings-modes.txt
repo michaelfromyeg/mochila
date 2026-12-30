@@ -1,6 +1,6 @@
 # apply/settings-modes
 
-$ weft apply p
+$ mochila apply p
 exit 0
 -- stdout
 |   write  ~/.codex/rules/modes.rules
@@ -56,7 +56,7 @@ exit 0
 | sandbox_mode = "danger-full-access"
 | model_reasoning_effort = "max"
 + home/.codex/rules/modes.rules
-| # Written by weft from com.me/modes.
+| # Written by mochila from com.me/modes.
 | prefix_rule(pattern = ["rm", "-rf"], decision = "forbidden")
 + home/.config/opencode/opencode.json
 | {
@@ -89,21 +89,7 @@ exit 0
 |     ]
 |   }
 | }
-+ home/.omp/agent/config.yml
-| tools:
-|   approvalMode: yolo
-| bash:
-|   patterns:
-|     - match: rm -rf
-|       approval: deny
-|     - match: rm -rf *
-|       approval: deny
-| defaultThinkingLevel: max
-+ home/.pi/agent/settings.json
-| {
-|   "defaultThinkingLevel": "max"
-| }
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -201,7 +187,7 @@ exit 0
 |         {
 |           "kind": "file",
 |           "path": ".codex/rules/modes.rules",
-|           "hash": "d26ebbf35109d0eaeae7fd052d2e312f38888c8cbc186041608f3440ecee2149",
+|           "hash": "ae066ea611227c221e64fdfc0f2c1d325dede55901dc99688164f34a210f415c",
 |           "targets": [
 |             "codex"
 |           ]
@@ -397,8 +383,22 @@ exit 0
 |     }
 |   }
 | }
++ home/.omp/agent/config.yml
+| tools:
+|   approvalMode: yolo
+| bash:
+|   patterns:
+|     - match: rm -rf
+|       approval: deny
+|     - match: rm -rf *
+|       approval: deny
+| defaultThinkingLevel: max
++ home/.pi/agent/settings.json
+| {
+|   "defaultThinkingLevel": "max"
+| }
 
-$ weft unapply com.me/modes
+$ mochila unapply com.me/modes
 exit 0
 -- stdout
 |   delete ~/.codex/rules/modes.rules
@@ -430,15 +430,15 @@ exit 0
 - home/.config/opencode/opencode.json
 - home/.cursor/cli-config.json
 - home/.gemini/antigravity-cli/settings.json
-- home/.omp/agent/config.yml
-- home/.pi/agent/settings.json
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {}
 | }
+- home/.omp/agent/config.yml
+- home/.pi/agent/settings.json
 
-$ weft apply q --into q-home
+$ mochila apply q --into q-home
 exit 0
 -- stdout
 |   set    ~/.claude/settings.json permissions.defaultMode
@@ -493,13 +493,7 @@ exit 0
 |     ]
 |   }
 | }
-+ work/q-home/.omp/agent/config.yml
-| defaultThinkingLevel: low
-+ work/q-home/.pi/agent/settings.json
-| {
-|   "defaultThinkingLevel": "low"
-| }
-+ work/q-home/.weft/applied.json
++ work/q-home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -643,4 +637,10 @@ exit 0
 |       ]
 |     }
 |   }
+| }
++ work/q-home/.omp/agent/config.yml
+| defaultThinkingLevel: low
++ work/q-home/.pi/agent/settings.json
+| {
+|   "defaultThinkingLevel": "low"
 | }

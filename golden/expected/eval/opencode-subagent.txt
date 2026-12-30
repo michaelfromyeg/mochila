@@ -1,10 +1,10 @@
 # eval/opencode-subagent
 
-$ weft eval p --component keeper --harness opencode
+$ mochila eval p --component keeper --harness opencode
 exit 0
 -- stdout
 |
-| Eval: dev.weft/eval-probe:keeper
+| Eval: sh.mochila/eval-probe:keeper
 |   opencode: PASS
 |     - asks-the-subagent: pass
 |         output: pass (1/1 samples matched (minPassRate 1))

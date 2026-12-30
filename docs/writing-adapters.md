@@ -1,16 +1,16 @@
 # Writing an adapter
 
 A harness adapter is the "compiler backend" that turns canonical components into one
-harness's native format. Adapters are Rust modules under `crates/weft/src/adapters/`,
-one per harness; core only sees the traits in `crates/weft/src/kit/`, so adding a
+harness's native format. Adapters are Rust modules under `crates/mochila/src/adapters/`,
+one per harness; core only sees the traits in `crates/mochila/src/kit/`, so adding a
 harness never means changing core.
 
-There are two traits, for weft's two modes:
+There are two traits, for mochila's two modes:
 
 - `HarnessAdapter` (`kit/mod.rs`) compiles a plugin to the harness's plugin and
-  marketplace format, for `weft build` and `weft install`.
+  marketplace format, for `mochila build` and `mochila install`.
 - `ConfigAdapter` (`kit/config.rs`) places components straight into the harness's own
-  config files, for `weft apply`.
+  config files, for `mochila apply`.
 
 A harness can have either or both.
 
@@ -29,7 +29,7 @@ pub trait HarnessAdapter: Sync {
     fn emit_catalog(&self, marketplace: &ResolvedMarketplace) -> Vec<Artifact>;
     fn native_entry(&self, entry: &Value, version: Option<&str>, warn: &mut dyn FnMut(String))
         -> Option<Value>;                      // a `native` marketplace entry, as listed
-    fn importer(&self) -> Option<Importer>;    // `weft import` from this harness
+    fn importer(&self) -> Option<Importer>;    // `mochila import` from this harness
 }
 ```
 
@@ -45,15 +45,15 @@ format. That way an upstream change is a change to one module, not to any plugin
 verified facts to encode are in [docs/harness-research.md](harness-research.md).
 
 A harness has one `static COMPAT: HarnessCompat`, returned by both of its adapters. Its
-`range` is the harness version range your emitted format was verified against. `weft build`
-and `weft apply` warn outside it; only widen it after verifying.
+`range` is the harness version range your emitted format was verified against. `mochila build`
+and `mochila apply` warn outside it; only widen it after verifying.
 
 ### `Artifact`
 
 `rel_path` is relative to the native plugin or output root (`skills/code-review/SKILL.md`,
 `.claude-plugin/plugin.json`). Core decides the absolute base per build mode and scope, so
 an adapter never hard-codes absolute paths. `kit::place_passthrough` places a passthrough
-component, which core records disabled. Write JSON with `kit::json_file`, which matches what weft has
+component, which core records disabled. Write JSON with `kit::json_file`, which matches what mochila has
 always written byte for byte.
 
 ### `PluginCtx`
@@ -96,7 +96,7 @@ harnesses share (`place_tree`, `place_agents_md`, `place_mcp`, `place_hook_group
 ## Headless eval (optional)
 
 A harness with a headless mode that exposes a usable result gets a `Driver` in
-`crates/weft/src/eval/drivers.rs`: the CLI binary, its headless arguments, and a parser
+`crates/mochila/src/eval/drivers.rs`: the CLI binary, its headless arguments, and a parser
 that normalizes its output into a `Transcript` (final text, tool calls). If the harness
 exposes no structured tool-call trace, mark the transcript `trace_unavailable`; the eval
 runner degrades `trace` assertions to `output` assertions and reports the harness
@@ -105,8 +105,8 @@ honestly rather than faking a pass.
 ## Registering it
 
 Add the adapter to `adapters::registry()` (build) or `adapters::config_adapters()`
-(apply) in `crates/weft/src/adapters/mod.rs`. The order there is the order targets are
-compiled and reported. Add a new target to `TARGETS` in `crates/weft/src/schema/defs.rs`
+(apply) in `crates/mochila/src/adapters/mod.rs`. The order there is the order targets are
+compiled and reported. Add a new target to `TARGETS` in `crates/mochila/src/schema/defs.rs`
 too; a test checks that the two agree.
 
 ## Testing it

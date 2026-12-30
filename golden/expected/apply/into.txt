@@ -1,6 +1,6 @@
 # apply/into
 
-$ weft apply dots --target claude --into elsewhere
+$ mochila apply dots --target claude --into elsewhere
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -138,7 +138,7 @@ exit 0
 + work/elsewhere/.claude/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ work/elsewhere/.weft/applied.json
++ work/elsewhere/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -481,7 +481,7 @@ exit 0
 |   }
 | }
 
-$ weft unapply --into elsewhere
+$ mochila unapply --into elsewhere
 exit 0
 -- stdout
 | com.me/dots

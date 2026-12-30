@@ -26,11 +26,11 @@ usage: cargo xtask check
 
   fix applies every autofix: format, clippy's fixes, and the CLI reference.
 
-  schemas writes the JSON Schemas into npm/weft-schema/dist/schemas for publishing.
+  schemas writes the JSON Schemas into npm/mochila-schema/dist/schemas for publishing.
 
-  golden runs the golden corpus (golden/cases/*.yaml) against a weft CLI and compares the
+  golden runs the golden corpus (golden/cases/*.yaml) against a mochila CLI and compares the
   result with golden/expected/. --update rewrites the expected files instead.
-  --cli defaults to $WEFT_GOLDEN_CLI, else target/debug/weft (build it first).
+  --cli defaults to $MOCHILA_GOLDEN_CLI, else target/debug/mochila (build it first).
   A filter keeps the cases whose `<group>/<name>` contains it.";
 
 fn main() -> ExitCode {
@@ -69,12 +69,12 @@ fn step(program: &str, args: &[&str]) -> anyhow::Result<bool> {
     Ok(status.success())
 }
 
-const CLI: &str = "target/debug/weft";
+const CLI: &str = "target/debug/mochila";
 
 /// Builds `CLI` with the features `cargo test --workspace` resolves, so it reuses that
-/// build (`-p weft` would resolve fewer and rebuild serde and weft). Only the one binary,
+/// build (`-p mochila` would resolve fewer and rebuild serde and mochila). Only the one binary,
 /// since Windows can't replace the running xtask.
-const BUILD_CLI: &[&str] = &["build", "-q", "--workspace", "--bin", "weft", "--locked"];
+const BUILD_CLI: &[&str] = &["build", "-q", "--workspace", "--bin", "mochila", "--locked"];
 
 fn check() -> anyhow::Result<bool> {
     let steps: [(&str, &[&str]); 5] = [
@@ -97,7 +97,7 @@ fn check() -> anyhow::Result<bool> {
     ];
     for (program, args) in steps {
         // This repo's applied config is committed with symlinks, which a Windows
-        // checkout has as plain files and weft copies rather than links there.
+        // checkout has as plain files and mochila copies rather than links there.
         if cfg!(windows) && args.first() == Some(&"apply") {
             eprintln!("note: the project config check runs on Unix only; skipped");
             continue;
@@ -128,7 +128,7 @@ fn check() -> anyhow::Result<bool> {
         return Ok(false);
     }
     // The CLI reference is generated: render it aside and compare.
-    let rendered = std::env::temp_dir().join(format!("weft-cli-{}.md", std::process::id()));
+    let rendered = std::env::temp_dir().join(format!("mochila-cli-{}.md", std::process::id()));
     let rendered_arg = rendered.to_string_lossy().into_owned();
     if !step(CLI, &["docs", "--out", &rendered_arg])? {
         return Ok(false);
@@ -222,12 +222,12 @@ fn shell(write: bool) -> anyhow::Result<bool> {
 
 /// Write each manifest's JSON Schema where the schemas-only npm package serves them.
 fn schemas() -> anyhow::Result<bool> {
-    let dir =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/weft-schema/dist/schemas");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../npm/mochila-schema/dist/schemas");
     std::fs::create_dir_all(&dir)?;
-    for (name, schema) in weft::schema::jsonschema::all() {
+    for (name, schema) in mochila::schema::jsonschema::all() {
         let file = dir.join(format!("{}.schema.json", name.replace('.', "-")));
-        std::fs::write(&file, weft::json::to_pretty_file(&schema))?;
+        std::fs::write(&file, mochila::json::to_pretty_file(&schema))?;
         eprintln!("wrote {}", file.display());
     }
     Ok(true)

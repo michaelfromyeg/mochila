@@ -1,6 +1,6 @@
 # apply/keeps-user-edits
 
-$ weft apply dots --target claude
+$ mochila apply dots --target claude
 exit 0
 -- stdout
 |   write  ~/.claude/skills/greet/SKILL.md
@@ -138,7 +138,7 @@ exit 0
 + home/.claude/skills/greet/scripts/wave.sh (executable)
 | #!/bin/sh
 | echo wave
-+ home/.weft/applied.json
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -482,7 +482,7 @@ exit 0
 | }
 
 $ sh: printf 'my own edit\n' >> ../home/.claude/commands/ship.md
-> sed -i.bak '/commands\/ship.md/d' dots/weft.yaml && rm dots/weft.yaml.bak
+> sed -i.bak '/commands\/ship.md/d' dots/mochila.yaml && rm dots/mochila.yaml.bak
 ~ home/.claude/commands/ship.md
 | ---
 | description: Commit, push and open a pull request for the current branch.
@@ -490,7 +490,7 @@ $ sh: printf 'my own edit\n' >> ../home/.claude/commands/ship.md
 | ---
 | Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
 | my own edit
-~ work/dots/weft.yaml
+~ work/dots/mochila.yaml
 | name: dots
 | version: "1.0.0"
 | owner: { name: Me, namespace: com.me }
@@ -508,13 +508,13 @@ $ sh: printf 'my own edit\n' >> ../home/.claude/commands/ship.md
 |   - hook: hooks/agent-env.json
 |   - settings: settings.yaml
 
-$ weft apply dots --target claude
+$ mochila apply dots --target claude
 exit 0
 -- stdout
 | com.me/dots: made 1 change(s)
 -- stderr
-|   keep   ~/.claude/commands/ship.md  (no longer declared, but changed since weft wrote it)
-~ home/.weft/applied.json
+|   keep   ~/.claude/commands/ship.md  (no longer declared, but changed since mochila wrote it)
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -849,7 +849,7 @@ exit 0
 |   }
 | }
 
-$ weft apply dots --target claude --check
+$ mochila apply dots --target claude --check
 exit 0
 -- stdout
 | com.me/dots: would make 0 change(s)

@@ -1,6 +1,6 @@
 # import/round-trip-claude
 
-$ weft build plugin --target claude --out native --bare --no-harness-check
+$ mochila build plugin --target claude --out native --bare --no-harness-check
 exit 0
 -- stdout
 | Built com.example/all-kinds -> native/
@@ -72,12 +72,12 @@ exit 0
 | ---
 | When asked, reply with the word DEMO.
 
-$ weft import native --from claude --out imported --namespace com.example
+$ mochila import native --from claude --out imported --namespace com.example
 exit 0
 -- stdout
 | Imported marketplace "all-kinds" -> imported/marketplace.yaml
 |   plugin "all-kinds" -> imported/plugins/all-kinds (6 component file(s))
-|   next: weft build imported
+|   next: mochila build imported
 + work/imported/marketplace.yaml
 | name: all-kinds
 | owner:
@@ -123,13 +123,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/imported/plugins/all-kinds/skills/demo-skill/SKILL.md
-| ---
-| name: demo-skill
-| description: A demo skill used to prove that skill evals run end to end.
-| ---
-| When asked, reply with the word DEMO.
-+ work/imported/plugins/all-kinds/weft.yaml
++ work/imported/plugins/all-kinds/mochila.yaml
 | name: all-kinds
 | version: 1.0.0
 | owner:
@@ -143,8 +137,14 @@ exit 0
 |   - hook: hooks/demo-hook.sh
 |   - hook: hooks/demo-pass.sh
 |   - mcp: mcp/demo-mcp
++ work/imported/plugins/all-kinds/skills/demo-skill/SKILL.md
+| ---
+| name: demo-skill
+| description: A demo skill used to prove that skill evals run end to end.
+| ---
+| When asked, reply with the word DEMO.
 
-$ weft build imported --target claude --out again --no-harness-check
+$ mochila build imported --target claude --out again --no-harness-check
 exit 0
 -- stdout
 | Built marketplace all-kinds (1 plugins) -> again/

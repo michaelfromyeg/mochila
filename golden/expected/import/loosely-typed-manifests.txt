@@ -1,11 +1,11 @@
 # import/loosely-typed-manifests
 
-$ weft import native --out imported
+$ mochila import native --out imported
 exit 0
 -- stdout
 | Imported marketplace "messy" -> imported/marketplace.yaml
 |   plugin "tools" -> imported/plugins/tools (1 component file(s))
-|   next: weft build imported
+|   next: mochila build imported
 -- stderr
 | ! skipped plugin "nowhere": unrecognized source {"source":"npm"}
 | ! skipped plugin "odd": unrecognized source {"source":"svn","url":"svn://x"}
@@ -21,13 +21,7 @@ exit 0
 |     tags:
 |       - a
 |       - "2"
-+ work/imported/plugins/tools/skills/hello/SKILL.md
-| ---
-| name: hello
-| description: Say hello.
-| ---
-| Say hello.
-+ work/imported/plugins/tools/weft.yaml
++ work/imported/plugins/tools/mochila.yaml
 | name: tools
 | version: "2"
 | owner:
@@ -35,8 +29,14 @@ exit 0
 |   namespace: com.imported
 | components:
 |   - skill: skills/hello
++ work/imported/plugins/tools/skills/hello/SKILL.md
+| ---
+| name: hello
+| description: Say hello.
+| ---
+| Say hello.
 
-$ weft build imported --target claude --out again --no-harness-check
+$ mochila build imported --target claude --out again --no-harness-check
 exit 0
 -- stdout
 | Built marketplace messy (1 plugins) -> again/

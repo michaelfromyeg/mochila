@@ -1,6 +1,6 @@
 # import/marketplace
 
-$ weft build mkt --target claude --out native --bare --no-harness-check
+$ mochila build mkt --target claude --out native --bare --no-harness-check
 exit 0
 -- stdout
 | Built marketplace acme-tools (2 plugins) -> native/
@@ -84,13 +84,13 @@ exit 0
 |   ]
 | }
 
-$ weft import native --out imported
+$ mochila import native --out imported
 exit 0
 -- stdout
 | Imported marketplace "acme-tools" -> imported/marketplace.yaml
 |   plugin "code-tools" -> imported/plugins/code-tools (1 component file(s))
 |   plugin "weather-tools" -> imported/plugins/weather-tools (1 component file(s))
-|   next: weft build imported
+|   next: mochila build imported
 + work/imported/marketplace.yaml
 | name: acme-tools
 | owner:
@@ -107,15 +107,7 @@ exit 0
 |       - quality
 |   - plugin: ./plugins/weather-tools
 |     version: 0.2.0
-+ work/imported/plugins/code-tools/skills/lint/SKILL.md
-| ---
-| name: lint
-| description: Lint a file and report style and correctness issues with concrete fixes.
-| ---
-|
-| When asked to lint, read the file, list issues with `file:line` references, and
-| propose the minimal fix for each.
-+ work/imported/plugins/code-tools/weft.yaml
++ work/imported/plugins/code-tools/mochila.yaml
 | name: code-tools
 | version: 1.0.0
 | owner:
@@ -124,6 +116,14 @@ exit 0
 | description: Linting and review helpers.
 | components:
 |   - skill: skills/lint
++ work/imported/plugins/code-tools/skills/lint/SKILL.md
+| ---
+| name: lint
+| description: Lint a file and report style and correctness issues with concrete fixes.
+| ---
+|
+| When asked to lint, read the file, list issues with `file:line` references, and
+| propose the minimal fix for each.
 + work/imported/plugins/weather-tools/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
@@ -141,7 +141,7 @@ exit 0
 |     }
 |   ]
 | }
-+ work/imported/plugins/weather-tools/weft.yaml
++ work/imported/plugins/weather-tools/mochila.yaml
 | name: weather-tools
 | version: 0.2.0
 | owner:
@@ -151,7 +151,7 @@ exit 0
 | components:
 |   - mcp: mcp/weather
 
-$ weft build imported --target claude --out again --no-harness-check
+$ mochila build imported --target claude --out again --no-harness-check
 exit 0
 -- stdout
 | Built marketplace acme-tools (2 plugins) -> again/

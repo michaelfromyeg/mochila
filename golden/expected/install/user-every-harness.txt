@@ -1,6 +1,6 @@
 # install/user-every-harness
 
-$ weft install plugin --scope user --target claude,codex,copilot,cursor,opencode
+$ mochila install plugin --scope user --target claude,codex,copilot,cursor,opencode
 exit 0
 -- stdout
 |
@@ -13,15 +13,15 @@ exit 0
 |
 | Installed com.acme/sample-plugin@0.1.0 (user)
 |   17 artifacts placed
-|   lockfile: <SB>/home/.weft/weft.lock
-|   claude: ran `claude plugin marketplace add <SB>/home/.weft/marketplaces/claude/sample-plugin --scope user`
-|   claude: ran `claude plugin install sample-plugin@weft-sample-plugin --scope user`
-|   codex: ran `codex plugin marketplace add <SB>/home/.weft/marketplaces/codex/sample-plugin`
-|   codex: ran `codex plugin add sample-plugin@weft-sample-plugin`
-|   copilot: ran `copilot plugin marketplace add <SB>/home/.weft/marketplaces/copilot/sample-plugin`
-|   copilot: ran `copilot plugin install sample-plugin@weft-sample-plugin`
+|   lockfile: <SB>/home/.mochila/mochila.lock
+|   claude: ran `claude plugin marketplace add <SB>/home/.mochila/marketplaces/claude/sample-plugin --scope user`
+|   claude: ran `claude plugin install sample-plugin@mochila-sample-plugin --scope user`
+|   codex: ran `codex plugin marketplace add <SB>/home/.mochila/marketplaces/codex/sample-plugin`
+|   codex: ran `codex plugin add sample-plugin@mochila-sample-plugin`
+|   copilot: ran `copilot plugin marketplace add <SB>/home/.mochila/marketplaces/copilot/sample-plugin`
+|   copilot: ran `copilot plugin install sample-plugin@mochila-sample-plugin`
 -- stderr
-| skipped opencode: OpenCode has no plugins to install; use `weft apply`, which writes the plugin into OpenCode's config
+| skipped opencode: OpenCode has no plugins to install; use `mochila apply`, which writes the plugin into OpenCode's config
 + home/.cursor/plugins/local/sample-plugin/.cursor-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
@@ -30,7 +30,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "command": "npx",
@@ -70,15 +70,15 @@ exit 0
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
 + home/.fake-harness.log
-| claude plugin marketplace add <SB>/home/.weft/marketplaces/claude/sample-plugin --scope user
-| claude plugin install sample-plugin@weft-sample-plugin --scope user
-| codex plugin marketplace add <SB>/home/.weft/marketplaces/codex/sample-plugin
-| codex plugin add sample-plugin@weft-sample-plugin
-| copilot plugin marketplace add <SB>/home/.weft/marketplaces/copilot/sample-plugin
-| copilot plugin install sample-plugin@weft-sample-plugin
-+ home/.weft/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json
+| claude plugin marketplace add <SB>/home/.mochila/marketplaces/claude/sample-plugin --scope user
+| claude plugin install sample-plugin@mochila-sample-plugin --scope user
+| codex plugin marketplace add <SB>/home/.mochila/marketplaces/codex/sample-plugin
+| codex plugin add sample-plugin@mochila-sample-plugin
+| copilot plugin marketplace add <SB>/home/.mochila/marketplaces/copilot/sample-plugin
+| copilot plugin install sample-plugin@mochila-sample-plugin
++ home/.mochila/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json
 | {
-|   "name": "weft-sample-plugin",
+|   "name": "mochila-sample-plugin",
 |   "owner": {
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
@@ -87,13 +87,13 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 | }
-+ home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json
++ home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -101,7 +101,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "command": "npx",
@@ -112,7 +112,7 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
++ home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -127,7 +127,7 @@ exit 0
 |     }
 |   ]
 | }
-+ home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
++ home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -140,11 +140,11 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ home/.weft/marketplaces/codex/sample-plugin/.agents/plugins/marketplace.json
++ home/.mochila/marketplaces/codex/sample-plugin/.agents/plugins/marketplace.json
 | {
-|   "name": "weft-sample-plugin",
+|   "name": "mochila-sample-plugin",
 |   "interface": {
-|     "displayName": "weft-sample-plugin"
+|     "displayName": "mochila-sample-plugin"
 |   },
 |   "plugins": [
 |     {
@@ -161,7 +161,7 @@ exit 0
 |     }
 |   ]
 | }
-+ home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/.codex-plugin/plugin.json
++ home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/.codex-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -169,15 +169,15 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "skills": "./skills/",
 |   "mcpServers": "./.mcp.json",
 |   "interface": {
 |     "displayName": "sample-plugin",
-|     "shortDescription": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|     "shortDescription": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 |   }
 | }
-+ home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/.mcp.json
++ home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/.mcp.json
 | {
 |   "mcpServers": {
 |     "weather": {
@@ -189,7 +189,7 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
++ home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -204,7 +204,7 @@ exit 0
 |     }
 |   ]
 | }
-+ home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
++ home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -217,7 +217,7 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/agents/openai.yaml
++ home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/agents/openai.yaml
 | interface:
 |   display_name: "code-review"
 |   short_description: "Review a code diff for correctness bugs and suggest concrete, minimal fixes."
@@ -225,9 +225,9 @@ exit 0
 |   allow_implicit_invocation: true
 | dependencies:
 |   tools: []
-+ home/.weft/marketplaces/copilot/sample-plugin/.github/plugin/marketplace.json
++ home/.mochila/marketplaces/copilot/sample-plugin/.github/plugin/marketplace.json
 | {
-|   "name": "weft-sample-plugin",
+|   "name": "mochila-sample-plugin",
 |   "owner": {
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
@@ -236,15 +236,15 @@ exit 0
 |     {
 |       "name": "sample-plugin",
 |       "source": "./plugins/sample-plugin",
-|       "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|       "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |       "version": "0.1.0"
 |     }
 |   ],
 |   "metadata": {
-|     "description": "A sample Weft plugin with a code-review skill and a weather MCP server."
+|     "description": "A sample Mochila plugin with a code-review skill and a weather MCP server."
 |   }
 | }
-+ home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
++ home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 |   "name": "com.acme/weather",
@@ -259,7 +259,7 @@ exit 0
 |     }
 |   ]
 | }
-+ home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/plugin.json
++ home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/plugin.json
 | {
 |   "name": "sample-plugin",
 |   "version": "0.1.0",
@@ -267,7 +267,7 @@ exit 0
 |     "name": "Acme Tools",
 |     "email": "tools@acme.example"
 |   },
-|   "description": "A sample Weft plugin with a code-review skill and a weather MCP server.",
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
 |   "mcpServers": {
 |     "weather": {
 |       "type": "local",
@@ -282,7 +282,7 @@ exit 0
 |     }
 |   }
 | }
-+ home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
++ home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
 | ---
 | name: code-review
 | description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
@@ -295,9 +295,9 @@ exit 0
 | 3. Propose the smallest fix for each, with `file:line` references.
 |
 | Prefer a few high-confidence findings over a long list of speculative nits.
-+ home/.weft/weft.lock
++ home/.mochila/mochila.lock
 | {
-|   "weftVersion": "2.6.0",
+|   "mochilaVersion": "2.6.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -318,7 +318,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:code-review",
 |       "target": "claude",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
+|       "path": "<SB>/home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
 |       "hash": "d08df9702861bac473913f7bcbb674c1a21e8769dbdd36481e19aa58b34cc8d1",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -328,7 +328,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:weather",
 |       "target": "claude",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
+|       "path": "<SB>/home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
 |       "hash": "f29d4f4dfad4c6d14ff4b80217782237d465698c407b6f71315e1082bfbb9c90",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -338,8 +338,8 @@ exit 0
 |       "component": "com.acme/sample-plugin",
 |       "target": "claude",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json",
-|       "hash": "f3ea0b0e3f60ecc1090344e4b6a0687a8fb220c266589d3dede45e673ba9d4fe",
+|       "path": "<SB>/home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json",
+|       "hash": "3c44a5fb001722a2afc3b3c2f9e3d8f97e5a84c0ba7add7825741d99233c8d93",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -348,8 +348,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "claude",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json",
-|       "hash": "5f949fe6023cca05f3c401c6f042b18c7867b070ec68524327e5b8bc84014b1f",
+|       "path": "<SB>/home/.mochila/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json",
+|       "hash": "a4984b83357c7851e4a669c04499cc6f56c80f5427739c3eeb58cebec2a97401",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -358,7 +358,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:code-review",
 |       "target": "codex",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
+|       "path": "<SB>/home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
 |       "hash": "d08df9702861bac473913f7bcbb674c1a21e8769dbdd36481e19aa58b34cc8d1",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -368,7 +368,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:code-review",
 |       "target": "codex",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/agents/openai.yaml",
+|       "path": "<SB>/home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/agents/openai.yaml",
 |       "hash": "76ddca29a55518fd8a5c789c2388b1e4e9df32d535187bc6e2a9b2ad79a84989",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -378,7 +378,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:weather",
 |       "target": "codex",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
+|       "path": "<SB>/home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
 |       "hash": "f29d4f4dfad4c6d14ff4b80217782237d465698c407b6f71315e1082bfbb9c90",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -388,8 +388,8 @@ exit 0
 |       "component": "com.acme/sample-plugin",
 |       "target": "codex",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/.codex-plugin/plugin.json",
-|       "hash": "69210de366058806ee50c79b510b88184d3f9d6e4c9591dd9b9440e90d0bff13",
+|       "path": "<SB>/home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/.codex-plugin/plugin.json",
+|       "hash": "cf0573bd978ee03dd73e40bd7d4cb3e12dcb57d1525e1d1d6cfef0f2b1ec83b0",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -398,7 +398,7 @@ exit 0
 |       "component": "com.acme/sample-plugin",
 |       "target": "codex",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/.mcp.json",
+|       "path": "<SB>/home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/.mcp.json",
 |       "hash": "22343a50d5da314508aa5c0200b9c9cb872ad8041141a04e30a4981f99cf5c8b",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -408,8 +408,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "codex",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/codex/sample-plugin/.agents/plugins/marketplace.json",
-|       "hash": "f1b996c302584ec78651f38eaeebacfe408f7d8032e4777855245edc8a738075",
+|       "path": "<SB>/home/.mochila/marketplaces/codex/sample-plugin/.agents/plugins/marketplace.json",
+|       "hash": "3f15b34b51ac25cb4c0acb8292e59fc9f9b4deb002d628558fae1f44aaf9f181",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -418,7 +418,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:code-review",
 |       "target": "copilot",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
+|       "path": "<SB>/home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md",
 |       "hash": "d08df9702861bac473913f7bcbb674c1a21e8769dbdd36481e19aa58b34cc8d1",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -428,7 +428,7 @@ exit 0
 |       "component": "com.acme/sample-plugin:weather",
 |       "target": "copilot",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
+|       "path": "<SB>/home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/mcp/weather/server.json",
 |       "hash": "f29d4f4dfad4c6d14ff4b80217782237d465698c407b6f71315e1082bfbb9c90",
 |       "placement": "marketplace",
 |       "enabled": true
@@ -438,8 +438,8 @@ exit 0
 |       "component": "com.acme/sample-plugin",
 |       "target": "copilot",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/plugin.json",
-|       "hash": "1848d22f4cb10dce3ff61b86f810a1396475b88a3e28cb574ec7fa5ccc5f31be",
+|       "path": "<SB>/home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/plugin.json",
+|       "hash": "8dcc5b3030eca7ae080f3a6922179d0ea6ac72217c0335df42e6345d8810b75c",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -448,8 +448,8 @@ exit 0
 |       "component": "marketplace",
 |       "target": "copilot",
 |       "scope": "user",
-|       "path": "<SB>/home/.weft/marketplaces/copilot/sample-plugin/.github/plugin/marketplace.json",
-|       "hash": "0444e8cbd12e8b9581be38e3743995fe990b19adc4c245cc64f629299ab65a95",
+|       "path": "<SB>/home/.mochila/marketplaces/copilot/sample-plugin/.github/plugin/marketplace.json",
+|       "hash": "21b5afec4af9a781c12cb7e801583c71320d3201d719a4def47bc0aeb72ea85a",
 |       "placement": "marketplace",
 |       "enabled": true
 |     },
@@ -479,7 +479,7 @@ exit 0
 |       "target": "cursor",
 |       "scope": "user",
 |       "path": "<SB>/home/.cursor/plugins/local/sample-plugin/.cursor-plugin/plugin.json",
-|       "hash": "f3ea0b0e3f60ecc1090344e4b6a0687a8fb220c266589d3dede45e673ba9d4fe",
+|       "hash": "3c44a5fb001722a2afc3b3c2f9e3d8f97e5a84c0ba7add7825741d99233c8d93",
 |       "placement": "copy",
 |       "enabled": true
 |     }
@@ -513,44 +513,44 @@ exit 0
 |   }
 | }
 
-$ weft uninstall --scope user
+$ mochila uninstall --scope user
 exit 0
 -- stdout
 | Uninstalled 1 plugin(s), 17 artifact(s)
-|   claude: ran `claude plugin uninstall sample-plugin@weft-sample-plugin --scope user`
-|   claude: ran `claude plugin marketplace remove weft-sample-plugin --scope user`
-|   codex: ran `codex plugin remove sample-plugin@weft-sample-plugin`
-|   codex: ran `codex plugin marketplace remove weft-sample-plugin`
+|   claude: ran `claude plugin uninstall sample-plugin@mochila-sample-plugin --scope user`
+|   claude: ran `claude plugin marketplace remove mochila-sample-plugin --scope user`
+|   codex: ran `codex plugin remove sample-plugin@mochila-sample-plugin`
+|   codex: ran `codex plugin marketplace remove mochila-sample-plugin`
 |   copilot: ran `copilot plugin uninstall sample-plugin`
-|   copilot: ran `copilot plugin marketplace remove weft-sample-plugin`
+|   copilot: ran `copilot plugin marketplace remove mochila-sample-plugin`
 - home/.cursor/plugins/local/sample-plugin/.cursor-plugin/plugin.json
 - home/.cursor/plugins/local/sample-plugin/mcp/weather/server.json
 - home/.cursor/plugins/local/sample-plugin/skills/code-review/SKILL.md
 ~ home/.fake-harness.log
-| claude plugin marketplace add <SB>/home/.weft/marketplaces/claude/sample-plugin --scope user
-| claude plugin install sample-plugin@weft-sample-plugin --scope user
-| codex plugin marketplace add <SB>/home/.weft/marketplaces/codex/sample-plugin
-| codex plugin add sample-plugin@weft-sample-plugin
-| copilot plugin marketplace add <SB>/home/.weft/marketplaces/copilot/sample-plugin
-| copilot plugin install sample-plugin@weft-sample-plugin
-| claude plugin uninstall sample-plugin@weft-sample-plugin --scope user
-| claude plugin marketplace remove weft-sample-plugin --scope user
-| codex plugin remove sample-plugin@weft-sample-plugin
-| codex plugin marketplace remove weft-sample-plugin
+| claude plugin marketplace add <SB>/home/.mochila/marketplaces/claude/sample-plugin --scope user
+| claude plugin install sample-plugin@mochila-sample-plugin --scope user
+| codex plugin marketplace add <SB>/home/.mochila/marketplaces/codex/sample-plugin
+| codex plugin add sample-plugin@mochila-sample-plugin
+| copilot plugin marketplace add <SB>/home/.mochila/marketplaces/copilot/sample-plugin
+| copilot plugin install sample-plugin@mochila-sample-plugin
+| claude plugin uninstall sample-plugin@mochila-sample-plugin --scope user
+| claude plugin marketplace remove mochila-sample-plugin --scope user
+| codex plugin remove sample-plugin@mochila-sample-plugin
+| codex plugin marketplace remove mochila-sample-plugin
 | copilot plugin uninstall sample-plugin
-| copilot plugin marketplace remove weft-sample-plugin
-- home/.weft/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json
-- home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json
-- home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
-- home/.weft/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
-- home/.weft/marketplaces/codex/sample-plugin/.agents/plugins/marketplace.json
-- home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/.codex-plugin/plugin.json
-- home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/.mcp.json
-- home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
-- home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
-- home/.weft/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/agents/openai.yaml
-- home/.weft/marketplaces/copilot/sample-plugin/.github/plugin/marketplace.json
-- home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
-- home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/plugin.json
-- home/.weft/marketplaces/copilot/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
-- home/.weft/weft.lock
+| copilot plugin marketplace remove mochila-sample-plugin
+- home/.mochila/marketplaces/claude/sample-plugin/.claude-plugin/marketplace.json
+- home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/.claude-plugin/plugin.json
+- home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
+- home/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
+- home/.mochila/marketplaces/codex/sample-plugin/.agents/plugins/marketplace.json
+- home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/.codex-plugin/plugin.json
+- home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/.mcp.json
+- home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
+- home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
+- home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/skills/code-review/agents/openai.yaml
+- home/.mochila/marketplaces/copilot/sample-plugin/.github/plugin/marketplace.json
+- home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
+- home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/plugin.json
+- home/.mochila/marketplaces/copilot/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
+- home/.mochila/mochila.lock

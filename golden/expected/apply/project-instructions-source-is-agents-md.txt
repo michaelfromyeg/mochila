@@ -1,6 +1,6 @@
 # apply/project-instructions-source-is-agents-md
 
-$ weft apply --scope project --target claude,codex
+$ mochila apply --scope project --target claude,codex
 exit 1
 -- stderr
 |

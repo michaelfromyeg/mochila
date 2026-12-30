@@ -1,6 +1,6 @@
 # eval/publish-untested
 
-$ weft publish b
+$ mochila publish b
 exit 0
 -- stdout
 | Publish check: com.example/all-kinds@1.0.0

@@ -1,30 +1,30 @@
-# Weft CLI reference
+# Mochila CLI reference
 
-_Generated from the CLI definition by `weft docs` -- do not edit by hand._
+_Generated from the CLI definition by `mochila docs` -- do not edit by hand._
 
-## `weft`
+## `mochila`
 
 ```
 Author once, compile to every coding-agent harness.
 
-Usage: weft <COMMAND>
+Usage: mochila <COMMAND>
 
 Commands:
-  init         Scaffold a new plugin (weft.yaml + a sample skill)
+  init         Scaffold a new plugin (mochila.yaml + a sample skill)
   validate     Statically validate a plugin (the valid badge)
   build        Compile a plugin (or a marketplace of plugins) to harness manifests
   install      Install a plugin (or a whole marketplace) into each harness: through its own plugin CLI where it has one, otherwise by placing the files it loads
-  uninstall    Uninstall what install put into each harness (read from the scope's weft.lock)
+  uninstall    Uninstall what install put into each harness (read from the scope's mochila.lock)
   apply        Write a plugin into every harness's own config (skills, agents, instructions, MCP servers, hooks), for the user or a project, removing what an earlier apply placed that it no longer declares
-  unapply      Remove everything `weft apply` placed for a plugin (by id, e.g. com.me/dots)
+  unapply      Remove everything `mochila apply` placed for a plugin (by id, e.g. com.me/dots)
   update       Re-resolve refs, recompile, and re-place only artifacts whose hash changed
-  import       Reverse-compile an existing native plugin/marketplace into a Weft plugin
+  import       Reverse-compile an existing native plugin/marketplace into a Mochila plugin
   mcp          Sign in to remote MCP servers once, for every harness
   marketplace  Drive each harness's native marketplace CLI (register/install everywhere)
   eval         Run a component's evals against the real harnesses (reports UNTESTED honestly)
   publish      Run the deterministic publish gate (static valid + trace/output evals)
-  sign         Sign weft.lock's artifact set (ed25519) -> weft.sig + weft.pub (the signed badge)
-  verify       Verify weft.sig against weft.lock and the on-disk artifacts
+  sign         Sign mochila.lock's artifact set (ed25519) -> mochila.sig + mochila.pub (the signed badge)
+  verify       Verify mochila.sig against mochila.lock and the on-disk artifacts
   index        Build a metadata index from plugin dirs (optionally federating the MCP Registry)
   docs         Print the full CLI reference (a CLI map), generated from the command tree
   completions  Print a shell completion script (the Homebrew formula installs these for you)
@@ -34,14 +34,14 @@ Options:
   -h, --help  Print help
 ```
 
-## `weft apply`
+## `mochila apply`
 
 Write a plugin into every harness's own config (skills, agents, instructions, MCP servers, hooks), for the user or a project, removing what an earlier apply placed that it no longer declares
 
 ```
 Write a plugin into every harness's own config (skills, agents, instructions, MCP servers, hooks), for the user or a project, removing what an earlier apply placed that it no longer declares
 
-Usage: weft apply [OPTIONS] [DIR]
+Usage: mochila apply [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Plugin directory [default: .]
@@ -54,24 +54,24 @@ Options:
       --dry-run            Show what would change; write nothing
       --check              Write nothing; exit 1 if applying would change anything (CI: generated config is stale or hand-edited)
       --harness <HARNESS>  Declare installed harness version(s), e.g. `codex@0.130` (comma-separated), instead of detecting them
-      --strict             Fail, writing nothing, if a harness is outside weft's verified range or too old for a component
+      --strict             Fail, writing nothing, if a harness is outside mochila's verified range or too old for a component
   -h, --help               Print help
 ```
 
-## `weft build`
+## `mochila build`
 
 Compile a plugin (or a marketplace of plugins) to harness manifests
 
 ```
 Compile a plugin (or a marketplace of plugins) to harness manifests
 
-Usage: weft build [OPTIONS] [DIR]
+Usage: mochila build [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Local dir, or a remote ref (github:/npm:/owner/repo, optional //subdir) [default: .]
 
 Options:
-      --out <OUT>          Output directory [default: .weft-out]
+      --out <OUT>          Output directory [default: .mochila-out]
       --target <TARGET>    Comma-separated targets (default: all registered)
       --bare               Write straight to --out without the <target>/ subdir, so a repo root becomes a native marketplace. Accepts multiple --target (unioned into one tree); errors if two targets write different content to the same path
       --check              Verify --out is already up to date with a fresh compile instead of writing (exit 1 on drift); the CI guard for a committed `--out . --bare` marketplace. Does not detect orphaned files
@@ -80,14 +80,14 @@ Options:
   -h, --help               Print help
 ```
 
-## `weft completions`
+## `mochila completions`
 
 Print a shell completion script (the Homebrew formula installs these for you)
 
 ```
 Print a shell completion script (the Homebrew formula installs these for you)
 
-Usage: weft completions <SHELL>
+Usage: mochila completions <SHELL>
 
 Arguments:
   <SHELL>  Shell to complete in [possible values: bash, elvish, fish, powershell, zsh]
@@ -96,28 +96,28 @@ Options:
   -h, --help  Print help
 ```
 
-## `weft docs`
+## `mochila docs`
 
 Print the full CLI reference (a CLI map), generated from the command tree
 
 ```
 Print the full CLI reference (a CLI map), generated from the command tree
 
-Usage: weft docs [OPTIONS]
+Usage: mochila docs [OPTIONS]
 
 Options:
       --out <OUT>  Write the Markdown reference to this file instead of stdout
   -h, --help       Print help
 ```
 
-## `weft eval`
+## `mochila eval`
 
 Run a component's evals against the real harnesses (reports UNTESTED honestly)
 
 ```
 Run a component's evals against the real harnesses (reports UNTESTED honestly)
 
-Usage: weft eval [OPTIONS] [DIR]
+Usage: mochila eval [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Plugin directory [default: .]
@@ -129,27 +129,27 @@ Options:
   -h, --help                   Print help
 ```
 
-## `weft help`
+## `mochila help`
 
 Print this message or the help of the given subcommand(s)
 
 ```
 Print this message or the help of the given subcommand(s)
 
-Usage: weft help [COMMAND]...
+Usage: mochila help [COMMAND]...
 
 Arguments:
   [COMMAND]...  Print help for the subcommand(s)
 ```
 
-## `weft import`
+## `mochila import`
 
-Reverse-compile an existing native plugin/marketplace into a Weft plugin
+Reverse-compile an existing native plugin/marketplace into a Mochila plugin
 
 ```
-Reverse-compile an existing native plugin/marketplace into a Weft plugin
+Reverse-compile an existing native plugin/marketplace into a Mochila plugin
 
-Usage: weft import [OPTIONS] [DIR]
+Usage: mochila import [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Dir with an existing native plugin or marketplace [default: .]
@@ -161,14 +161,14 @@ Options:
   -h, --help                   Print help
 ```
 
-## `weft index`
+## `mochila index`
 
 Build a metadata index from plugin dirs (optionally federating the MCP Registry)
 
 ```
 Build a metadata index from plugin dirs (optionally federating the MCP Registry)
 
-Usage: weft index [OPTIONS] [DIRS]...
+Usage: mochila index [OPTIONS] [DIRS]...
 
 Arguments:
   [DIRS]...  Plugin directories [default: .]
@@ -179,14 +179,14 @@ Options:
   -h, --help       Print help
 ```
 
-## `weft init`
+## `mochila init`
 
-Scaffold a new plugin (weft.yaml + a sample skill)
+Scaffold a new plugin (mochila.yaml + a sample skill)
 
 ```
-Scaffold a new plugin (weft.yaml + a sample skill)
+Scaffold a new plugin (mochila.yaml + a sample skill)
 
-Usage: weft init [OPTIONS] [DIR]
+Usage: mochila init [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Target directory [default: .]
@@ -197,14 +197,14 @@ Options:
   -h, --help                   Print help
 ```
 
-## `weft install`
+## `mochila install`
 
 Install a plugin (or a whole marketplace) into each harness: through its own plugin CLI where it has one, otherwise by placing the files it loads
 
 ```
 Install a plugin (or a whole marketplace) into each harness: through its own plugin CLI where it has one, otherwise by placing the files it loads
 
-Usage: weft install [OPTIONS] [DIR]
+Usage: mochila install [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Local dir, or a remote ref (github:/npm:/owner/repo, optional //subdir) [default: .]
@@ -219,14 +219,14 @@ Options:
   -h, --help               Print help
 ```
 
-## `weft marketplace`
+## `mochila marketplace`
 
 Drive each harness's native marketplace CLI (register/install everywhere)
 
 ```
 Drive each harness's native marketplace CLI (register/install everywhere)
 
-Usage: weft marketplace <COMMAND>
+Usage: mochila marketplace <COMMAND>
 
 Commands:
   add      Register a marketplace with every installed harness
@@ -238,14 +238,14 @@ Options:
   -h, --help  Print help
 ```
 
-## `weft marketplace add`
+## `mochila marketplace add`
 
 Register a marketplace with every installed harness
 
 ```
 Register a marketplace with every installed harness
 
-Usage: weft marketplace add [OPTIONS] <SOURCE>
+Usage: mochila marketplace add [OPTIONS] <SOURCE>
 
 Arguments:
   <SOURCE>  owner/repo, a URL, or a local path to the marketplace
@@ -255,14 +255,14 @@ Options:
   -h, --help             Print help
 ```
 
-## `weft marketplace help`
+## `mochila marketplace help`
 
 Print this message or the help of the given subcommand(s)
 
 ```
 Print this message or the help of the given subcommand(s)
 
-Usage: weft marketplace help [COMMAND]
+Usage: mochila marketplace help [COMMAND]
 
 Commands:
   add      Register a marketplace with every installed harness
@@ -271,14 +271,14 @@ Commands:
   help     Print this message or the help of the given subcommand(s)
 ```
 
-## `weft marketplace install`
+## `mochila marketplace install`
 
 Install a plugin from a registered marketplace on every harness
 
 ```
 Install a plugin from a registered marketplace on every harness
 
-Usage: weft marketplace install [OPTIONS] <PLUGIN>
+Usage: mochila marketplace install [OPTIONS] <PLUGIN>
 
 Arguments:
   <PLUGIN>  Plugin name, or plugin@marketplace
@@ -289,14 +289,14 @@ Options:
   -h, --help                       Print help
 ```
 
-## `weft marketplace remove`
+## `mochila marketplace remove`
 
 Remove a registered marketplace from every harness
 
 ```
 Remove a registered marketplace from every harness
 
-Usage: weft marketplace remove [OPTIONS] <NAME>
+Usage: mochila marketplace remove [OPTIONS] <NAME>
 
 Arguments:
   <NAME>  The marketplace name to remove
@@ -306,14 +306,14 @@ Options:
   -h, --help             Print help
 ```
 
-## `weft mcp`
+## `mochila mcp`
 
 Sign in to remote MCP servers once, for every harness
 
 ```
 Sign in to remote MCP servers once, for every harness
 
-Usage: weft mcp <COMMAND>
+Usage: mochila mcp <COMMAND>
 
 Commands:
   login    Sign in to a remote MCP server in the browser and keep the tokens for every harness
@@ -326,14 +326,14 @@ Options:
   -h, --help  Print help
 ```
 
-## `weft mcp connect`
+## `mochila mcp connect`
 
 Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
 
 ```
 Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
 
-Usage: weft mcp connect <URL>
+Usage: mochila mcp connect <URL>
 
 Arguments:
   <URL>  The server's URL
@@ -342,14 +342,14 @@ Options:
   -h, --help  Print help
 ```
 
-## `weft mcp help`
+## `mochila mcp help`
 
 Print this message or the help of the given subcommand(s)
 
 ```
 Print this message or the help of the given subcommand(s)
 
-Usage: weft mcp help [COMMAND]
+Usage: mochila mcp help [COMMAND]
 
 Commands:
   login    Sign in to a remote MCP server in the browser and keep the tokens for every harness
@@ -359,27 +359,27 @@ Commands:
   help     Print this message or the help of the given subcommand(s)
 ```
 
-## `weft mcp list`
+## `mochila mcp list`
 
 List the servers signed in to
 
 ```
 List the servers signed in to
 
-Usage: weft mcp list
+Usage: mochila mcp list
 
 Options:
   -h, --help  Print help
 ```
 
-## `weft mcp login`
+## `mochila mcp login`
 
 Sign in to a remote MCP server in the browser and keep the tokens for every harness
 
 ```
 Sign in to a remote MCP server in the browser and keep the tokens for every harness
 
-Usage: weft mcp login [OPTIONS] <URL>
+Usage: mochila mcp login [OPTIONS] <URL>
 
 Arguments:
   <URL>  The server's URL
@@ -392,14 +392,14 @@ Options:
   -h, --help                   Print help (see more with '--help')
 ```
 
-## `weft mcp logout`
+## `mochila mcp logout`
 
 Forget a server's sign-in on this machine
 
 ```
 Forget a server's sign-in on this machine
 
-Usage: weft mcp logout <URL>
+Usage: mochila mcp logout <URL>
 
 Arguments:
   <URL>  The server's URL
@@ -408,14 +408,14 @@ Options:
   -h, --help  Print help
 ```
 
-## `weft publish`
+## `mochila publish`
 
 Run the deterministic publish gate (static valid + trace/output evals)
 
 ```
 Run the deterministic publish gate (static valid + trace/output evals)
 
-Usage: weft publish [OPTIONS] [DIR]
+Usage: mochila publish [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Plugin directory [default: .]
@@ -425,30 +425,30 @@ Options:
   -h, --help      Print help
 ```
 
-## `weft sign`
+## `mochila sign`
 
-Sign weft.lock's artifact set (ed25519) -> weft.sig + weft.pub (the signed badge)
+Sign mochila.lock's artifact set (ed25519) -> mochila.sig + mochila.pub (the signed badge)
 
 ```
-Sign weft.lock's artifact set (ed25519) -> weft.sig + weft.pub (the signed badge)
+Sign mochila.lock's artifact set (ed25519) -> mochila.sig + mochila.pub (the signed badge)
 
-Usage: weft sign [DIR]
+Usage: mochila sign [DIR]
 
 Arguments:
-  [DIR]  Plugin dir with weft.lock [default: .]
+  [DIR]  Plugin dir with mochila.lock [default: .]
 
 Options:
   -h, --help  Print help
 ```
 
-## `weft unapply`
+## `mochila unapply`
 
-Remove everything `weft apply` placed for a plugin (by id, e.g. com.me/dots)
+Remove everything `mochila apply` placed for a plugin (by id, e.g. com.me/dots)
 
 ```
-Remove everything `weft apply` placed for a plugin (by id, e.g. com.me/dots)
+Remove everything `mochila apply` placed for a plugin (by id, e.g. com.me/dots)
 
-Usage: weft unapply [OPTIONS] [ID]
+Usage: mochila unapply [OPTIONS] [ID]
 
 Arguments:
   [ID]  Plugin id; omit to list applied ids
@@ -460,17 +460,17 @@ Options:
   -h, --help           Print help
 ```
 
-## `weft uninstall`
+## `mochila uninstall`
 
-Uninstall what install put into each harness (read from the scope's weft.lock)
+Uninstall what install put into each harness (read from the scope's mochila.lock)
 
 ```
-Uninstall what install put into each harness (read from the scope's weft.lock)
+Uninstall what install put into each harness (read from the scope's mochila.lock)
 
-Usage: weft uninstall [OPTIONS] [DIR]
+Usage: mochila uninstall [OPTIONS] [DIR]
 
 Arguments:
-  [DIR]  Install target holding weft.lock (default: derived from --scope) [default: .]
+  [DIR]  Install target holding mochila.lock (default: derived from --scope) [default: .]
 
 Options:
       --scope <SCOPE>    For your user account, or for one project [default: project] [possible values: user, project]
@@ -478,14 +478,14 @@ Options:
   -h, --help             Print help
 ```
 
-## `weft update`
+## `mochila update`
 
 Re-resolve refs, recompile, and re-place only artifacts whose hash changed
 
 ```
 Re-resolve refs, recompile, and re-place only artifacts whose hash changed
 
-Usage: weft update [OPTIONS] [DIR]
+Usage: mochila update [OPTIONS] [DIR]
 
 Arguments:
   [DIR]  Plugin directory [default: .]
@@ -497,14 +497,14 @@ Options:
   -h, --help             Print help
 ```
 
-## `weft validate`
+## `mochila validate`
 
 Statically validate a plugin (the valid badge)
 
 ```
 Statically validate a plugin (the valid badge)
 
-Usage: weft validate [DIR]
+Usage: mochila validate [DIR]
 
 Arguments:
   [DIR]  Plugin directory [default: .]
@@ -513,17 +513,17 @@ Options:
   -h, --help  Print help
 ```
 
-## `weft verify`
+## `mochila verify`
 
-Verify weft.sig against weft.lock and the on-disk artifacts
+Verify mochila.sig against mochila.lock and the on-disk artifacts
 
 ```
-Verify weft.sig against weft.lock and the on-disk artifacts
+Verify mochila.sig against mochila.lock and the on-disk artifacts
 
-Usage: weft verify [DIR]
+Usage: mochila verify [DIR]
 
 Arguments:
-  [DIR]  Plugin dir with weft.lock [default: .]
+  [DIR]  Plugin dir with mochila.lock [default: .]
 
 Options:
   -h, --help  Print help

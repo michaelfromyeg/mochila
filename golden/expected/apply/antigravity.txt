@@ -1,6 +1,6 @@
 # apply/antigravity
 
-$ weft apply dots --target antigravity
+$ mochila apply dots --target antigravity
 exit 0
 -- stdout
 |   write  ~/.gemini/config/skills/greet/SKILL.md
@@ -8,7 +8,7 @@ exit 0
 |   write  ~/.gemini/config/agents/reviewer.md
 |   write  ~/.gemini/config/skills/ship/SKILL.md
 |   write  ~/.gemini/GEMINI.md
-|   write  ~/.gemini/config/weft-hooks/dots.sh
+|   write  ~/.gemini/config/mochila-hooks/dots.sh
 |   set    ~/.gemini/config/mcp_config.json mcpServers.tldraw
 |   set    ~/.gemini/config/mcp_config.json mcpServers.weather
 |   add    ~/.gemini/config/hooks.json dots.SessionStart
@@ -72,7 +72,7 @@ exit 0
 |     "SessionStart": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|         "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |         "timeout": 10
 |       }
 |     ],
@@ -82,7 +82,7 @@ exit 0
 |         "hooks": [
 |           {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|             "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |           }
 |         ]
 |       }
@@ -90,7 +90,7 @@ exit 0
 |     "Stop": [
 |       {
 |         "type": "command",
-|         "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|         "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |       }
 |     ]
 |   }
@@ -110,25 +110,9 @@ exit 0
 |     }
 |   }
 | }
-+ home/.gemini/config/skills/greet/SKILL.md
-| ---
-| name: greet
-| description: Greets the user warmly by name when they say hello.
-| ---
-| Say hi, then run `scripts/wave.sh`.
-+ home/.gemini/config/skills/greet/scripts/wave.sh (executable)
++ home/.gemini/config/mochila-hooks/dots.sh
 | #!/bin/sh
-| echo wave
-+ home/.gemini/config/skills/ship/SKILL.md
-| ---
-| name: ship
-| description: Commit, push and open a pull request for the current branch.
-| disable-model-invocation: true
-| ---
-| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
-+ home/.gemini/config/weft-hooks/dots.sh
-| #!/bin/sh
-| # Written by weft. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
 | # JSON on stdin and answer in other JSON on stdout:
 | #   sh claude-hook.sh <event> <command>
 | # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
@@ -301,7 +285,23 @@ exit 0
 |     ;;
 |   *) echo '{}' ;;
 | esac
-+ home/.weft/applied.json
++ home/.gemini/config/skills/greet/SKILL.md
+| ---
+| name: greet
+| description: Greets the user warmly by name when they say hello.
+| ---
+| Say hi, then run `scripts/wave.sh`.
++ home/.gemini/config/skills/greet/scripts/wave.sh (executable)
+| #!/bin/sh
+| echo wave
++ home/.gemini/config/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Commit, push and open a pull request for the current branch.
+| disable-model-invocation: true
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
++ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -391,7 +391,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|             "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |             "timeout": 10
 |           },
 |           "targets": [
@@ -411,7 +411,7 @@ exit 0
 |             "hooks": [
 |               {
 |                 "type": "command",
-|                 "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|                 "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |               }
 |             ]
 |           },
@@ -429,7 +429,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|             "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |           },
 |           "targets": [
 |             "antigravity"
@@ -437,8 +437,8 @@ exit 0
 |         },
 |         {
 |           "kind": "file",
-|           "path": ".gemini/config/weft-hooks/dots.sh",
-|           "hash": "f7ec01c9a0c75849c2fac83db496e8e1c46e83dc63c733be26d6a50bf5e69e64",
+|           "path": ".gemini/config/mochila-hooks/dots.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
 |           "targets": [
 |             "antigravity"
 |           ]
@@ -537,7 +537,7 @@ exit 0
 |   }
 | }
 
-$ weft apply dots --target antigravity,opencode
+$ mochila apply dots --target antigravity,opencode
 exit 0
 -- stdout
 |   delete ~/.gemini/config/skills/greet/SKILL.md
@@ -626,7 +626,7 @@ exit 0
 | }
 - home/.gemini/config/skills/greet/SKILL.md
 - home/.gemini/config/skills/greet/scripts/wave.sh
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {
@@ -809,7 +809,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
+|             "command": "sh ./mochila-hooks/dots.sh SessionStart '$HOME/bin/agent-env'",
 |             "timeout": 10
 |           },
 |           "targets": [
@@ -829,7 +829,7 @@ exit 0
 |             "hooks": [
 |               {
 |                 "type": "command",
-|                 "command": "sh ./weft-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
+|                 "command": "sh ./mochila-hooks/dots.sh PreToolUse '$HOME/bin/guard'"
 |               }
 |             ]
 |           },
@@ -847,7 +847,7 @@ exit 0
 |           ],
 |           "value": {
 |             "type": "command",
-|             "command": "sh ./weft-hooks/dots.sh Stop '$HOME/bin/notify'"
+|             "command": "sh ./mochila-hooks/dots.sh Stop '$HOME/bin/notify'"
 |           },
 |           "targets": [
 |             "antigravity"
@@ -855,8 +855,8 @@ exit 0
 |         },
 |         {
 |           "kind": "file",
-|           "path": ".gemini/config/weft-hooks/dots.sh",
-|           "hash": "f7ec01c9a0c75849c2fac83db496e8e1c46e83dc63c733be26d6a50bf5e69e64",
+|           "path": ".gemini/config/mochila-hooks/dots.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
 |           "targets": [
 |             "antigravity"
 |           ]
@@ -955,7 +955,7 @@ exit 0
 |   }
 | }
 
-$ weft unapply com.me/dots
+$ mochila unapply com.me/dots
 exit 0
 -- stdout
 |   delete ~/.agents/skills/greet/SKILL.md
@@ -966,7 +966,7 @@ exit 0
 |   delete ~/.gemini/config/agents/reviewer.md
 |   delete ~/.gemini/config/skills/ship/SKILL.md
 |   delete ~/.gemini/GEMINI.md
-|   delete ~/.gemini/config/weft-hooks/dots.sh
+|   delete ~/.gemini/config/mochila-hooks/dots.sh
 |   unset  ~/.config/opencode/opencode.json mcp.tldraw
 |   unset  ~/.config/opencode/opencode.json mcp.weather
 |   unset  ~/.config/opencode/opencode.json permission
@@ -1003,9 +1003,9 @@ exit 0
 |   }
 | }
 - home/.gemini/config/mcp_config.json
+- home/.gemini/config/mochila-hooks/dots.sh
 - home/.gemini/config/skills/ship/SKILL.md
-- home/.gemini/config/weft-hooks/dots.sh
-~ home/.weft/applied.json
+~ home/.mochila/applied.json
 | {
 |   "version": 1,
 |   "sources": {}

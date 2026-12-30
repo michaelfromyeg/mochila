@@ -1,0 +1,72 @@
+//! `mochila sign` and `mochila verify`: sign the lockfile and check placed artifacts against it.
+
+use serde_json::json;
+
+use super::{exit, log};
+use crate::core::diagnostics::{Error, Result};
+use crate::core::lockfile::read_lock;
+use crate::path;
+
+pub(super) fn sign(dir: &str) -> Result<()> {
+    use crate::core::sign::{
+        generate_key, private_key_pem, public_key_pem, read_private_key, sign_lock,
+    };
+    let Some(lock) = read_lock(dir) else {
+        log::error("no mochila.lock found (run `mochila install` first)");
+        exit(1);
+    };
+    let mochila_dir = path::join2(dir, ".mochila");
+    std::fs::create_dir_all(&mochila_dir)?;
+    crate::core::secrets::ignore_in_mochila_dir(dir, &["signing.key"])?;
+    let key_path = path::join2(&mochila_dir, "signing.key");
+    let key = if crate::core::fsx::exists(&key_path) {
+        read_private_key(&std::fs::read_to_string(&key_path)?)?
+    } else {
+        let key = generate_key()?;
+        std::fs::write(&key_path, private_key_pem(&key)?)?;
+        std::fs::write(path::join2(dir, "mochila.pub"), public_key_pem(&key)?)?;
+        key
+    };
+    std::fs::write(
+        path::join2(dir, "mochila.sig"),
+        format!("{}\n", sign_lock(&lock, &key)),
+    )?;
+    log::info(&format!(
+        "Signed {} artifacts -> mochila.sig (key kept in .mochila/, public key in mochila.pub)",
+        lock.artifacts.len()
+    ));
+    Ok(())
+}
+
+pub(super) fn verify(dir: &str) -> Result<()> {
+    use crate::core::sign::{read_public_key, verify_artifacts};
+    let Some(lock) = read_lock(dir) else {
+        log::error("no mochila.lock found");
+        exit(1);
+    };
+    let read = |name: &str| {
+        let p = path::join2(dir, name);
+        std::fs::read_to_string(&p).map_err(|e| Error::msg(format!("{e}, open '{p}'")))
+    };
+    let sig = read("mochila.sig")?.trim().to_string();
+    let key = read_public_key(&read("mochila.pub")?)?;
+    let res = verify_artifacts(&lock, &key, &sig);
+    log::data(&json!({ "signatureValid": res.signature_valid, "tampered": res.tampered }));
+    log::info(&format!(
+        "signature: {}",
+        if res.signature_valid {
+            "valid"
+        } else {
+            "INVALID"
+        }
+    ));
+    log::info(&format!("tampered artifacts: {}", res.tampered.len()));
+    for p in &res.tampered {
+        log::info(&format!("  ! {p}"));
+    }
+    if !res.signature_valid || !res.tampered.is_empty() {
+        exit(1);
+    }
+    log::info("signed badge verified.");
+    Ok(())
+}

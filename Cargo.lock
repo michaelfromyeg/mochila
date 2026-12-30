@@ -1726,6 +1726,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "mochila"
+version = "2.6.0"
+dependencies = [
+ "async-trait",
+ "aws-lc-rs",
+ "base64 0.23.1",
+ "clap",
+ "clap_complete",
+ "ed25519-dalek",
+ "fancy-regex 0.22.0",
+ "getrandom 0.4.4",
+ "globset",
+ "json5",
+ "jsonschema",
+ "keyring",
+ "regex",
+ "reqwest",
+ "rmcp",
+ "saphyr-parser",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "toml",
+ "ureq",
+]
+
+[[package]]
 name = "multiversion_no_op"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3387,34 +3415,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "weft"
-version = "2.6.0"
-dependencies = [
- "async-trait",
- "aws-lc-rs",
- "base64 0.23.1",
- "clap",
- "clap_complete",
- "ed25519-dalek",
- "fancy-regex 0.22.0",
- "getrandom 0.4.4",
- "globset",
- "json5",
- "jsonschema",
- "keyring",
- "regex",
- "reqwest",
- "rmcp",
- "saphyr-parser",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "tokio",
- "toml",
- "ureq",
-]
-
-[[package]]
 name = "winapi-util"
 version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3612,13 +3612,13 @@ name = "xtask"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "mochila",
  "regex",
  "serde",
  "serde-saphyr",
  "sha2 0.11.3",
  "similar",
  "walkdir 3.1.1",
- "weft",
 ]
 
 [[package]]

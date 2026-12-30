@@ -17,14 +17,6 @@ use crate::core::secrets::ValueSource;
 use crate::kit::Scope;
 use crate::path;
 
-fn install_scope(scope: &str) -> Scope {
-    if scope == "user" {
-        Scope::User
-    } else {
-        Scope::Project
-    }
-}
-
 /// Whether the target's harness is on this machine: its version command answers with a
 /// version, or is still running when weft stops waiting for it.
 fn harness_available(registry: &adapters::Registry, target: &str) -> bool {
@@ -116,7 +108,7 @@ fn print_harness_report(report: &HarnessReport) {
 
 pub(super) fn install(
     dir: &str,
-    scope: &str,
+    scope: Scope,
     target: Option<&str>,
     only: Option<&str>,
     all: bool,
@@ -124,7 +116,6 @@ pub(super) fn install(
     cwd: Option<String>,
 ) -> Result<()> {
     let registry = adapters::registry();
-    let scope = install_scope(scope);
     let requested = parse_list(target)
         .unwrap_or_else(|| registry.targets().iter().map(|t| t.to_string()).collect());
     let mut targets = requested.clone();
@@ -225,10 +216,10 @@ pub(super) fn install(
     Ok(())
 }
 
-pub(super) fn uninstall(dir: &str, scope: &str, plugin: Option<&str>) -> Result<()> {
+pub(super) fn uninstall(dir: &str, scope: Scope, plugin: Option<&str>) -> Result<()> {
     // An explicit dir wins; otherwise the lock lives with the scope's target.
     let dir = if dir == "." {
-        lock_dir_for_scope(install_scope(scope), &path::cwd())
+        lock_dir_for_scope(scope, &path::cwd())
     } else {
         dir.to_string()
     };
@@ -245,11 +236,10 @@ pub(super) fn uninstall(dir: &str, scope: &str, plugin: Option<&str>) -> Result<
 
 pub(super) fn update(
     dir: &str,
-    scope: &str,
+    scope: Scope,
     target: Option<&str>,
     cwd: Option<String>,
 ) -> Result<()> {
-    let scope = install_scope(scope);
     let cwd = cwd.unwrap_or_else(path::cwd);
     // Default to the targets already installed, so update matches what install placed.
     let locked: Option<Vec<String>> = read_lock(&lock_dir_for_scope(scope, &cwd)).map(|lock| {

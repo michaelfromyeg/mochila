@@ -16,11 +16,14 @@ mod validate;
 
 use std::collections::HashMap;
 
-use clap::{Args, Parser, Subcommand};
+use clap::builder::PossibleValue;
+use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum, ValueHint};
 
 use crate::core::diagnostics::{Error, Result};
 use crate::core::harness::HarnessCheck;
 use crate::core::version::WEFT_VERSION;
+use crate::kit::Scope;
+use crate::kit::config::ApplyScope;
 
 #[derive(Parser)]
 #[command(
@@ -55,7 +58,7 @@ enum Command {
     /// Scaffold a new plugin (weft.yaml + a sample skill)
     Init {
         /// Target directory
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
         /// Plugin name (kebab-case)
         #[arg(long)]
@@ -67,7 +70,7 @@ enum Command {
     /// Statically validate a plugin (the valid badge)
     Validate {
         /// Plugin directory
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
     },
     /// Compile a plugin (or a marketplace of plugins) to harness manifests
@@ -75,11 +78,11 @@ enum Command {
     /// Install a plugin (or a whole marketplace) into each harness: through its own plugin CLI where it has one, otherwise by placing the files it loads
     Install {
         /// Local dir, or a remote ref (github:/npm:/owner/repo, optional //subdir)
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
-        /// user | project
+        /// For your user account, or for one project
         #[arg(long, default_value = "project")]
-        scope: String,
+        scope: Scope,
         /// Comma-separated targets (default: all registered)
         #[arg(long)]
         target: Option<String>,
@@ -93,17 +96,17 @@ enum Command {
         #[arg(long)]
         managed: Option<String>,
         /// Project root for project-scope placement (default: cwd)
-        #[arg(long)]
+        #[arg(long, value_hint = ValueHint::DirPath)]
         cwd: Option<String>,
     },
     /// Uninstall what install put into each harness (read from the scope's weft.lock)
     Uninstall {
         /// Install target holding weft.lock (default: derived from --scope)
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
-        /// user | project
+        /// For your user account, or for one project
         #[arg(long, default_value = "project")]
-        scope: String,
+        scope: Scope,
         /// Remove only this plugin (id or bare name); default removes all
         #[arg(long)]
         plugin: Option<String>,
@@ -117,38 +120,38 @@ enum Command {
         /// Show what would change; write nothing
         #[arg(long)]
         dry_run: bool,
-        /// user | project | local
+        /// Whose config it was applied to
         #[arg(long, default_value = "user")]
-        scope: String,
+        scope: ApplyScope,
         /// Directory applied into (default: $HOME for user, the current directory for project and local)
-        #[arg(long)]
+        #[arg(long, value_hint = ValueHint::DirPath)]
         into: Option<String>,
     },
     /// Re-resolve refs, recompile, and re-place only artifacts whose hash changed
     Update {
         /// Plugin directory
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
-        /// user | project
+        /// For your user account, or for one project
         #[arg(long, default_value = "project")]
-        scope: String,
+        scope: Scope,
         /// Comma-separated targets (default: all registered)
         #[arg(long)]
         target: Option<String>,
         /// Project root for project-scope placement (default: cwd)
-        #[arg(long)]
+        #[arg(long, value_hint = ValueHint::DirPath)]
         cwd: Option<String>,
     },
     /// Reverse-compile an existing native plugin/marketplace into a Weft plugin
     Import {
         /// Dir with an existing native plugin or marketplace
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
         /// Source harness format
         #[arg(long, default_value = "claude")]
         from: String,
         /// Output directory
-        #[arg(long, default_value = "imported")]
+        #[arg(long, default_value = "imported", value_hint = ValueHint::DirPath)]
         out: String,
         /// Reverse-DNS namespace to assign (default com.imported)
         #[arg(long)]
@@ -160,7 +163,7 @@ enum Command {
     /// Run a component's evals against the real harnesses (reports UNTESTED honestly)
     Eval {
         /// Plugin directory
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
         /// Only eval this component leaf name
         #[arg(long)]
@@ -169,13 +172,13 @@ enum Command {
         #[arg(long)]
         harness: Option<String>,
         /// Vibes A/B: run each case against this git ref (or dir) and the working tree, side by side
-        #[arg(long)]
+        #[arg(long, value_hint = ValueHint::DirPath)]
         compare: Option<String>,
     },
     /// Run the deterministic publish gate (static valid + trace/output evals)
     Publish {
         /// Plugin directory
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
         /// Snapshot eval scores into evals/.baselines/ for the next release
         #[arg(long)]
@@ -184,22 +187,22 @@ enum Command {
     /// Sign weft.lock's artifact set (ed25519) -> weft.sig + weft.pub (the signed badge)
     Sign {
         /// Plugin dir with weft.lock
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
     },
     /// Verify weft.sig against weft.lock and the on-disk artifacts
     Verify {
         /// Plugin dir with weft.lock
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
     },
     /// Build a metadata index from plugin dirs (optionally federating the MCP Registry)
     Index {
         /// Plugin directories
-        #[arg(default_value = ".")]
+        #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dirs: Vec<String>,
         /// Output index file
-        #[arg(long, default_value = "index.json")]
+        #[arg(long, default_value = "index.json", value_hint = ValueHint::FilePath)]
         out: String,
         /// Ingest the MCP Registry (GET /v0.1/servers)
         #[arg(long)]
@@ -208,9 +211,34 @@ enum Command {
     /// Print the full CLI reference (a CLI map), generated from the command tree
     Docs {
         /// Write the Markdown reference to this file instead of stdout
-        #[arg(long)]
+        #[arg(long, value_hint = ValueHint::FilePath)]
         out: Option<String>,
     },
+    /// Print a shell completion script (the Homebrew formula installs these for you)
+    Completions {
+        /// Shell to complete in
+        shell: clap_complete::Shell,
+    },
+}
+
+impl ValueEnum for Scope {
+    fn value_variants<'a>() -> &'a [Self] {
+        &[Scope::User, Scope::Project]
+    }
+
+    fn to_possible_value(&self) -> Option<PossibleValue> {
+        Some(PossibleValue::new(self.as_str()))
+    }
+}
+
+impl ValueEnum for ApplyScope {
+    fn value_variants<'a>() -> &'a [Self] {
+        &[ApplyScope::User, ApplyScope::Project, ApplyScope::Local]
+    }
+
+    fn to_possible_value(&self) -> Option<PossibleValue> {
+        Some(PossibleValue::new(self.as_str()))
+    }
 }
 
 #[derive(Subcommand)]
@@ -218,6 +246,7 @@ enum MarketplaceCommand {
     /// Register a marketplace with every installed harness
     Add {
         /// owner/repo, a URL, or a local path to the marketplace
+        #[arg(value_hint = ValueHint::DirPath)]
         source: String,
         /// Comma-separated targets (default: all registered)
         #[arg(long)]
@@ -247,13 +276,13 @@ enum MarketplaceCommand {
 #[derive(Args)]
 struct ApplyArgs {
     /// Plugin directory
-    #[arg(default_value = ".")]
+    #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
     dir: String,
     /// user (under $HOME) | project (a repo's committed .claude/, .mcp.json, AGENTS.md, ...) | local (your own, uncommitted config for a repo: .claude/settings.local.json, Claude's local MCP servers, git-ignored files)
     #[arg(long, default_value = "user")]
-    scope: String,
+    scope: ApplyScope,
     /// Directory to apply into (default: $HOME for user, the current directory for project and local)
-    #[arg(long)]
+    #[arg(long, value_hint = ValueHint::DirPath)]
     into: Option<String>,
     /// Comma-separated components to apply (e.g. linear,postgres). Remembered, so a later apply keeps the selection
     #[arg(long)]
@@ -278,10 +307,10 @@ struct ApplyArgs {
 #[derive(Args)]
 struct BuildArgs {
     /// Local dir, or a remote ref (github:/npm:/owner/repo, optional //subdir)
-    #[arg(default_value = ".")]
+    #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
     dir: String,
     /// Output directory
-    #[arg(long, default_value = ".weft-out")]
+    #[arg(long, default_value = ".weft-out", value_hint = ValueHint::DirPath)]
     out: String,
     /// Comma-separated targets (default: all registered)
     #[arg(long)]
@@ -326,6 +355,10 @@ fn run(command: Command) -> Result<()> {
         } => init(&dir, name.as_deref(), namespace.as_deref()),
         Command::Validate { dir } => validate::validate(&dir),
         Command::Docs { out } => docs(out.as_deref()),
+        Command::Completions { shell } => {
+            clap_complete::generate(shell, &mut Cli::command(), "weft", &mut std::io::stdout());
+            Ok(())
+        }
         Command::Build(args) => build::build(&args),
         Command::Install {
             dir,
@@ -337,7 +370,7 @@ fn run(command: Command) -> Result<()> {
             cwd,
         } => install::install(
             &dir,
-            &scope,
+            scope,
             target.as_deref(),
             only.as_deref(),
             all,
@@ -345,7 +378,7 @@ fn run(command: Command) -> Result<()> {
             cwd,
         ),
         Command::Uninstall { dir, scope, plugin } => {
-            install::uninstall(&dir, &scope, plugin.as_deref())
+            install::uninstall(&dir, scope, plugin.as_deref())
         }
         Command::Import {
             dir,
@@ -360,7 +393,7 @@ fn run(command: Command) -> Result<()> {
             dry_run,
             scope,
             into,
-        } => apply::unapply(id.as_deref(), dry_run, &scope, into.as_deref()),
+        } => apply::unapply(id.as_deref(), dry_run, scope, into.as_deref()),
         Command::Sign { dir } => sign::sign(&dir),
         Command::Verify { dir } => sign::verify(&dir),
         Command::Update {
@@ -368,7 +401,7 @@ fn run(command: Command) -> Result<()> {
             scope,
             target,
             cwd,
-        } => install::update(&dir, &scope, target.as_deref(), cwd),
+        } => install::update(&dir, scope, target.as_deref(), cwd),
         Command::Eval {
             dir,
             component,
@@ -453,7 +486,6 @@ fn report_harness(checks: &[HarnessCheck]) {
 
 /// The Markdown CLI reference, rendered from the command tree so it can't drift.
 pub fn render_cli_reference() -> String {
-    use clap::CommandFactory;
     let mut root = Cli::command().term_width(100);
     let mut out = vec![
         "# Weft CLI reference".to_string(),

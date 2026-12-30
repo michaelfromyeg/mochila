@@ -29,6 +29,7 @@ class Weft < Formula
 
   def install
     bin.install "weft"
+    generate_completions_from_executable(bin/"weft", "completions")
   end
 
   test do

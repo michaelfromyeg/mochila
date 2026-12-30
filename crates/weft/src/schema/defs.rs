@@ -98,7 +98,11 @@ pub fn component_kind(kind: &str) -> Schema {
     match kind {
         "mcp" => common(
             "mcp",
-            vec![opt("config", array(config_var())), opt("native", native())],
+            vec![
+                opt("config", array(config_var())),
+                opt("native", native()),
+                opt("shared_login", Schema::Bool),
+            ],
         ),
         "instructions" => common("instructions", vec![opt("nested", Schema::Bool)]),
         "agent" => common("agent", vec![opt("native", native()), projects()]),

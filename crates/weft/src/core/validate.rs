@@ -9,6 +9,7 @@ use serde_json::Value;
 use crate::core::diagnostics::{Diagnostics, Result};
 use crate::core::loader::FetchedPlugin;
 use crate::js;
+use crate::kit::config::{McpLaunch, mcp_launch};
 use crate::kit::{frontmatter, harness_text};
 use crate::path;
 use crate::schema::defs;
@@ -28,7 +29,10 @@ pub fn validate_plugin(fb: &FetchedPlugin, diags: &mut Diagnostics) -> Result<()
         }
         match component.kind() {
             "skill" => validate_skill(fb, reference, abs, &location, diags)?,
-            "mcp" => validate_mcp(fb, reference, abs, &location, diags),
+            "mcp" => {
+                let shared_login = component.bool("shared_login") == Some(true);
+                validate_mcp(fb, reference, abs, shared_login, &location, diags);
+            }
             "agent" => validate_markdown(fb, reference, abs, &location, diags)?,
             "instructions" if abs.is_dir() => diags.error(
                 &location,
@@ -119,6 +123,7 @@ fn validate_mcp(
     fb: &FetchedPlugin,
     reference: &str,
     abs: &Path,
+    shared_login: bool,
     location: &str,
     diags: &mut Diagnostics,
 ) {
@@ -158,6 +163,17 @@ fn validate_mcp(
         diags.warn(
             &at,
             "server.json declares no `packages`, `remotes`, or `command`",
+        );
+    }
+    if shared_login
+        && !matches!(
+            mcp_launch(&server),
+            Some(McpLaunch::Remote { transport: "http", headers, .. }) if headers.is_empty()
+        )
+    {
+        diags.error(
+            location,
+            "shared_login is for a server reached at a streamable HTTP URL without its own headers",
         );
     }
     if let Some(args) = field("args")

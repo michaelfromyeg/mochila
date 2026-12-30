@@ -28,6 +28,10 @@ toml = { version = "1", features = ["preserve_order"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 ureq = "3"
 jsonschema = { version = "0.67", default-features = false }
+rmcp = { version = "3.17.1", default-features = false, features = ["client", "server", "auth", "transport-io", "transport-streamable-http-client-reqwest", "reqwest"] }
+tokio = { version = "1.55.1", default-features = false, features = ["rt", "macros", "time", "sync", "io-std"] }
+reqwest = { version = "0.13", default-features = false }
+async-trait = "0.1.95"
 
 [lints]
 workspace = true

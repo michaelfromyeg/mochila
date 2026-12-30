@@ -1,0 +1,151 @@
+# apply/mcp-shared-login
+
+$ weft apply dots --target claude,codex,cursor,opencode
+exit 0
+-- stdout
+|   set    ~/.claude.json mcpServers.notes
+|   set    ~/.codex/config.toml mcp_servers.notes
+|   set    ~/.cursor/mcp.json mcpServers.notes
+|   set    ~/.config/opencode/opencode.json mcp.notes
+| com.me/dots: made 4 change(s)
++ home/.claude.json
+| {
+|   "mcpServers": {
+|     "notes": {
+|       "type": "stdio",
+|       "command": "weft",
+|       "args": [
+|         "mcp",
+|         "connect",
+|         "https://notes.example/mcp"
+|       ],
+|       "env": {}
+|     }
+|   }
+| }
++ home/.codex/config.toml
+| [mcp_servers.notes]
+| command = "weft"
+| args = [ "mcp", "connect", "https://notes.example/mcp" ]
++ home/.config/opencode/opencode.json
+| {
+|   "mcp": {
+|     "notes": {
+|       "type": "local",
+|       "command": [
+|         "weft",
+|         "mcp",
+|         "connect",
+|         "https://notes.example/mcp"
+|       ],
+|       "enabled": true
+|     }
+|   }
+| }
++ home/.cursor/mcp.json
+| {
+|   "mcpServers": {
+|     "notes": {
+|       "command": "weft",
+|       "args": [
+|         "mcp",
+|         "connect",
+|         "https://notes.example/mcp"
+|       ]
+|     }
+|   }
+| }
++ home/.weft/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.me/dots": {
+|       "placements": [
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "notes"
+|           ],
+|           "value": {
+|             "type": "stdio",
+|             "command": "weft",
+|             "args": [
+|               "mcp",
+|               "connect",
+|               "https://notes.example/mcp"
+|             ],
+|             "env": {}
+|           },
+|           "targets": [
+|             "claude"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "notes"
+|           ],
+|           "value": {
+|             "command": "weft",
+|             "args": [
+|               "mcp",
+|               "connect",
+|               "https://notes.example/mcp"
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "notes"
+|           ],
+|           "value": {
+|             "command": "weft",
+|             "args": [
+|               "mcp",
+|               "connect",
+|               "https://notes.example/mcp"
+|             ]
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "notes"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": [
+|               "weft",
+|               "mcp",
+|               "connect",
+|               "https://notes.example/mcp"
+|             ],
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }

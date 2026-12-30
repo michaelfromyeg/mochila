@@ -197,6 +197,9 @@
                   },
                   "additionalProperties": {}
                 }
+              },
+              "shared_login": {
+                "type": "boolean"
               }
             },
             "required": [

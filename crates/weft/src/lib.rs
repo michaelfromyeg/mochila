@@ -8,6 +8,7 @@ pub mod index;
 pub mod js;
 pub mod json;
 pub mod kit;
+pub mod mcp;
 pub mod path;
 pub mod schema;
 pub mod yaml;

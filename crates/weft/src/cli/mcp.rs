@@ -35,7 +35,10 @@ pub(super) fn logout(url: &str) -> Result<()> {
 }
 
 pub(super) fn list() -> Result<()> {
-    let sign_ins = mcp::sign_ins()?;
+    let (sign_ins, problems) = mcp::sign_ins()?;
+    for problem in problems {
+        log::warn(&format!("! can't read {problem}"));
+    }
     let urls: Vec<Value> = sign_ins.iter().map(|s| json!({ "url": s.url })).collect();
     log::data(&Value::Array(urls));
     if sign_ins.is_empty() {

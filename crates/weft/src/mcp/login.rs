@@ -1,6 +1,6 @@
 //! `weft mcp login`: the browser sign-in, with a one-shot local server for its redirect.
 
-use std::io::{self, BufRead, BufReader, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -47,11 +47,18 @@ pub fn login(options: &LoginOptions, show_url: impl Fn(&str)) -> Result<()> {
         }
         state.start_authorization(request).await.map_err(explain)?;
         let page = state.get_authorization_url().await.map_err(explain)?;
+        // The server chose this address, and opening one runs whatever handles it, so
+        // only a web page will do.
+        let expected_state = server_url(&page)?
+            .query_pairs()
+            .find_map(|(name, value)| (name == "state").then(|| value.into_owned()))
+            .ok_or_else(|| Error::msg("the sign-in address has no state"))?;
         show_url(&page);
         if options.open_browser {
             open_browser(&page);
         }
-        let waiting = tokio::task::spawn_blocking(move || wait_for_redirect(&listener));
+        let waiting =
+            tokio::task::spawn_blocking(move || wait_for_redirect(&listener, &expected_state));
         let query = tokio::time::timeout(WAIT, waiting)
             .await
             .map_err(|_| Error::msg("nobody signed in within 5 minutes; run it again"))?
@@ -75,15 +82,18 @@ fn explain(e: AuthError) -> Error {
     }
 }
 
-/// The query of the browser's request to `/callback`. Other requests (a favicon) get a 404.
-fn wait_for_redirect(listener: &TcpListener) -> io::Result<String> {
+/// The query of the browser's request to `/callback`, known by the `state` this sign-in
+/// sent. Other requests (a favicon, another program's) get a 404.
+fn wait_for_redirect(listener: &TcpListener, expected_state: &str) -> io::Result<String> {
     loop {
         let (mut stream, _) = listener.accept()?;
         stream.set_read_timeout(Some(Duration::from_secs(5)))?;
         let Ok(target) = request_target(&stream) else {
             continue;
         };
-        if let Some(query) = target.strip_prefix("/callback?") {
+        if let Some(query) = target.strip_prefix("/callback?")
+            && has_state(query, expected_state)
+        {
             let failed = query.split('&').any(|p| p.starts_with("error="));
             let message = if failed {
                 "Sign-in failed. The terminal says why."
@@ -98,9 +108,17 @@ fn wait_for_redirect(listener: &TcpListener) -> io::Result<String> {
     }
 }
 
+fn has_state(query: &str, expected: &str) -> bool {
+    reqwest::Url::parse(&format!("http://localhost/?{query}")).is_ok_and(|url| {
+        url.query_pairs()
+            .any(|(name, value)| name == "state" && value == expected)
+    })
+}
+
 /// The path and query of a request, read up to the end of its headers.
 fn request_target(stream: &TcpStream) -> io::Result<String> {
-    let mut lines = BufReader::new(stream).lines();
+    const LIMIT: u64 = 64 * 1024;
+    let mut lines = BufReader::new(stream.take(LIMIT)).lines();
     let first = lines.next().unwrap_or_else(|| Ok(String::new()))?;
     for line in lines {
         if line?.is_empty() {

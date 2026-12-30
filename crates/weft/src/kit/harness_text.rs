@@ -93,7 +93,7 @@ pub fn render<'a>(text: &'a str, target: &str) -> Result<Cow<'a, str>, String> {
             .collect();
         if markers.is_empty() {
             let blank = line.trim().is_empty();
-            let joins_gap = closing_gap && blank && (out.is_empty() || out.ends_with("\n\n"));
+            let joins_gap = closing_gap && blank && ends_blank(&out);
             closing_gap = false;
             if keep && !joins_gap {
                 out.push_str(line);
@@ -141,6 +141,11 @@ pub fn render<'a>(text: &'a str, target: &str) -> Result<Cow<'a, str>, String> {
     } else {
         Cow::Borrowed(text)
     })
+}
+
+/// Whether the last line of `text` is blank, or there is none.
+fn ends_blank(text: &str) -> bool {
+    text.lines().next_back().is_none_or(|l| l.trim().is_empty())
 }
 
 /// A block whose `weft:end` hasn't come yet.
@@ -252,6 +257,14 @@ mod tests {
         assert_eq!(
             render(DOC, "cursor").unwrap(),
             "Use tabs.\n\nRun the tests.\n"
+        );
+    }
+
+    #[test]
+    fn windows_line_endings_leave_no_gap_either() {
+        assert_eq!(
+            render(&DOC.replace('\n', "\r\n"), "cursor").unwrap(),
+            "Use tabs.\r\n\r\nRun the tests.\r\n"
         );
     }
 

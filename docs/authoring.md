@@ -163,7 +163,7 @@ text a harness doesn't get; `weft build`, `install`, `apply` and `eval` all do t
 
 - Blocks don't nest, and each needs a `weft:end`. `weft validate` reports a missing one
   or a mistyped harness.
-- Markers in code (a fenced block or backticks) are left as they are. A block may hold
+- Markers in code (a fenced block or backticks, not an indented block) are left as they are. A block may hold
   code.
 - They don't work in frontmatter. For an agent's keys use `native`, above; to keep a
   whole component from a harness, use `targets`.

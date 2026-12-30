@@ -86,6 +86,12 @@ try {
         throw "weft didn't uninstall through codex.cmd"
     }
 
+    # The completion script loads in PowerShell and offers weft's commands.
+    Invoke-Weft completions powershell | Out-String | Invoke-Expression
+    $line = "weft una"
+    $offered = (TabExpansion2 $line $line.Length).CompletionMatches.CompletionText
+    if ($offered -notcontains "unapply") { throw "completing '$line' offered: $offered" }
+
     Write-Output "windows smoke test passed"
 } finally {
     Remove-Item -Recurse -Force $root -ErrorAction SilentlyContinue

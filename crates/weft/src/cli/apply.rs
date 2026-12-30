@@ -4,24 +4,13 @@ use serde_json::{Map, Value, json};
 
 use super::{ApplyArgs, exit, log, parse_harness_versions, parse_list, report_harness};
 use crate::adapters;
-use crate::core::diagnostics::{Error, Result};
+use crate::core::diagnostics::Result;
 use crate::core::harness::HarnessCheck;
+use crate::kit::config::ApplyScope;
 use crate::path;
 
-fn parse_apply_scope(arg: &str) -> Result<crate::kit::config::ApplyScope> {
-    use crate::kit::config::ApplyScope;
-    match arg {
-        "user" => Ok(ApplyScope::User),
-        "project" => Ok(ApplyScope::Project),
-        "local" => Ok(ApplyScope::Local),
-        other => Err(Error::msg(format!(
-            "--scope must be \"user\", \"project\" or \"local\", not \"{other}\""
-        ))),
-    }
-}
-
-fn default_base(scope: crate::kit::config::ApplyScope) -> String {
-    if scope == crate::kit::config::ApplyScope::User {
+fn default_base(scope: ApplyScope) -> String {
+    if scope == ApplyScope::User {
         crate::core::home()
     } else {
         path::cwd()
@@ -29,16 +18,8 @@ fn default_base(scope: crate::kit::config::ApplyScope) -> String {
 }
 
 /// `  op  path [key]`, with paths relative to the base (`~/x` at the user scope).
-fn print_apply_actions(
-    actions: &[crate::core::apply::ApplyAction],
-    base: &str,
-    scope: crate::kit::config::ApplyScope,
-) {
-    let prefix = if scope == crate::kit::config::ApplyScope::User {
-        "~/"
-    } else {
-        ""
-    };
+fn print_apply_actions(actions: &[crate::core::apply::ApplyAction], base: &str, scope: ApplyScope) {
+    let prefix = if scope == ApplyScope::User { "~/" } else { "" };
     for a in actions {
         let short = match a.path.strip_prefix(&format!("{base}/")) {
             Some(rest) => format!("{prefix}{rest}"),
@@ -71,7 +52,7 @@ fn harness_check_json(h: &HarnessCheck) -> Value {
 
 pub(super) fn apply(args: &ApplyArgs) -> Result<()> {
     use crate::core::apply::{ApplyOptions, apply};
-    let scope = parse_apply_scope(&args.scope)?;
+    let scope = args.scope;
     let base = path::resolve1(&args.into.clone().unwrap_or_else(|| default_base(scope)));
     let check = args.check;
     let dry_run = check || args.dry_run;
@@ -158,12 +139,12 @@ pub(super) fn apply(args: &ApplyArgs) -> Result<()> {
         res.actions.len()
     ));
     if check && !res.actions.is_empty() {
-        let scope_flag = if scope == crate::kit::config::ApplyScope::User {
+        let scope_flag = if scope == ApplyScope::User {
             String::new()
         } else {
             format!(" --scope {}", scope.as_str())
         };
-        let commit = if scope == crate::kit::config::ApplyScope::Project {
+        let commit = if scope == ApplyScope::Project {
             " and commit the result"
         } else {
             ""
@@ -179,10 +160,9 @@ pub(super) fn apply(args: &ApplyArgs) -> Result<()> {
 pub(super) fn unapply(
     id: Option<&str>,
     dry_run: bool,
-    scope: &str,
+    scope: ApplyScope,
     into: Option<&str>,
 ) -> Result<()> {
-    let scope = parse_apply_scope(scope)?;
     let base = path::resolve1(&into.map_or_else(|| default_base(scope), String::from));
     let Some(id) = id else {
         let ids = crate::core::apply::applied_sources(&base, scope)?;

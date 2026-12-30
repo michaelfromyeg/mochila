@@ -26,6 +26,7 @@ Commands:
   verify       Verify weft.sig against weft.lock and the on-disk artifacts
   index        Build a metadata index from plugin dirs (optionally federating the MCP Registry)
   docs         Print the full CLI reference (a CLI map), generated from the command tree
+  completions  Print a shell completion script (the Homebrew formula installs these for you)
   help         Print this message or the help of the given subcommand(s)
 
 Options:
@@ -45,7 +46,7 @@ Arguments:
   [DIR]  Plugin directory [default: .]
 
 Options:
-      --scope <SCOPE>      user (under $HOME) | project (a repo's committed .claude/, .mcp.json, AGENTS.md, ...) | local (your own, uncommitted config for a repo: .claude/settings.local.json, Claude's local MCP servers, git-ignored files) [default: user]
+      --scope <SCOPE>      user (under $HOME) | project (a repo's committed .claude/, .mcp.json, AGENTS.md, ...) | local (your own, uncommitted config for a repo: .claude/settings.local.json, Claude's local MCP servers, git-ignored files) [default: user] [possible values: user, project, local]
       --into <INTO>        Directory to apply into (default: $HOME for user, the current directory for project and local)
       --only <ONLY>        Comma-separated components to apply (e.g. linear,postgres). Remembered, so a later apply keeps the selection
       --target <TARGET>    Comma-separated harnesses (default: all)
@@ -76,6 +77,22 @@ Options:
       --harness <HARNESS>  Declare installed harness version(s) to check the emitted format against, e.g. `codex@0.130` (comma-separated). Skips auto-detection for those targets
       --harness-check      Detect the installed harness version per target and warn when the emitted format is outside the adapter's verified range (axis 4). Use --no-harness-check for hermetic builds
   -h, --help               Print help
+```
+
+## `weft completions`
+
+Print a shell completion script (the Homebrew formula installs these for you)
+
+```
+Print a shell completion script (the Homebrew formula installs these for you)
+
+Usage: weft completions <SHELL>
+
+Arguments:
+  <SHELL>  Shell to complete in [possible values: bash, elvish, fish, powershell, zsh]
+
+Options:
+  -h, --help  Print help
 ```
 
 ## `weft docs`
@@ -192,7 +209,7 @@ Arguments:
   [DIR]  Local dir, or a remote ref (github:/npm:/owner/repo, optional //subdir) [default: .]
 
 Options:
-      --scope <SCOPE>      user | project [default: project]
+      --scope <SCOPE>      For your user account, or for one project [default: project] [possible values: user, project]
       --target <TARGET>    Comma-separated targets (default: all registered)
       --only <ONLY>        Comma-separated component names to install piecemeal (e.g. one skill)
       --all                Install to requested targets even if the harness is not detected
@@ -335,7 +352,7 @@ Arguments:
 
 Options:
       --dry-run        Show what would change; write nothing
-      --scope <SCOPE>  user | project | local [default: user]
+      --scope <SCOPE>  Whose config it was applied to [default: user] [possible values: user, project, local]
       --into <INTO>    Directory applied into (default: $HOME for user, the current directory for project and local)
   -h, --help           Print help
 ```
@@ -353,7 +370,7 @@ Arguments:
   [DIR]  Install target holding weft.lock (default: derived from --scope) [default: .]
 
 Options:
-      --scope <SCOPE>    user | project [default: project]
+      --scope <SCOPE>    For your user account, or for one project [default: project] [possible values: user, project]
       --plugin <PLUGIN>  Remove only this plugin (id or bare name); default removes all
   -h, --help             Print help
 ```
@@ -371,7 +388,7 @@ Arguments:
   [DIR]  Plugin directory [default: .]
 
 Options:
-      --scope <SCOPE>    user | project [default: project]
+      --scope <SCOPE>    For your user account, or for one project [default: project] [possible values: user, project]
       --target <TARGET>  Comma-separated targets (default: all registered)
       --cwd <CWD>        Project root for project-scope placement (default: cwd)
   -h, --help             Print help

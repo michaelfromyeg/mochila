@@ -1,7 +1,11 @@
 # apply/bad-scope
 
 $ weft apply dots --scope global
-exit 1
+exit 2
 -- stderr
+| error: invalid value 'global' for '--scope <SCOPE>'
+|   [possible values: user, project, local]
 |
-| --scope must be "user", "project" or "local", not "global"
+|   tip: a similar value exists: 'local'
+|
+| For more information, try '--help'.

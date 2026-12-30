@@ -18,6 +18,19 @@ To run it from a checkout of this repo instead, with a Rust toolchain:
 cargo build -p weft          # then use target/debug/weft wherever this guide says weft
 ```
 
+Homebrew installs tab completion for bash, zsh and fish with the binary. Otherwise, load it
+from your shell's startup file:
+
+```sh
+eval "$(weft completions bash)"          # ~/.bashrc
+source <(weft completions zsh)           # ~/.zshrc, after compinit
+weft completions fish | source           # ~/.config/fish/config.fish
+```
+
+```powershell
+weft completions powershell | Out-String | Invoke-Expression   # $PROFILE
+```
+
 Optional: the `claude` CLI, to run `claude plugin validate` on generated output.
 
 ## 1. Scaffold a plugin

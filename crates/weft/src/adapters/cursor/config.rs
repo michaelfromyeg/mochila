@@ -26,7 +26,8 @@ use crate::kit::config::{
     ApplyScope, ConfigAdapter, ConfigCtx, ConfigFormat, McpLaunch, Owned, PlaceResult, Placement,
     entries_for, passthrough_entries, permission_mode, place_agents_md,
     place_in_ignored_project_files, place_markdown_file, place_mcp, place_tree,
-    placed_by_another_target, read_hook_groups, read_settings, rules, skip,
+    placed_by_another_target, read_from_another_target, read_hook_groups, read_settings, rules,
+    skip,
 };
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
@@ -211,13 +212,14 @@ impl ConfigAdapter for CursorConfig {
                 if placed_by_another_target(component, ctx, &["claude"])
                     || placed_by_another_target(component, ctx, SHARED_SKILLS_TARGETS)
                 {
-                    return Ok(Vec::new());
+                    let others = [&["claude"], SHARED_SKILLS_TARGETS].concat();
+                    return read_from_another_target(component, ctx, &others);
                 }
                 place_tree(ctx, reference, &format!(".agents/skills/{leaf}"))
             }
             "agent" => {
                 if placed_by_another_target(component, ctx, &["claude"]) {
-                    return Ok(Vec::new());
+                    return read_from_another_target(component, ctx, &["claude"]);
                 }
                 place_markdown_file(ctx, component, ".cursor/agents")
             }
@@ -235,7 +237,15 @@ impl ConfigAdapter for CursorConfig {
                 if ctx.scope == ApplyScope::User {
                     return Ok(Vec::new());
                 }
-                place_agents_md(component, ctx, "")
+                let mut placed = place_agents_md(component, ctx, "")?;
+                // Cursor reads a project's CLAUDE.md as well as its AGENTS.md
+                // (cursor.com/help/customization/rules).
+                if !ctx.same_for(component, &["claude"])? {
+                    placed.push(skip(
+                        "Cursor reads CLAUDE.md too, so it also gets Claude Code's weft:only text",
+                    ));
+                }
+                Ok(placed)
             }
             "mcp" => place_mcp(
                 ctx,

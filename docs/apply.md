@@ -67,6 +67,24 @@ type its name. In a project that skill would sit in `.agents/skills`, where Code
 Cursor, OpenCode, pi and oh-my-pi would load it as one of theirs, so weft skips it when
 the same apply writes for any of them.
 
+### Text for some harnesses only
+
+[`weft:only` text](authoring.md#text-for-some-harnesses-only) needs a file per harness,
+and in a project most of them read the same `AGENTS.md` and `.agents/skills`:
+
+- When Claude Code's instructions differ from the others', `CLAUDE.md` holds its whole
+  text instead of importing `AGENTS.md`. Cursor reads `CLAUDE.md` as well, so it gets
+  Claude Code's text too, and weft says so.
+- When harnesses that share a file would get different text, the apply fails before
+  writing anything.
+- Cursor and Antigravity often read a skill or agent from another harness's directory.
+  They then get that harness's text, and weft says so.
+- A file with markers can't also be the file harnesses read, so keep the source somewhere
+  like `agents/AGENTS.md`. A skill or agent with markers is copied rather than linked.
+
+At the user scope each harness has its own instructions file, so only skills are shared
+(`~/.agents/skills`, read by Codex, OpenCode and pi).
+
 A plugin's hooks reach its own files through `${CLAUDE_PLUGIN_ROOT}`, which a harness
 sets only for a plugin it installed. `weft apply` points those commands at the plugin's
 directory instead: by absolute path for the user and for `--scope local`, and relative

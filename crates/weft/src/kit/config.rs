@@ -229,6 +229,8 @@ impl Platform {
 
 pub struct ConfigCtx<'a> {
     pub plugin: &'a Plugin,
+    /// The target being placed.
+    pub target: &'a str,
     pub scope: ApplyScope,
     /// The absolute directory relative placements resolve against.
     pub base: String,
@@ -244,22 +246,45 @@ pub struct ConfigCtx<'a> {
 }
 
 impl ConfigCtx<'_> {
+    /// A plugin file as this target gets it: Markdown without other harnesses' text.
     pub fn read(&self, rel: &str) -> Result<Vec<u8>> {
-        self.fb.require(rel)
+        self.fb.require_for(rel, self.target)
     }
 
     pub fn read_string(&self, rel: &str) -> Result<String> {
-        self.fb.require_string(rel)
+        Ok(String::from_utf8_lossy(&self.read(rel)?).into_owned())
+    }
+
+    /// Whether this target gets `reference` as it is, so it can be a link to the source.
+    fn is_verbatim(&self, reference: &str) -> Result<bool> {
+        for rel in self.fb.files(reference) {
+            if self.read(&rel)? != self.fb.require(&rel)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    /// Whether `component` reads the same for this target and for each of `others` that
+    /// this apply places it for.
+    pub fn same_for(&self, component: &Component, others: &[&str]) -> Result<bool> {
+        let files = self.fb.files(component.reference());
+        for other in others {
+            if !self.targets.iter().any(|t| t == other) || !component.is_for(other) {
+                continue;
+            }
+            for rel in &files {
+                if self.read(rel)? != self.fb.require_for(rel, other)? {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(true)
     }
 
     /// Every file under a plugin directory, or the single file `reference` names.
     pub fn files(&self, reference: &str) -> Result<Vec<SourceFile>> {
-        let abs = path::join2(&self.fb.root, reference);
-        let listed = if std::path::Path::new(&abs).is_dir() {
-            self.fb.list(reference)
-        } else {
-            vec![reference.to_string()]
-        };
+        let listed = self.fb.files(reference);
         let single = listed.len() == 1;
         listed
             .iter()
@@ -283,6 +308,7 @@ impl ConfigCtx<'_> {
     pub fn with_scope(&self, scope: ApplyScope) -> ConfigCtx<'_> {
         ConfigCtx {
             plugin: self.plugin,
+            target: self.target,
             scope,
             base: self.base.clone(),
             home: self.home.clone(),
@@ -307,10 +333,10 @@ pub trait ConfigAdapter: Sync {
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>>;
 }
 
-/// A component's directory at `dest_dir`: a link when `ctx.link`, otherwise a copy of
-/// every file, keeping its layout and executable bits.
+/// A component's directory at `dest_dir`: a link when `ctx.link` and the target gets it
+/// as it is, otherwise a copy of every file, keeping its layout and executable bits.
 pub fn place_tree(ctx: &ConfigCtx, reference: &str, dest_dir: &str) -> Result<Vec<PlaceResult>> {
-    if ctx.link {
+    if ctx.link && ctx.is_verbatim(reference)? {
         return Ok(vec![PlaceResult::Place(Placement::new(
             dest_dir,
             Owned::Link {
@@ -333,9 +359,10 @@ pub fn place_tree(ctx: &ConfigCtx, reference: &str, dest_dir: &str) -> Result<Ve
         .collect())
 }
 
-/// One plugin file at `dest`: a link when `ctx.link`, otherwise a copy.
+/// One plugin file at `dest`: a link when `ctx.link` and the target gets it as it is,
+/// otherwise a copy.
 pub fn place_file(ctx: &ConfigCtx, reference: &str, dest: &str) -> Result<PlaceResult> {
-    if ctx.link {
+    if ctx.link && ctx.is_verbatim(reference)? {
         return Ok(PlaceResult::Place(Placement::new(
             dest,
             Owned::Link {
@@ -554,6 +581,22 @@ pub fn passthrough_entries(
         leaves(&mut Vec::new(), values, &mut out, (path, format));
     }
     out
+}
+
+/// What a target places for a component it reads from the copy one of `others` gets:
+/// nothing, with a skip saying so when that copy's text isn't this target's.
+pub fn read_from_another_target(
+    component: &Component,
+    ctx: &ConfigCtx,
+    others: &[&str],
+) -> Result<Vec<PlaceResult>> {
+    if ctx.same_for(component, others)? {
+        return Ok(Vec::new());
+    }
+    Ok(vec![skip(format!(
+        "{} reads another harness's copy of this, so it gets that harness's weft:only text",
+        ctx.target
+    ))])
 }
 
 /// True when another target in this apply also places `component`, among `others`.

@@ -3,6 +3,7 @@
 
 pub mod config;
 pub mod frontmatter;
+pub mod harness_text;
 pub mod import;
 pub mod mcp;
 pub mod native;
@@ -311,8 +312,9 @@ impl PluginCtx<'_> {
         )
     }
 
+    /// A plugin file as this target gets it: Markdown without other harnesses' text.
     pub fn read(&self, rel: &str) -> Result<Vec<u8>> {
-        self.fb.require(rel)
+        self.fb.require_for(rel, self.target)
     }
 
     /// Whether a plugin file has its executable bit set.
@@ -321,7 +323,7 @@ impl PluginCtx<'_> {
     }
 
     pub fn read_string(&self, rel: &str) -> Result<String> {
-        self.fb.require_string(rel)
+        Ok(String::from_utf8_lossy(&self.read(rel)?).into_owned())
     }
 
     /// Files under a plugin directory, relative to the plugin root, sorted.
@@ -502,7 +504,7 @@ pub fn place_passthrough(ctx: &PluginCtx, reference: &str, dir: &str) -> Result<
         executable: ctx.is_executable(reference),
         ..Artifact::new(
             format!("{dir}/{}", crate::path::basename(reference)),
-            ctx.read(reference)?,
+            ctx.fb.require(reference)?,
             ArtifactKind::Hook,
         )
     }])

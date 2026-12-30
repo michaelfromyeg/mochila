@@ -1,0 +1,8 @@
+# apply/harness-text-in-a-shared-file
+
+$ weft apply --scope project --target codex,pi
+exit 1
+-- stderr
+|
+| conflicting placements:
+|   error <SB>/work/repo/AGENTS.md: two targets place different content at <SB>/work/repo/AGENTS.md; they share the file, so weft:only text can't tell them apart

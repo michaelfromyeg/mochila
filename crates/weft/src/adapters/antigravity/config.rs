@@ -19,7 +19,8 @@ use crate::kit::config::{
     ApplyScope, ConfigAdapter, ConfigCtx, ConfigFormat, McpLaunch, Os, PlaceResult, Placement,
     entries_for, git_ignored_only, passthrough_entries, permission_mode, place_agents_md,
     place_in_ignored_project_files, place_mcp, place_tree, placed_by_another_target,
-    read_hook_groups, read_settings, rules, skip, unsupported_env_and_attribution,
+    read_from_another_target, read_hook_groups, read_settings, rules, skip,
+    unsupported_env_and_attribution,
 };
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
@@ -80,7 +81,8 @@ impl ConfigAdapter for AntigravityConfig {
         match component.kind() {
             "skill" => {
                 if user && in_shared_skills(component, ctx) {
-                    return Ok(Vec::new());
+                    let others = [&["cursor"], SHARED_SKILLS_TARGETS].concat();
+                    return read_from_another_target(component, ctx, &others);
                 }
                 place_tree(ctx, reference, &format!("{dir}/skills/{leaf}"))
             }

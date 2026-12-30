@@ -671,3 +671,115 @@
   steps:
     - weft: build p --target claude,antigravity --no-harness-check
     - weft: apply p --scope project --into proj --target claude,antigravity
+
+- name: harness-text
+  files:
+    work/dots/weft.yaml: |
+      name: dots
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - instructions: AGENTS.md
+        - skill: skills/review
+    work/dots/AGENTS.md: |
+      Use tabs.
+
+      <!-- weft:only claude -->
+      Plan with the Task tool.
+      <!-- weft:end -->
+
+      Run the tests.
+    work/dots/skills/review/SKILL.md: |
+      ---
+      name: review
+      description: Reviews the current branch before it is merged.
+      ---
+      Read the diff.
+
+      <!-- weft:only claude -->
+      Review each file with the Task tool.
+      <!-- weft:end -->
+      <!-- weft:except claude -->
+      Review the files one at a time.
+      <!-- weft:end -->
+
+      Write `<!-- weft:only claude -->` to mark text for one harness.
+  steps:
+    - weft: apply dots --target claude,codex,cursor --verbose
+
+- name: harness-text-project
+  files:
+    work/repo/weft.yaml: |
+      name: repo
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - instructions: agents/AGENTS.md
+        - skill: agents/skills/review
+    work/repo/agents/AGENTS.md: |
+      Use tabs.
+
+      <!-- weft:only claude -->
+      Plan with the Task tool.
+      <!-- weft:end -->
+
+      Run the tests.
+    work/repo/agents/skills/review/SKILL.md: |
+      ---
+      name: review
+      description: Reviews the current branch before it is merged.
+      ---
+      Read the diff.
+
+      <!-- weft:only claude -->
+      Review each file with the Task tool.
+      <!-- weft:end -->
+      <!-- weft:except claude -->
+      Review the files one at a time.
+      <!-- weft:end -->
+
+      Write `<!-- weft:only claude -->` to mark text for one harness.
+  git: [work/repo]
+  steps:
+    - weft: apply --scope project --target claude,codex,cursor --verbose
+      cwd: work/repo
+    - weft: apply --scope project --target claude,codex,cursor --check
+      cwd: work/repo
+
+- name: harness-text-in-a-shared-file
+  files:
+    work/repo/weft.yaml: |
+      name: repo
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - instructions: agents/AGENTS.md
+    work/repo/agents/AGENTS.md: |
+      <!-- weft:only codex -->
+      Use apply_patch.
+      <!-- weft:end -->
+  git: [work/repo]
+  steps:
+    - weft: apply --scope project --target codex,pi
+      cwd: work/repo
+
+- name: harness-text-in-its-own-agents-md
+  files:
+    work/repo/weft.yaml: |
+      name: repo
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - instructions: AGENTS.md
+    work/repo/AGENTS.md: |
+      Use tabs.
+
+      <!-- weft:only claude -->
+      Plan with the Task tool.
+      <!-- weft:end -->
+
+      Run the tests.
+  git: [work/repo]
+  steps:
+    - weft: apply --scope project --target claude,codex
+      cwd: work/repo

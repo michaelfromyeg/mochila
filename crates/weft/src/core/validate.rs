@@ -9,7 +9,7 @@ use serde_json::Value;
 use crate::core::diagnostics::{Diagnostics, Result};
 use crate::core::loader::FetchedPlugin;
 use crate::js;
-use crate::kit::frontmatter;
+use crate::kit::{frontmatter, harness_text};
 use crate::path;
 use crate::schema::defs;
 
@@ -41,8 +41,29 @@ pub fn validate_plugin(fb: &FetchedPlugin, diags: &mut Diagnostics) -> Result<()
             // command / passthrough: existence is the only static gate.
             _ => {}
         }
+        // A passthrough is copied as it is, markers and all.
+        if component.kind() != "passthrough" {
+            validate_harness_text(fb, reference, &location, diags);
+        }
     }
     Ok(())
+}
+
+/// A component's Markdown closes every `weft:only` block and names real harnesses.
+fn validate_harness_text(
+    fb: &FetchedPlugin,
+    reference: &str,
+    location: &str,
+    diags: &mut Diagnostics,
+) {
+    for rel in fb.files(reference) {
+        if harness_text::applies_to(&rel)
+            && let Ok(text) = fb.read_string(&rel)
+            && let Err(e) = harness_text::check(&text)
+        {
+            diags.error(location, format!("{rel}: {e}"));
+        }
+    }
 }
 
 /// Where a file's issue is: `<component>.<kind>.<path in the file>`, or just

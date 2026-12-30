@@ -33,6 +33,11 @@ impl Frontmatter {
     }
 }
 
+/// How many bytes of `md` its frontmatter takes, `---` lines included.
+pub fn block_len(md: &str) -> usize {
+    FM.find(md).map_or(0, |m| m.end())
+}
+
 pub fn parse(md: &str) -> Result<Frontmatter, YamlError> {
     let Some(caps) = FM.captures(md) else {
         return Ok(Frontmatter {

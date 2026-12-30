@@ -1,0 +1,7 @@
+# build/harness-text-mistyped
+
+$ weft build plugin --no-harness-check
+exit 1
+-- stderr
+|
+| <SB>/work/plugin/skills/review/SKILL.md: line 5: weft:only names "cluade", which isn't a harness (one of: claude, codex, cursor, copilot, opencode, zed, gemini, amp, aider, pi, omp, antigravity, claude-desktop)

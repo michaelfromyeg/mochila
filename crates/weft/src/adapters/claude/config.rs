@@ -124,6 +124,15 @@ impl ConfigAdapter for ClaudeConfig {
                 } else {
                     format!("{dir}/")
                 };
+                // The others share AGENTS.md. When Claude Code's text differs from theirs it
+                // goes into CLAUDE.md, which Claude Code reads instead.
+                let others: Vec<&str> = ctx.targets.iter().map(String::as_str).collect();
+                if !ctx.same_for(component, &others)? {
+                    return Ok(vec![PlaceResult::Place(Placement::file(
+                        format!("{prefix}CLAUDE.md"),
+                        ctx.read(reference)?,
+                    ))]);
+                }
                 Ok(vec![
                     PlaceResult::Place(Placement::file(
                         format!("{prefix}AGENTS.md"),

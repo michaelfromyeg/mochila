@@ -7,7 +7,7 @@ is published in the `@michaelfromyeg/mochila-schema` npm package, for editor aut
 validators:
 
 ```yaml
-# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@2/dist/schemas/mochila-yaml.schema.json
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@3/dist/schemas/mochila-yaml.schema.json
 ```
 
 The others are `marketplace-yaml`, `cases-yaml`, `mochila-lock` and `hooks-json`

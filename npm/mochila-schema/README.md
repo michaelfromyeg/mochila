@@ -4,7 +4,7 @@ JSON Schemas (draft 2020-12) for [mochila](https://github.com/michaelfromyeg/moc
 manifests, for editor autocomplete and validators:
 
 ```yaml
-# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@2/dist/schemas/mochila-yaml.schema.json
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@3/dist/schemas/mochila-yaml.schema.json
 ```
 
 The others are `marketplace-yaml`, `mochila-lock`, `cases-yaml`, `hooks-json` and

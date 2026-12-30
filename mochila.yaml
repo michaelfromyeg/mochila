@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@2/dist/schemas/mochila-yaml.schema.json
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@3/dist/schemas/mochila-yaml.schema.json
 # This repo's own agent config, applied with `mochila apply --scope project` (see AGENTS.md).
 name: mochila-repo
 version: "1.0.0"

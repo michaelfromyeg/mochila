@@ -1,0 +1,91 @@
+# build/harness-text
+
+$ weft build plugin --target claude,codex --no-harness-check
+exit 0
+-- stdout
+| Built com.me/notes -> .weft-out/
+|   claude: 3 files (catalog at .weft-out/claude)
+|   codex: 4 files (catalog at .weft-out/codex)
++ work/.weft-out/claude/.claude-plugin/marketplace.json
+| {
+|   "name": "notes",
+|   "owner": {
+|     "name": "Me"
+|   },
+|   "plugins": [
+|     {
+|       "name": "notes",
+|       "source": "./plugins/notes",
+|       "version": "1.0.0"
+|     }
+|   ]
+| }
++ work/.weft-out/claude/plugins/notes/.claude-plugin/plugin.json
+| {
+|   "name": "notes",
+|   "version": "1.0.0",
+|   "author": {
+|     "name": "Me"
+|   }
+| }
++ work/.weft-out/claude/plugins/notes/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews the current branch before it is merged.
+| ---
+| Read the diff.
+|
+| Review each file with the Task tool.
+|
+| Write `<!-- weft:only claude -->` to mark text for one harness.
++ work/.weft-out/codex/.agents/plugins/marketplace.json
+| {
+|   "name": "notes",
+|   "interface": {
+|     "displayName": "notes"
+|   },
+|   "plugins": [
+|     {
+|       "name": "notes",
+|       "source": {
+|         "source": "local",
+|         "path": "./plugins/notes"
+|       },
+|       "policy": {
+|         "installation": "AVAILABLE",
+|         "authentication": "ON_INSTALL"
+|       },
+|       "category": "Productivity"
+|     }
+|   ]
+| }
++ work/.weft-out/codex/plugins/notes/.codex-plugin/plugin.json
+| {
+|   "name": "notes",
+|   "version": "1.0.0",
+|   "author": {
+|     "name": "Me"
+|   },
+|   "skills": "./skills/",
+|   "interface": {
+|     "displayName": "notes"
+|   }
+| }
++ work/.weft-out/codex/plugins/notes/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews the current branch before it is merged.
+| ---
+| Read the diff.
+|
+| Review the files one at a time.
+|
+| Write `<!-- weft:only claude -->` to mark text for one harness.
++ work/.weft-out/codex/plugins/notes/skills/review/agents/openai.yaml
+| interface:
+|   display_name: "review"
+|   short_description: "Reviews the current branch before it is merged."
+| policy:
+|   allow_implicit_invocation: true
+| dependencies:
+|   tools: []

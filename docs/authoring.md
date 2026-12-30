@@ -141,6 +141,38 @@ several (`target: [claude, codex]`):
 
 Passthrough and executable artifacts are always placed disabled.
 
+### Text for some harnesses only
+
+In any Markdown a component ships (skills and their reference files, agents, commands,
+instructions), text between two markers goes to the harnesses named and no others:
+
+```md
+Read the diff.
+
+<!-- weft:only claude, codex -->
+Review each file in its own sub-agent.
+<!-- weft:end -->
+<!-- weft:except claude, codex -->
+Review the files one at a time.
+<!-- weft:end -->
+```
+
+`weft:except` is the opposite of `weft:only`. The names are the ones `targets:` takes.
+Markers also work inside a line. weft removes them from what it writes, along with the
+text a harness doesn't get; `weft build`, `install`, `apply` and `eval` all do this.
+
+- Blocks don't nest, and each needs a `weft:end`. `weft validate` reports a missing one
+  or a mistyped harness.
+- Markers in code (a fenced block or backticks) are left as they are. A block may hold
+  code.
+- They don't work in frontmatter. For an agent's keys use `native`, above; to keep a
+  whole component from a harness, use `targets`.
+- There is no marker for a model: weft writes the files before you pick one, and you can
+  switch in the middle of a session.
+
+Some harnesses read the same file, which can say only one thing. See
+[apply.md](apply.md#text-for-some-harnesses-only) for what `weft apply` does then.
+
 ### Hook components
 
 A hook that points at a `.json` file uses the canonical hooks format: the `hooks.json`

@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use crate::core::diagnostics::{self, Error};
 use crate::core::globs::expand_globs;
+use crate::kit::harness_text;
 use crate::path;
 use crate::schema::{self, Component, ParseIssue, Plugin, defs};
 
@@ -33,9 +34,28 @@ impl FetchedPlugin {
             .map_err(|e| Error::msg(format!("{}: {e}", path::join2(&self.root, rel))))
     }
 
+    /// `require` for a file `target` gets: Markdown without other harnesses' text.
+    pub fn require_for(&self, rel: &str, target: &str) -> diagnostics::Result<Vec<u8>> {
+        let contents = self.require(rel)?;
+        if !harness_text::applies_to(rel) {
+            return Ok(contents);
+        }
+        harness_text::for_target(contents, target)
+            .map_err(|e| Error::msg(format!("{}: {e}", path::join2(&self.root, rel))))
+    }
+
     /// `read_string` with `require`'s error.
     pub fn require_string(&self, rel: &str) -> diagnostics::Result<String> {
         Ok(String::from_utf8_lossy(&self.require(rel)?).into_owned())
+    }
+
+    /// The files a component's path names: every file in a directory, or the one file.
+    pub fn files(&self, reference: &str) -> Vec<String> {
+        if std::path::Path::new(&path::join2(&self.root, reference)).is_dir() {
+            self.list(reference)
+        } else {
+            vec![reference.to_string()]
+        }
     }
 
     /// Every file under a plugin directory, relative to `root`, in sorted order.

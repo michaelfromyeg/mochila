@@ -538,3 +538,48 @@
       { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
   steps:
     - weft: build p --no-harness-check
+
+- name: harness-text
+  files:
+    work/plugin/weft.yaml: |
+      name: notes
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - skill: skills/review
+    work/plugin/skills/review/SKILL.md: |
+      ---
+      name: review
+      description: Reviews the current branch before it is merged.
+      ---
+      Read the diff.
+
+      <!-- weft:only claude -->
+      Review each file with the Task tool.
+      <!-- weft:end -->
+      <!-- weft:except claude -->
+      Review the files one at a time.
+      <!-- weft:end -->
+
+      Write `<!-- weft:only claude -->` to mark text for one harness.
+  steps:
+    - weft: build plugin --target claude,codex --no-harness-check
+
+- name: harness-text-mistyped
+  files:
+    work/plugin/weft.yaml: |
+      name: notes
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - skill: skills/review
+    work/plugin/skills/review/SKILL.md: |
+      ---
+      name: review
+      description: Reviews the current branch before it is merged.
+      ---
+      <!-- weft:only cluade -->
+      Review each file with the Task tool.
+      <!-- weft:end -->
+  steps:
+    - weft: build plugin --no-harness-check

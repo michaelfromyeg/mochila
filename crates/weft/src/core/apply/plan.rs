@@ -13,7 +13,9 @@ use crate::core::harness::HarnessCheck;
 use crate::core::loader::FetchedPlugin;
 use crate::js::deep_equal;
 use crate::kit::config::{Owned, Placement};
+use crate::kit::harness_text;
 use crate::path;
+use crate::schema::Component;
 
 /// Where a path really is once symlinks are followed: the real path of its nearest
 /// existing ancestor joined with the rest, so it works for paths that don't exist yet.
@@ -57,6 +59,17 @@ pub(super) fn source_files(fb: &FetchedPlugin, resolved: &[ResolvedComponent]) -
         }
     }
     paths
+}
+
+/// Whether a component's Markdown has text for some harnesses only.
+pub(super) fn has_harness_text(fb: &FetchedPlugin, component: &Component) -> Result<bool> {
+    for rel in fb.files(component.reference()) {
+        // No target is named "", so any marker changes the text.
+        if harness_text::applies_to(&rel) && fb.require_for(&rel, "")? != fb.require(&rel)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Whether git ignores `p` in the checkout `base` is in (a tracked file isn't).
@@ -152,18 +165,32 @@ pub(super) fn describe(p: &Placement) -> String {
 }
 
 /// Identical placements from two targets collapse to one; conflicting ones (same
-/// file or key, different content) fail before anything is written.
-pub(super) fn unique_placements(placements: Vec<Placement>) -> Result<Vec<Placement>> {
+/// file or key, different content) fail before anything is written. `harness_text`: the
+/// plugin has text for some harnesses only, which a file they share can't carry.
+pub(super) fn unique_placements(
+    placements: Vec<Placement>,
+    harness_text: bool,
+) -> Result<Vec<Placement>> {
     let mut unique: Vec<(String, Placement)> = Vec::new();
     let mut conflicts = Vec::new();
     for p in placements {
         let id = placement_id(&p);
         match unique.iter().find(|(i, _)| *i == id) {
             None => unique.push((id, p)),
-            Some((_, prev)) if !same_placement(prev, &p) => conflicts.push(Diagnostic::error(
-                &p.path,
-                format!("two targets place different content at {}", describe(&p)),
-            )),
+            Some((_, prev)) if !same_placement(prev, &p) => {
+                let why = if harness_text && harness_text::applies_to(&p.path) {
+                    "; they share the file, so weft:only text can't tell them apart"
+                } else {
+                    ""
+                };
+                conflicts.push(Diagnostic::error(
+                    &p.path,
+                    format!(
+                        "two targets place different content at {}{why}",
+                        describe(&p)
+                    ),
+                ));
+            }
             Some(_) => {}
         }
     }

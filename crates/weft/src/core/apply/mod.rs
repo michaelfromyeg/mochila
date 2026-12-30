@@ -30,8 +30,8 @@ use crate::path;
 pub use ledger::applied_sources;
 use ledger::{placement_id, read_ledger};
 use plan::{
-    fail_on_version_problems, is_git_ignored, is_within, real_location, select_components,
-    source_files, unique_placements,
+    fail_on_version_problems, has_harness_text, is_git_ignored, is_within, real_location,
+    select_components, source_files, unique_placements,
 };
 use reconcile::{Reconcile, reconcile};
 
@@ -152,12 +152,13 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
         .map(|a| a.target().to_string())
         .filter(|t| is_wanted(t))
         .collect();
-    let ctx = ConfigCtx {
+    let ctx_for = |target| ConfigCtx {
         plugin: &fb.plugin,
+        target,
         scope,
         base: base.to_string(),
         home: opts.home.to_string(),
-        targets,
+        targets: targets.clone(),
         platform: opts.platform.clone(),
         link,
         fb: &fb,
@@ -199,6 +200,7 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
         if !is_wanted(target) {
             continue;
         }
+        let ctx = ctx_for(target);
         let installed = harnesses
             .iter()
             .find(|c| c.target == target)
@@ -292,12 +294,17 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
                     && sources.contains(&real)
                 {
                     if fs::read(&p.path).ok().as_deref() != Some(contents.as_slice()) {
+                        let advice = if has_harness_text(&fb, &rc.component)? {
+                            "with weft:only text, the source can't be a file harnesses read; move it elsewhere (agents/AGENTS.md, say)"
+                        } else {
+                            "move the source elsewhere (instructions belong in AGENTS.md)"
+                        };
                         return Err(Error::compile(
                             "placement overwrites a source file",
                             vec![Diagnostic::error(
                                 &p.path,
                                 format!(
-                                    "{} for {target} would overwrite this plugin's own source file; move the source elsewhere (instructions belong in AGENTS.md)",
+                                    "{} for {target} would overwrite this plugin's own source file; {advice}",
                                     rc.id
                                 ),
                             )],
@@ -344,7 +351,11 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
     if opts.strict {
         fail_on_version_problems(&harnesses, &version_skips)?;
     }
-    let desired = unique_placements(placements)?;
+    let mut harness_text = false;
+    for rc in &selected {
+        harness_text |= has_harness_text(&fb, &rc.component)?;
+    }
+    let desired = unique_placements(placements, harness_text)?;
     let actions = reconcile(
         &pass.id,
         desired,

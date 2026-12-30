@@ -247,7 +247,9 @@ impl ValueEnum for ApplyScope {
 
 #[derive(Subcommand)]
 enum McpCommand {
-    /// Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+    /// Sign in to a remote MCP server in the browser and keep the tokens for every harness
+    ///
+    /// The tokens are in ~/.weft/mcp, encrypted with a key in the system's keychain.
     Login {
         /// The server's URL
         #[arg(value_hint = ValueHint::Url)]
@@ -261,6 +263,9 @@ enum McpCommand {
         /// Print the sign-in page's address without opening it
         #[arg(long)]
         no_browser: bool,
+        /// Keep the tokens in a file that isn't encrypted, for a machine without a keychain
+        #[arg(long)]
+        insecure_storage: bool,
     },
     /// Forget a server's sign-in on this machine
     Logout {
@@ -437,7 +442,14 @@ fn run(command: Command) -> Result<()> {
                 client_id,
                 scope,
                 no_browser,
-            } => mcp::login(&url, client_id.as_deref(), scope, no_browser),
+                insecure_storage,
+            } => mcp::login(
+                &url,
+                client_id.as_deref(),
+                scope,
+                no_browser,
+                insecure_storage,
+            ),
             McpCommand::Logout { url } => mcp::logout(&url),
             McpCommand::List => mcp::list(),
             McpCommand::Connect { url } => crate::mcp::connect(&url),

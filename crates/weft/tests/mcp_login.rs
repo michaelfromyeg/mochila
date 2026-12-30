@@ -205,9 +205,13 @@ fn weft(home: &str, args: &[&str]) -> Command {
     command
 }
 
+/// Without the keychain, which a machine running the tests may not have.
+const PLAIN_FILE: &[&str] = &["--insecure-storage"];
+
 /// A running `weft mcp login` and the address of its sign-in page.
-fn start_sign_in(home: &str, server: &Server) -> (Child, String) {
+fn start_sign_in(home: &str, server: &Server, options: &[&str]) -> (Child, String) {
     let mut login = weft(home, &["mcp", "login", &server.url, "--no-browser"])
+        .args(options)
         .stderr(Stdio::piped())
         .stdout(Stdio::null())
         .spawn()
@@ -222,7 +226,11 @@ fn start_sign_in(home: &str, server: &Server) -> (Child, String) {
 
 /// Sign in, with this test following the sign-in page's redirect as a browser would.
 fn sign_in(home: &str, server: &Server) {
-    let (mut login, page) = start_sign_in(home, server);
+    sign_in_with(home, server, PLAIN_FILE);
+}
+
+fn sign_in_with(home: &str, server: &Server, options: &[&str]) {
+    let (mut login, page) = start_sign_in(home, server, options);
     ureq::get(&page).call().unwrap();
     assert!(login.wait().unwrap().success());
 }
@@ -365,7 +373,7 @@ fn signing_out_forgets_the_sign_in() {
 #[test]
 fn another_programs_request_does_not_end_the_sign_in() {
     let (home, server) = (temp_home(), Server::start());
-    let (mut login, page) = start_sign_in(&home, &server);
+    let (mut login, page) = start_sign_in(&home, &server, PLAIN_FILE);
     let redirect = form(page.split_once('?').unwrap().1)["redirect_uri"].clone();
 
     let stray = ureq::get(format!("{redirect}?code=x&state=wrong")).call();
@@ -384,6 +392,7 @@ fn a_sign_in_page_that_is_not_a_web_page_is_refused() {
     let server = Server::with_sign_in_page("file:///Applications/Calculator.app");
 
     let out = weft(&home, &["mcp", "login", &server.url, "--no-browser"])
+        .args(PLAIN_FILE)
         .output()
         .unwrap();
 
@@ -402,7 +411,7 @@ fn a_damaged_sign_in_does_not_hide_the_others() {
 
     assert_eq!(
         String::from_utf8(out.stdout).unwrap(),
-        format!("{}\n", server.url)
+        format!("{} (not encrypted)\n", server.url)
     );
 }
 
@@ -420,4 +429,37 @@ fn only_the_user_can_read_the_tokens() {
 
     assert!(!modes.is_empty());
     assert!(modes.iter().all(|m| *m == 0o600), "{modes:?}");
+}
+
+/// Uses the machine's Credential Manager, which every Windows account has.
+#[cfg(windows)]
+#[test]
+fn a_harness_uses_an_encrypted_sign_in() {
+    let (home, server) = (temp_home(), Server::start());
+    sign_in_with(&home, &server, &[]);
+
+    let stored: String = std::fs::read_dir(format!("{}/.weft/mcp", &*home))
+        .unwrap()
+        .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap())
+        .collect();
+
+    assert!(stored.contains("\"sealed\""), "{stored}");
+    assert!(!stored.contains("access_token"), "{stored}");
+    assert_eq!(Harness::start(&home, &server).tools(), ["find"]);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn without_a_keychain_the_sign_in_does_not_start() {
+    let (home, server) = (temp_home(), Server::start());
+
+    let out = weft(&home, &["mcp", "login", &server.url, "--no-browser"])
+        .env("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
+        .output()
+        .unwrap();
+
+    assert!(!out.status.success(), "{out:?}");
+    let stderr = String::from_utf8(out.stderr).unwrap();
+    assert!(stderr.contains("--insecure-storage"), "{stderr}");
+    assert!(!stderr.contains("Sign in at"), "{stderr}");
 }

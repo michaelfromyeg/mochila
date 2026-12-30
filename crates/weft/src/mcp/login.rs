@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use rmcp::transport::auth::{AuthError, AuthorizationRequest, OAuthState};
 
-use super::store::Store;
+use super::store::{Protection, Store};
 use super::{block_on, server_url};
 use crate::core::diagnostics::{Error, Result};
 
@@ -20,11 +20,17 @@ pub struct LoginOptions<'a> {
     pub client_id: Option<&'a str>,
     pub scopes: Vec<String>,
     pub open_browser: bool,
+    pub protection: Protection,
 }
 
 /// Sign in to a server and store the tokens. `show_url` gets the page to sign in at.
 pub fn login(options: &LoginOptions, show_url: impl Fn(&str)) -> Result<()> {
     let url = server_url(options.url)?;
+    let store = Store::new(&url).protect(options.protection).map_err(|e| {
+        Error::msg(format!(
+            "{e}; to keep this sign-in in a file that isn't encrypted, pass --insecure-storage"
+        ))
+    })?;
     // Bound first, since the redirect address names its port.
     let listener = TcpListener::bind(("127.0.0.1", 0))?;
     let redirect = format!(
@@ -43,7 +49,7 @@ pub fn login(options: &LoginOptions, show_url: impl Fn(&str)) -> Result<()> {
     block_on(async {
         let mut state = OAuthState::new(url.clone(), None).await.map_err(explain)?;
         if let OAuthState::Unauthorized(manager) = &mut state {
-            manager.set_credential_store(Store::new(&url));
+            manager.set_credential_store(store);
         }
         state.start_authorization(request).await.map_err(explain)?;
         let page = state.get_authorization_url().await.map_err(explain)?;

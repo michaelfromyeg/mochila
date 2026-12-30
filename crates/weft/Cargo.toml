@@ -32,6 +32,9 @@ rmcp = { version = "3.17.1", default-features = false, features = ["client", "se
 tokio = { version = "1.55.1", default-features = false, features = ["rt", "macros", "time", "sync", "io-std"] }
 reqwest = { version = "0.13", default-features = false }
 async-trait = "0.1.95"
+keyring = "4.2"
+# Already built for rmcp's TLS.
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys"] }
 
 [lints]
 workspace = true

@@ -7,12 +7,13 @@
 //! each one once.
 
 mod connect;
+mod key;
 mod login;
 mod store;
 
 pub use connect::connect;
 pub use login::{LoginOptions, login};
-pub use store::{SignIn, sign_ins, sign_out};
+pub use store::{Protection, SignIn, sign_ins, sign_out};
 
 use rmcp::transport::auth::{AuthError, AuthorizationManager};
 

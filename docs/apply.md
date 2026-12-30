@@ -106,8 +106,15 @@ stays running: each harness starts its own, and they take turns refreshing. `wef
 list` shows the servers you're signed in to, and `weft mcp logout <url>` forgets one on
 this machine (it doesn't revoke the tokens at the server).
 
-- The tokens are in `~/.weft/mcp`, in files only you can read. They aren't encrypted, so
-  anything running as you can use them.
+- The tokens are in `~/.weft/mcp`, encrypted with a key in the system's keychain (Keychain
+  on macOS, Credential Manager on Windows, the Secret Service on Linux). Copying the files
+  isn't enough to use them, but the sign-in itself is shared: anything running as you can
+  start `weft mcp connect`, and on Windows and Linux it can also ask the keychain for the
+  key.
+- macOS may ask whether weft can use its key after an update, since it sees a new program.
+  Choose "Always Allow".
+- Without a keychain, as in a container or over SSH, `weft mcp login` stops and says so.
+  `--insecure-storage` keeps that sign-in in a file only you can read, not encrypted.
 - weft must be on the `PATH` each harness starts servers with. An app opened from the Dock
   may not have your shell's.
 - It is for servers at a streamable HTTP URL that take no headers of their own. A server

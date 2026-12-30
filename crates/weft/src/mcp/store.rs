@@ -1,4 +1,5 @@
-//! The sign-ins, one private file per server in `~/.weft/mcp`.
+//! The sign-ins, one private file per server in `~/.weft/mcp`, encrypted with a key from
+//! the system's keychain unless the user asked for a plain file.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
@@ -10,6 +11,7 @@ use rmcp::transport::auth::{
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use super::key::Key;
 use super::server_url;
 use crate::core::diagnostics::Result;
 use crate::path;
@@ -18,13 +20,40 @@ use crate::path;
 #[derive(Serialize, Deserialize)]
 struct Entry {
     url: String,
-    credentials: StoredCredentials,
+    #[serde(flatten)]
+    secret: Secret,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Secret {
+    /// The credentials' JSON, encrypted and tied to the URL.
+    Sealed(String),
+    /// Readable by anything that can read the file.
+    Credentials(Box<StoredCredentials>),
+}
+
+/// How a sign-in's file is kept.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Protection {
+    Encrypted,
+    PlainFile,
+}
+
+impl Entry {
+    fn protection(&self) -> Protection {
+        match self.secret {
+            Secret::Sealed(_) => Protection::Encrypted,
+            Secret::Credentials(_) => Protection::PlainFile,
+        }
+    }
 }
 
 /// A server that is signed in to.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SignIn {
     pub url: String,
+    pub protection: Protection,
 }
 
 fn dir() -> String {
@@ -37,6 +66,8 @@ pub(super) struct Store {
     url: String,
     file: String,
     lock: String,
+    /// How to keep what is saved; as the file already is when unset.
+    protection: Option<Protection>,
 }
 
 impl Store {
@@ -47,26 +78,66 @@ impl Store {
             url: url.to_string(),
             file: path::join2(&dir(), &format!("{key}.json")),
             lock: path::join2(&dir(), &format!("{key}.lock")),
+            protection: None,
         }
     }
 
-    pub(super) fn read(&self) -> io::Result<Option<StoredCredentials>> {
+    fn entry(&self) -> io::Result<Option<Entry>> {
         match fs::read(&self.file) {
-            Ok(bytes) => {
-                let entry: Entry = serde_json::from_slice(&bytes)?;
-                Ok(Some(entry.credentials))
-            }
+            Ok(bytes) => Ok(Some(serde_json::from_slice(&bytes)?)),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(e),
         }
     }
 
+    /// Whether there is a sign-in, without decrypting it.
+    pub(super) fn exists(&self) -> io::Result<bool> {
+        Ok(self.entry()?.is_some())
+    }
+
+    fn read(&self) -> io::Result<Option<StoredCredentials>> {
+        match self.entry()?.map(|e| e.secret) {
+            None => Ok(None),
+            Some(Secret::Credentials(credentials)) => Ok(Some(*credentials)),
+            Some(Secret::Sealed(sealed)) => {
+                let plain = Key::stored()?.open(&self.url, &sealed)?;
+                Ok(Some(serde_json::from_slice(&plain)?))
+            }
+        }
+    }
+
+    /// Keep the next sign-in as `protection` says, whatever the one before it did. Fails
+    /// when the keychain can't be used, so the user learns that before signing in.
+    pub(super) fn protect(mut self, protection: Protection) -> io::Result<Self> {
+        if protection == Protection::Encrypted {
+            create_private_dir(&dir())?;
+            let _lock = lock(&path::join2(&dir(), "key.lock"))?;
+            Key::stored_or_new()?;
+        }
+        self.protection = Some(protection);
+        Ok(self)
+    }
+
     /// Replace the file in one step, so a reader never sees half of it.
     fn write(&self, credentials: StoredCredentials) -> io::Result<()> {
         create_private_dir(&dir())?;
+        // A refresh keeps the file as the sign-in made it.
+        let protection = match self.protection {
+            Some(protection) => protection,
+            None => self
+                .entry()?
+                .map_or(Protection::Encrypted, |e| e.protection()),
+        };
+        let secret = match protection {
+            Protection::PlainFile => Secret::Credentials(Box::new(credentials)),
+            Protection::Encrypted => {
+                let plain = serde_json::to_vec(&credentials)?;
+                Secret::Sealed(Key::stored()?.seal(&self.url, &plain)?)
+            }
+        };
         let entry = Entry {
             url: self.url.clone(),
-            credentials,
+            secret,
         };
         let partial = format!("{}.{}", self.file, std::process::id());
         let mut file = private().truncate(true).open(&partial)?;
@@ -88,10 +159,14 @@ impl Store {
     /// the file is dropped.
     fn wait_for_lock(&self) -> io::Result<File> {
         create_private_dir(&dir())?;
-        let file = private().open(&self.lock)?;
-        file.lock()?;
-        Ok(file)
+        lock(&self.lock)
     }
+}
+
+fn lock(path: &str) -> io::Result<File> {
+    let file = private().open(path)?;
+    file.lock()?;
+    Ok(file)
 }
 
 /// Options for a file only the user can read.
@@ -154,7 +229,10 @@ pub fn sign_ins() -> Result<(Vec<SignIn>, Vec<String>)> {
             continue;
         }
         match fs::read(&path).and_then(|b| Ok(serde_json::from_slice::<Entry>(&b)?)) {
-            Ok(entry) => found.push(SignIn { url: entry.url }),
+            Ok(entry) => found.push(SignIn {
+                protection: entry.protection(),
+                url: entry.url,
+            }),
             Err(e) => problems.push(format!("{}: {e}", path.display())),
         }
     }

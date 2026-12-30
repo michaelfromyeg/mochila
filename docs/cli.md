@@ -316,7 +316,7 @@ Sign in to remote MCP servers once, for every harness
 Usage: weft mcp <COMMAND>
 
 Commands:
-  login    Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+  login    Sign in to a remote MCP server in the browser and keep the tokens for every harness
   logout   Forget a server's sign-in on this machine
   list     List the servers signed in to
   connect  Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
@@ -352,7 +352,7 @@ Print this message or the help of the given subcommand(s)
 Usage: weft mcp help [COMMAND]
 
 Commands:
-  login    Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+  login    Sign in to a remote MCP server in the browser and keep the tokens for every harness
   logout   Forget a server's sign-in on this machine
   list     List the servers signed in to
   connect  Serve a remote MCP server over stdio with its stored sign-in; harnesses run this
@@ -374,10 +374,10 @@ Options:
 
 ## `weft mcp login`
 
-Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+Sign in to a remote MCP server in the browser and keep the tokens for every harness
 
 ```
-Sign in to a remote MCP server in the browser and keep the tokens in ~/.weft/mcp
+Sign in to a remote MCP server in the browser and keep the tokens for every harness
 
 Usage: weft mcp login [OPTIONS] <URL>
 
@@ -388,7 +388,8 @@ Options:
       --client-id <CLIENT_ID>  Client id registered with the server by hand, for one that doesn't register clients itself
       --scope <SCOPE>          Scope to ask for; repeat for more (default: what the server suggests)
       --no-browser             Print the sign-in page's address without opening it
-  -h, --help                   Print help
+      --insecure-storage       Keep the tokens in a file that isn't encrypted, for a machine without a keychain
+  -h, --help                   Print help (see more with '--help')
 ```
 
 ## `weft mcp logout`

@@ -22,17 +22,21 @@ pub fn connect(url: &str) -> Result<()> {
     let url = server_url(url)?;
     block_on(async {
         let config = StreamableHttpClientTransportConfig::with_uri(url.as_str());
-        if Store::new(&url).read()?.is_none() {
+        if !Store::new(&url).exists()? {
             // Fine for a server that needs no sign-in; one that does says so.
             return relay(StreamableHttpClientTransport::from_config(config), &url).await;
         }
         let mut manager = authorization(&url).await.map_err(|e| failed(&url, &e))?;
-        if !manager
-            .initialize_from_store()
-            .await
-            .map_err(|e| failed(&url, &e))?
-        {
-            return refuse(&url).await;
+        match manager.initialize_from_store().await {
+            Ok(true) => {}
+            Ok(false) => return refuse(sign_in_first(&url)).await,
+            Err(AuthError::CredentialStoreError(why)) => {
+                return refuse(format!(
+                    "Can't read the sign-in to {url}: {why}. To sign in again, run: weft mcp login {url}"
+                ))
+                .await;
+            }
+            Err(e) => return Err(failed(&url, &e)),
         }
         let client = AuthClient::new(reqwest::Client::new(), manager);
         relay(
@@ -58,17 +62,17 @@ fn harness() -> Harness {
     AsyncRwTransport::new(stdin, stdout)
 }
 
-/// Answer the harness's first request with how to sign in, which it shows as the reason
-/// the server failed.
-async fn refuse(url: &reqwest::Url) -> Result<()> {
+/// Answer the harness's first request with `why`, which it shows as the reason the server
+/// failed.
+async fn refuse(why: String) -> Result<()> {
     let mut harness = harness();
     while let Some(message) = harness.receive().await {
-        if let Some(reply) = error_reply(&message, sign_in_first(url)) {
+        if let Some(reply) = error_reply(&message, why.clone()) {
             harness.send(reply).await?;
             break;
         }
     }
-    Err(Error::msg(sign_in_first(url)))
+    Err(Error::msg(why))
 }
 
 /// Pass messages both ways until either side closes.

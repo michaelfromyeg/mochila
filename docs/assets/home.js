@@ -14,8 +14,10 @@ const show = (index) => {
   tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", i === index));
   articles.forEach((article, i) => article.classList.toggle("shown", i === index));
 };
+// The first agent is where the example setup came from, so start on the next one.
+const start = 1;
 got.classList.add("ready");
-show(0);
+show(start);
 
 // Steps through every agent once. The progress line's CSS animation is the timer, so
 // pausing it on hover pauses the steps too. Picking an agent stops it.
@@ -25,8 +27,9 @@ tabs.forEach((tab, i) => {
     show(i);
   });
   tab.addEventListener("animationend", () => {
-    if (i === tabs.length - 1) got.classList.remove("playing");
-    show((i + 1) % tabs.length);
+    const next = (i + 1) % tabs.length;
+    if (next === start) got.classList.remove("playing");
+    show(next);
   });
 });
 if (!still) {

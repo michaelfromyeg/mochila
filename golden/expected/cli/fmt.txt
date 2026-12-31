@@ -1,0 +1,48 @@
+# cli/fmt
+
+$ mochila fmt dots --check
+exit 1
+-- stdout
+|   dots/AGENTS.md
+|   dots/hooks/hooks.json
+| would change 2 of 3 file(s)
+
+$ mochila fmt dots
+exit 0
+-- stdout
+|   dots/AGENTS.md
+|   dots/hooks/hooks.json
+| formatted 2 of 3 file(s)
+~ work/dots/AGENTS.md
+| # Me
+|
+| Use plain words, and say what changed before you say why it changed, because the first part is what I read.
+|
+| Name: me
+| Role: developer
+~ work/dots/hooks/hooks.json
+| {
+|   "hooks": {
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
+
+$ mochila fmt dots --check
+exit 0
+-- stdout
+| would change 0 of 3 file(s)
+
+$ mochila fmt missing.md
+exit 1
+-- stderr
+|
+| missing.md: No such file or directory (os error 2)

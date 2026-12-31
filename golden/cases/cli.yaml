@@ -210,3 +210,30 @@
         cladue: { homepage: https://example.com }
   steps:
     - mochila: validate plugin
+
+- name: fmt
+  files:
+    work/dots/mochila.yaml: |
+      name: dots
+      version: 0.1.0
+      owner: { name: me, namespace: com.me }
+      components:
+        - instructions: AGENTS.md
+        - skill: skills/review
+        - hook: hooks/hooks.json
+    work/dots/AGENTS.md: |
+      # Me
+
+      Use plain words, and say what changed before you say why it changed, because the
+      first part is what I read.
+
+      Name: me
+      Role: developer
+    work/dots/skills/review/SKILL.md: "---\nname: review\ndescription: Reviews a diff for bugs before it is committed.\n---\nRead the diff.\n"
+    work/dots/skills/review/data.json: '{"left":"alone"}'
+    work/dots/hooks/hooks.json: '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"chime"}]}]}}'
+  steps:
+    - mochila: fmt dots --check
+    - mochila: fmt dots
+    - mochila: fmt dots --check
+    - mochila: fmt missing.md

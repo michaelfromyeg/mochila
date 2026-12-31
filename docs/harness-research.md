@@ -253,6 +253,9 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
   - A skill with `disable-model-invocation: true` runs as `/name` in a session, but
     `copilot -p "/name"` doesn't find it.
   - `Stop` hooks also run when a sub-agent finishes, so a turn with one runs them twice.
+  - `~/.copilot/settings.json` (`copilot help config`): `defaultPermissionMode` (`manual`,
+    `assisted`, `allow-all`), `model`, `effortLevel` (`none`, `minimal`, `low`, `medium`,
+    `high`, `xhigh`, `max`) and `includeCoAuthoredBy` (default true).
 - Plugin hooks (docs.github.com/en/copilot/reference/hooks-configuration and
   cli-plugin-reference, Dec 2026): legacy plugins read `hooks.json` or
   `hooks/hooks.json` (or plugin.json `hooks`): `{"version": 1, "hooks": {<event>:

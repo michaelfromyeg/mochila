@@ -2,6 +2,7 @@
 //! apply placed that is no longer declared, and record the result in the ledger.
 
 use std::collections::BTreeSet;
+use std::fs;
 
 use super::ApplyAction;
 use super::config_files::edit_config_files;
@@ -10,7 +11,9 @@ use super::ledger::{
     Ledger, LedgerSource, Record, RecordKind, placement_id, read_ledger, to_record, write_ledger,
 };
 use super::plan::describe;
+use crate::core::config_doc::ConfigDoc;
 use crate::core::diagnostics::{Diagnostic, Error, Result};
+use crate::js::deep_equal;
 use crate::kit::config::{ApplyScope, Owned, Placement};
 
 pub(super) struct Reconcile {
@@ -20,6 +23,9 @@ pub(super) struct Reconcile {
     pub(super) placed_for: Vec<(String, BTreeSet<String>)>,
     /// The targets this apply was limited to; none = all.
     pub(super) targets: Option<Vec<String>>,
+    /// Leave what was there before mochila (an unapply), rather than remove it as a
+    /// component the plugin dropped.
+    pub(super) keep_adopted: bool,
 }
 
 /// Bring one source's placements in `base` to `desired`, then update the ledger.
@@ -81,6 +87,30 @@ pub(super) fn reconcile(
         dry_run: opts.dry_run,
     };
     let mut actions = Vec::new();
+    let (left, stale): (Vec<&Record>, Vec<&Record>) = stale
+        .into_iter()
+        .partition(|r| opts.keep_adopted && r.adopted);
+    for r in left {
+        let action = match &r.owned {
+            RecordKind::Entry { key, .. } | RecordKind::Element { key, .. } => {
+                ApplyAction::keyed("keep", &r.path, key)
+            }
+            _ => ApplyAction::new("keep", &r.path),
+        };
+        actions.push(action.noted("you had it before mochila"));
+    }
+    // Read before anything is written.
+    let mut adopted = BTreeSet::new();
+    for p in &owned {
+        let pid = placement_id(p);
+        let was_there = match previous.iter().find(|r| r.id() == pid) {
+            Some(before) => before.adopted,
+            None => already_there(p)?,
+        };
+        if was_there {
+            adopted.insert(pid);
+        }
+    }
     for r in &stale {
         match &r.owned {
             RecordKind::File { hash } => actions.extend(remove_file(&r.path, hash, base, &io)?),
@@ -108,7 +138,10 @@ pub(super) fn reconcile(
     actions.extend(edit_config_files(&desired, &stale, &previous_ids, &io)?);
 
     if !opts.dry_run {
-        let mut records: Vec<Record> = owned.iter().map(|p| to_record(p, targets_of(p))).collect();
+        let mut records: Vec<Record> = owned
+            .iter()
+            .map(|p| to_record(p, targets_of(p), adopted.contains(&placement_id(p))))
+            .collect();
         records.extend(kept);
         if records.is_empty() && opts.only.is_none() {
             ledger.remove(id);
@@ -124,6 +157,25 @@ pub(super) fn reconcile(
         write_ledger(base, scope, &ledger)?;
     }
     Ok(actions)
+}
+
+/// Whether the user already had what `p` places: the same file, element or value, or an MCP
+/// server of that name. A different file is backed up instead (see `write_file`).
+fn already_there(p: &Placement) -> Result<bool> {
+    let doc = |format| -> Result<ConfigDoc> {
+        let text = fs::read_to_string(&p.path).ok();
+        ConfigDoc::open(format, text.as_deref(), &p.path)
+    };
+    Ok(match &p.owned {
+        Owned::File { contents, .. } => fs::read(&p.path).is_ok_and(|b| b == *contents),
+        Owned::Link { .. } => false,
+        Owned::Entry {
+            format, key, value, ..
+        } => doc(*format)?
+            .get(key)
+            .is_some_and(|had| p.mcp_server || deep_equal(&had, value)),
+        Owned::Element { format, key, value } => doc(*format)?.has_element(key, value),
+    })
 }
 
 /// A placement another source already owns is a conflict, never a silent takeover.

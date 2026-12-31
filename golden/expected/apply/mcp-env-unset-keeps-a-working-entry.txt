@@ -54,7 +54,8 @@ exit 0
 |           },
 |           "targets": [
 |             "claude"
-|           ]
+|           ],
+|           "adopted": true
 |         }
 |       ]
 |     }

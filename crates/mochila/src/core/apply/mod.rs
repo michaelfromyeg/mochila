@@ -383,6 +383,7 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
             only,
             placed_for,
             targets: opts.targets.clone(),
+            keep_adopted: false,
         },
     )?;
     Ok(ApplyResult {
@@ -462,7 +463,7 @@ fn with_native(
     Ok(Placement { owned, ..p })
 }
 
-/// Remove everything a source's earlier applies placed.
+/// Remove everything a source's earlier applies placed, except what was there before.
 pub fn unapply(id: &str, scope: ApplyScope, base: &str, dry_run: bool) -> Result<Vec<ApplyAction>> {
     reconcile(
         id,
@@ -474,6 +475,7 @@ pub fn unapply(id: &str, scope: ApplyScope, base: &str, dry_run: bool) -> Result
             only: None,
             placed_for: Vec::new(),
             targets: None,
+            keep_adopted: true,
         },
     )
 }

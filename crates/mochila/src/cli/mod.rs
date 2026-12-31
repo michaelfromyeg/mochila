@@ -29,7 +29,7 @@ use crate::kit::config::ApplyScope;
 #[derive(Parser)]
 #[command(
     name = "mochila",
-    about = "Author once, compile to every coding-agent harness.",
+    about = "Set up your coding agents once, and every one of them gets it.",
     disable_version_flag = true
 )]
 struct Cli {
@@ -534,7 +534,10 @@ fn init(dir: &str, name: Option<&str>, namespace: Option<&str>) -> Result<()> {
         log::info(&format!("  + {f}"));
     }
     log::info(&format!(
-        "\nNext: mochila validate {dir} && mochila build {dir}"
+        "\nNext, to put it in your own agents:  mochila apply {dir} --dry-run"
+    ));
+    log::info(&format!(
+        "Or to make a plugin for each of them: mochila build {dir}"
     ));
     Ok(())
 }

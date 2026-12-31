@@ -7,7 +7,8 @@ exit 0
 |   + mochila.yaml
 |   + skills/hello/SKILL.md
 |
-| Next: mochila validate my-plugin && mochila build my-plugin
+| Next, to put it in your own agents:  mochila apply my-plugin --dry-run
+| Or to make a plugin for each of them: mochila build my-plugin
 + work/my-plugin/mochila.yaml
 | name: my-plugin
 | version: 0.1.0

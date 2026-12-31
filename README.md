@@ -1,203 +1,108 @@
 # Mochila
 
-> **mochila** /moʊˈtʃiːlə/ _(n.)_: the leather cover that carried the Pony Express mail. At each
-> station the rider pulled it off one horse and threw it over the next. Here: one plugin,
-> packed once, that fits every coding-agent harness.
+Set up your coding agents once, and every one of them gets it.
 
-A cross-harness agent-plugin framework: author once, compile to every coding-agent
-harness, with built-in evals and trust.
+If you use Claude Code and Codex, or Cursor and Copilot, you've written the same instructions
+twice, copied skills between folders, and added each MCP server to four config files in four
+formats. Mochila keeps one copy and writes it into all of them.
 
-Every coding-agent harness now supports roughly the same extension primitives (skills,
-MCP servers, sub-agents, hooks, commands) bundled as a plugin and distributed through a
-marketplace. This includes Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Google
-Antigravity, and OpenCode. But each harness has its own manifest format and marketplace mechanics.
-Shipping one capability to all of them today means hand-writing several manifests,
-submitting to several catalogs, and keeping versions in sync by hand, with no standard
-way to test a component or signal that it is trustworthy.
+```console
+$ mochila import ~/.claude --out my-setup
+Imported setup "my-setup" -> my-setup/mochila.yaml
+  keys left out of these files; set each one before you apply:
+    GITHUB_TOKEN  (github)
 
-Mochila is a compiler plus conventions (not a hosted platform) that fixes this:
+$ mochila apply my-setup
+  write  ~/.codex/AGENTS.md
+  write  ~/.codex/agents/tester.toml
+  set    ~/.codex/config.toml mcp_servers.github
+  write  ~/.copilot/copilot-instructions.md
+  set    ~/.cursor/mcp.json mcpServers.github
+  ...
+com.imported/my-setup: made 20 change(s)
+```
 
-- You author a plugin once, in each component's most upstream-standard format
-  (`SKILL.md`, MCP `server.json`, ...).
-- `mochila build` compiles the plugin to every harness's native manifests and the
-  marketplace catalog, with no hand-written JSON.
-- Distribution stays git-first. An optional metadata-only index can federate
-  existing marketplaces (notably the official MCP Registry).
-- Evals and trust badges are first-class artifacts that live in the plugin repo
-  and gate publishing.
+Start from whichever agent you've set up best: `~/.codex`, `~/.cursor` and the rest import the
+same way. Then edit `my-setup`, apply again, and keep it in git to have it on every machine.
 
 ## Install
 
 ```sh
-brew install michaelfromyeg/tap/mochila    # macOS and Linux; one small static binary
+brew install michaelfromyeg/tap/mochila    # macOS and Linux
 ```
 
-It's installed as `moch` too, for less typing.
+It's one small binary, installed as `moch` too. For Windows, or without Homebrew, take one from
+the [releases](https://github.com/michaelfromyeg/mochila/releases) and put it on your PATH.
 
-On Windows, download `mochila-<version>-windows-x64.zip` from the
-[releases](https://github.com/michaelfromyeg/mochila/releases) and put `mochila.exe` on your
-PATH. Every platform's binary is there too, or build from source with
-`cargo install --path crates/mochila`.
+Or ask the agent you're in to do it. Paste this:
 
-## Quickstart
+```text
+Set up Mochila for me: https://github.com/michaelfromyeg/mochila
+Install it, then import the setup of the agent I use most with "mochila import".
+Show me what "mochila apply --dry-run" would change, and wait for my OK before you apply it.
+```
+
+## What goes where
+
+|  | Instructions | Skills | Sub-agents | Commands | MCP servers | Hooks |
+| --- | --- | --- | --- | --- | --- | --- |
+| Claude Code | yes | yes | yes | yes | yes | yes |
+| Codex | yes | yes | yes | - | yes | yes |
+| Cursor | in projects | yes | yes | yes | yes | yes |
+| Copilot CLI | yes | yes | yes | as skills | yes | yes |
+| OpenCode | yes | yes | yes | yes | yes | - |
+| Antigravity | yes | yes | yes | as skills | without keys | yes |
+| pi | yes | yes | - | yes | yes | - |
+| oh-my-pi | yes | yes | yes | yes | yes | - |
+| Claude Desktop | - | - | - | - | local ones | - |
+
+A dash means the agent has no such thing, or none a file can hold. Mochila tells you when it
+leaves something out. It can also set the model, permission mode and tool rules where an agent
+has them; see [settings](docs/authoring.md#settings-components).
+
+It works for a repo too. `mochila apply --scope project` writes `.claude/`, `.codex/`,
+`AGENTS.md` and the rest from one `mochila.yaml`, and `--check` fails CI when they drift.
+
+## What it's careful about
+
+- Your files stay yours. Mochila changes only its own keys in a shared config file, backs up a
+  file before it replaces it, and doesn't remove one you've edited since. `mochila unapply`
+  takes everything out again.
+- Keys stay out of the files. `import` turns each API key it finds into a `${NAME}` reference,
+  written the way each agent reads one.
+- `mochila mcp login` signs you in to a remote MCP server once, for all of your agents.
+- A paragraph can be for one agent only: wrap it in `<!-- mochila:only codex -->` and
+  `<!-- mochila:end -->`.
+
+## Making a plugin for other people
+
+The same source compiles to a plugin and a marketplace for each agent, with nothing to write
+by hand per format:
 
 ```sh
-mochila init my-plugin              # scaffold mochila.yaml + a sample skill
-mochila validate my-plugin          # static validation (the "valid" badge)
-mochila build my-plugin --out out   # compile to every harness's plugin format
-mochila install my-plugin           # install it into each harness on this machine
-mochila apply my-plugin             # or write it straight into each harness's config
+mochila init my-plugin         # mochila.yaml and a sample skill
+mochila build my-plugin        # a native plugin and catalog for each agent
+mochila eval my-plugin         # run it in the real agents and check what they do
 ```
 
-To work on mochila itself, see [AGENTS.md](AGENTS.md):
-
-```sh
-cargo run -p mochila -- validate fixtures/sample-plugin
-```
-
-## Verified harnesses
-
-`mochila eval fixtures/eval-probe` runs a probe plugin against each harness installed
-here. The probe has a skill, an MCP server, a hook, a subagent and a command, and each
-holds a value the model can only get by loading it. This is the result with the
-harnesses signed in (Dec 2026).
-
-| Harness | Version | Skill | MCP server | Hook | Subagent | Command |
-|---|---|---|---|---|---|---|
-| Claude Code | 2.1.357 | pass | pass | pass | pass | pass |
-| Codex | 0.180.0 | pass | pass | pass | pass | - (1) |
-| Cursor (cursor-agent) | 2026.12.15 | pass | pass | pass | pass | pass |
-| GitHub Copilot CLI | 1.0.129 | pass | pass | pass | pass | pass |
-| OpenCode | 2.5.1 | pass | pass | - (2) | pass | - (3) |
-| Antigravity (agy) | 1.6.6 | pass | pass | pass | pass | pass |
-
-1. Codex removed custom commands in 0.118.
-2. OpenCode has no command hooks; its plugins are JavaScript modules.
-3. OpenCode 2 can't run a command headlessly, so this case reports UNTESTED. It passed
-   with OpenCode 1.19.6, which `mochila eval` no longer runs.
-
-Each run loads only the component under test, without touching the harness's config:
-`--plugin-dir` for Claude Code, Cursor and Copilot, `OPENCODE_CONFIG_DIR` for OpenCode,
-a project's `.agents/plugins/` for Antigravity, and `mochila apply --scope project` for
-Codex, which has no per-run plugin flag. See [docs/authoring.md](docs/authoring.md#casesyaml-evals).
-
-## Performance
-
-mochila is one static binary: a command takes a few milliseconds. Measured with
-[hyperfine](https://github.com/sharkdp/hyperfine) on an Apple M6 (Dec 2026):
-
-| Command | Time | Peak memory |
-|---|---|---|
-| `mochila --version` | 1 ms | 3 MiB |
-| `mochila validate` (the sample plugin) | 2 ms | 6 MiB |
-| `mochila build` (the sample plugin, 10 targets) | 4 ms | 7 MiB |
-| `mochila import` (EveryInc/every-marketplace) | 41 ms | 14 MiB |
-
-Building whole marketplaces for all 10 targets:
-
-| Marketplace | Plugins | Files written | Time | Peak memory |
-|---|---|---|---|---|
-| anthropics/skills | 5 | 4,700 | 0.35 s | 144 MiB |
-| EveryInc/every-marketplace | 1 | 5,200 | 0.38 s | 81 MiB |
-| anthropics/claude-plugins-community (9 targets, before Antigravity) | 2,280 | 493,000 | 70 s | 1.3 GiB |
-
-Nearly all of the community catalog's plugins live in their own repositories. mochila fetches
-and compiles them 8 at a time and writes each plugin's files as soon as it is compiled,
-so memory stays bounded; the time above is with those repositories already cached, and
-is mostly refetching the ones that aren't pinned to a commit.
-
-## Tested on real marketplaces
-
-Each of these was imported with `mochila import`, checked with `mochila validate`, built for
-all 9 targets, and the result checked by the harnesses themselves: `claude plugin
-validate` (Claude Code 2.1.332) on the Claude output, `codex plugin marketplace add`
-(Codex 0.175) on the Codex output, and `copilot plugin marketplace add` (Copilot CLI
-1.0.124) on the Copilot output (Dec 2026). The Antigravity target came later; its output
-for obra/superpowers, wshobson/agents and anthropics/claude-plugins-official was checked
-with `agy plugin validate --strict` (agy 1.5.27), and the plugins that fail do so on
-their own content (skills over Antigravity's 24,000-byte limit, MCP tool names over 64
-characters).
-
-| Repository | Format | Plugins | Result |
-|---|---|---|---|
-| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Claude | 316 | passes |
-| [anthropics/claude-plugins-community](https://github.com/anthropics/claude-plugins-community) | Claude | 2,280 | builds; 182 plugins left out (1) |
-| [anthropics/skills](https://github.com/anthropics/skills) | Claude | 5 | passes |
-| [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) | Claude | 123 | passes |
-| [anthropics/financial-services-plugins](https://github.com/anthropics/financial-services-plugins) | Claude | 19 | passes |
-| [openai/plugins](https://github.com/openai/plugins) | Codex | 65 | builds (2) |
-| [openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc) | Claude | 1 | passes |
-| [cursor/plugins](https://github.com/cursor/plugins) | Cursor, Claude | 269 | passes |
-| [github/awesome-copilot](https://github.com/github/awesome-copilot) | Copilot | 259 | builds (6) |
-| [obra/superpowers](https://github.com/obra/superpowers) | Claude | 1 | passes |
-| [obra/superpowers-marketplace](https://github.com/obra/superpowers-marketplace) | Claude | 10 | builds (3) |
-| [wshobson/agents](https://github.com/wshobson/agents) | Claude | 93 | passes |
-| [EveryInc/every-marketplace](https://github.com/EveryInc/every-marketplace) | Claude | 1 | passes |
-| [davepoon/claude-code-subagents-collection](https://github.com/davepoon/claude-code-subagents-collection) | Claude | 295 | builds (3) |
-| [jeremylongshore/claude-code-plugins-plus-skills](https://github.com/jeremylongshore/claude-code-plugins-plus-skills) | Claude | 428 | builds (3) |
-| [TheBushidoCollective/han](https://github.com/TheBushidoCollective/han) | Claude | 340 | passes |
-| [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) | Claude | 121 | passes |
-| [ruvnet/ruflo](https://github.com/ruvnet/ruflo) | Claude | 49 | passes (4) |
-| [trailofbits/skills](https://github.com/trailofbits/skills) | Claude | 47 | passes |
-| [Piebald-AI/claude-code-lsps](https://github.com/Piebald-AI/claude-code-lsps) | Claude | 38 | passes (5) |
-| [karanb192/claude-code-hooks](https://github.com/karanb192/claude-code-hooks) | Claude | 22 | passes |
-| [data-goblin/power-bi-agentic-development](https://github.com/data-goblin/power-bi-agentic-development) | Claude | 14 | passes |
-| [gmickel/flow-next](https://github.com/gmickel/flow-next) | Claude | 2 | passes |
-| [zai-org/zai-coding-plugins](https://github.com/zai-org/zai-coding-plugins) | Claude | 2 | passes |
-| [mksglu/context-mode](https://github.com/mksglu/context-mode) | Claude | 1 | passes |
-| [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) | Claude | 1 | passes |
-
-1. 95 point at repositories that are gone or private, 7 at commits no longer in their
-   repository, and the rest have skills without a description or with invalid YAML
-   frontmatter. Each is reported with its reason and the rest of the catalog builds.
-2. Codex refuses the catalog's own name, `openai-curated`, as reserved for OpenAI.
-3. Claude Code rejects some of the catalog's plugin names (`claude-*` is reserved for
-   Anthropic) in the original too; everything else validates.
-4. Claude Code rejects the original catalog; it accepts mochila's build of it.
-5. Its LSP servers have no equivalent in other harnesses; mochila reports them.
-6. Copilot won't add a second marketplace named `awesome-copilot`, its built-in default,
-   so it refuses the original too; Claude Code and Codex accept mochila's build.
+Already have a plugin for one of them? `mochila import` reads it, and `mochila build` makes the
+others. It's [tested on 26 real marketplaces](docs/tested.md#tested-on-real-marketplaces),
+Anthropic's, OpenAI's and Cursor's among them.
 
 ## Documentation
 
-- [Concepts](docs/concepts.md): start here, plugin vs marketplace.
-- [Demo](docs/demo.md): real-world use cases, end to end (`bash examples/demo.sh`).
-- [Getting started](docs/getting-started.md): a full CLI walkthrough.
-- [CLI reference](docs/cli.md): a generated map of every command (`mochila docs`).
-- [Architecture](docs/architecture.md): the compile pipeline, modules, and the adapter seam.
-- [Harness config](docs/apply.md): `mochila apply`, one source for every harness's skills, agents, MCP servers and hooks, in your user config or a project.
-- [Authoring plugins](docs/authoring.md): the `mochila.yaml` / `marketplace.yaml` / `cases.yaml` reference.
-- [Writing an adapter](docs/writing-adapters.md): adding a harness.
-- [Harness research](docs/harness-research.md): verified facts per harness (mid-2026).
+- [Getting started](docs/getting-started.md)
+- [Your setup in every agent](docs/apply.md): `import` and `apply`, keys, sign-ins, projects
+- [Authoring](docs/authoring.md): everything `mochila.yaml` can say
+- [Concepts](docs/concepts.md): plugins, marketplaces and how Mochila uses them
+- [What it's tested on](docs/tested.md): agent versions, real marketplaces, speed
+- [Every command](docs/cli.md)
+- To work on Mochila: [AGENTS.md](AGENTS.md), [architecture](docs/architecture.md),
+  [adding an agent](docs/writing-adapters.md) and [what each agent reads](docs/harness-research.md)
 
-## Repository layout
+## The name
 
-```
-crates/
-  mochila/            the `mochila` CLI and library
-    src/schema/      the manifests: validation, JSON Schema export
-    src/core/        compile pipeline, resolver, deps, secrets, lockfile, signing,
-                     managed mode, namespacing, apply
-    src/adapters/    one module per harness (claude, codex, cursor, copilot, opencode,
-                     pi, antigravity, generic skills)
-    src/eval/        headless drivers, runner, judge/differential, baselines
-    src/index/       metadata index, MCP-Registry federation, badges, publish gate
-    src/cli/         the command line
-  xtask/           golden-corpus runner, JSON Schema emitter
-golden/            end-to-end cases and their expected output
-npm/mochila-schema/   the JSON Schemas, published to npm for $schema URLs
-fixtures/
-  sample-plugin/                      end-to-end test plugin (1 skill + 1 mcp + evals)
-  sample-marketplace/                 a 2-plugin marketplace
-examples/
-  demo.sh                             runnable end-to-end demo
-```
+A _mochila_ (moh-CHEE-lah) was the leather cover that carried the Pony Express mail. At each
+station the rider pulled it off one horse and threw it over the next.
 
-## Toolchain
-
-Rust (one crate, `crates/mochila`), with clap, serde_json and saphyr. The golden corpus in
-`golden/` checks every command end to end.
-
-## License
-
-MIT
+MIT licensed.

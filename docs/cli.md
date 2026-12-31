@@ -5,7 +5,7 @@ _Generated from the CLI definition by `mochila docs` -- do not edit by hand._
 ## `mochila`
 
 ```
-Author once, compile to every coding-agent harness.
+Set up your coding agents once, and every one of them gets it.
 
 Usage: mochila <COMMAND>
 

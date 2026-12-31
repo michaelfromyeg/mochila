@@ -174,7 +174,7 @@ exit 0
 |   tools: []
 + home/.mochila/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -330,7 +330,7 @@ exit 0
 | codex plugin add sample-plugin@mochila-sample-plugin
 ~ home/.mochila/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {

@@ -234,6 +234,25 @@ the driver must degrade honestly (report UNTESTED) rather than guess.
   (`local|stdio|http|sse`), `command`+`args`+`env` (local/stdio), `url`+`headers` (http/sse),
   `tools` (`"*"` or list). Per-session: `--additional-mcp-config <file>`.
 
+- What it loads, from `copilot help config` and runs of 1.0.129 (Dec 2026) in a throwaway
+  `COPILOT_HOME`, with one differently named item in every place:
+  - Project: skills in `.agents/skills`, `.claude/skills` and `.github/skills` (a name in two
+    places loads once, `.agents` first); agents in `.claude/agents` and `.github/agents`
+    (`.md` or `.agent.md`); `.claude/commands` as skills; hooks in `.github/hooks/*.json`,
+    `.claude/settings.json` and `.claude/settings.local.json`, all of them run; MCP servers in
+    `.mcp.json`, or `.github/mcp.json` without one; `AGENTS.md`, `CLAUDE.md` and
+    `.github/copilot-instructions.md` together. Hooks and MCP servers need the folder in
+    `trustedFolders` (`~/.copilot/config.json`), even with `--allow-all`.
+  - User: `~/.copilot/{skills,agents,hooks}`, `mcp-config.json`, `copilot-instructions.md` and
+    `~/.agents/skills`. Not `~/.claude`, and no `~/.copilot/commands`.
+  - `${NAME}` and `$NAME` in an MCP server's env, args and headers are read from the
+    environment; an unset one is passed as written. `${env:NAME}` isn't read.
+  - An agent's `model` must be a Copilot model the account can use. `sonnet`, `inherit` and
+    unknown names all fail with "The requested model is not supported" when it is called.
+    An agent in both `.claude/agents` and `.github/agents` loads once, from `.github`.
+  - A skill with `disable-model-invocation: true` runs as `/name` in a session, but
+    `copilot -p "/name"` doesn't find it.
+  - `Stop` hooks also run when a sub-agent finishes, so a turn with one runs them twice.
 - Plugin hooks (docs.github.com/en/copilot/reference/hooks-configuration and
   cli-plugin-reference, Dec 2026): legacy plugins read `hooks.json` or
   `hooks/hooks.json` (or plugin.json `hooks`): `{"version": 1, "hooks": {<event>:
@@ -412,8 +431,7 @@ Verified for `settings` components. Local: Claude Code 2.1.332, Codex 0.174.0, p
   strict; rules `command()`, `read_file()`/`write_file()` (recursive paths),
   `read_url()` (includes subdomains), `mcp(server/tool)`. Model saved by label.
 - Not apply targets yet, for later: Gemini CLI (`general.defaultApprovalMode`, YOLO
-  CLI-only, workspace policies non-functional), Copilot CLI (`defaultPermissionMode`
-  user-only, tool rules only as flags), OpenCode 2's native `permissions`
+  CLI-only, workspace policies non-functional), OpenCode 2's native `permissions`
   rule array (last match wins; mochila writes the V1 `permission` object, which it converts).
 
 ## Installing plugins through each harness's CLI (verified 2026-12-08)

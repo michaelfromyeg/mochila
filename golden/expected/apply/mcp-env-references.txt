@@ -11,6 +11,9 @@ exit 0
 |   set    ~/.cursor/mcp.json mcpServers.local
 |   set    ~/.cursor/mcp.json mcpServers.remote
 |   set    ~/.cursor/mcp.json mcpServers.args
+|   set    ~/.copilot/mcp-config.json mcpServers.local
+|   set    ~/.copilot/mcp-config.json mcpServers.remote
+|   set    ~/.copilot/mcp-config.json mcpServers.args
 |   set    ~/.config/opencode/opencode.json mcp.local
 |   set    ~/.config/opencode/opencode.json mcp.remote
 |   set    ~/.config/opencode/opencode.json mcp.args
@@ -19,7 +22,7 @@ exit 0
 |   set    ~/.omp/agent/mcp.json mcpServers.local
 |   set    ~/.omp/agent/mcp.json mcpServers.remote
 |   set    ~/.omp/agent/mcp.json mcpServers.args
-| com.me/keys: made 16 change(s)
+| com.me/keys: made 19 change(s)
 -- stderr
 |   skip   com.me/keys:local for claude-desktop: it reads SRV_KEY from the environment, which this harness's MCP config can't do
 |   skip   com.me/keys:args for claude-desktop: it reads SRV_KEY from the environment, which this harness's MCP config can't do
@@ -97,6 +100,43 @@ exit 0
 |         "--key={env:SRV_KEY}"
 |       ],
 |       "enabled": true
+|     }
+|   }
+| }
++ home/.copilot/mcp-config.json
+| {
+|   "mcpServers": {
+|     "local": {
+|       "type": "local",
+|       "command": "srv",
+|       "args": [],
+|       "env": {
+|         "SRV_KEY": "${SRV_KEY}",
+|         "MODE": "ro"
+|       },
+|       "tools": [
+|         "*"
+|       ]
+|     },
+|     "remote": {
+|       "type": "http",
+|       "url": "https://api.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${API_TOKEN}"
+|       },
+|       "tools": [
+|         "*"
+|       ]
+|     },
+|     "args": {
+|       "type": "local",
+|       "command": "srv",
+|       "args": [
+|         "--key=${SRV_KEY}"
+|       ],
+|       "tools": [
+|         "*"
+|       ]
 |     }
 |   }
 | }
@@ -282,6 +322,74 @@ exit 0
 |           },
 |           "targets": [
 |             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/mcp-config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "local"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": "srv",
+|             "args": [],
+|             "env": {
+|               "SRV_KEY": "${SRV_KEY}",
+|               "MODE": "ro"
+|             },
+|             "tools": [
+|               "*"
+|             ]
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/mcp-config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "remote"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://api.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${API_TOKEN}"
+|             },
+|             "tools": [
+|               "*"
+|             ]
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/mcp-config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "args"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": "srv",
+|             "args": [
+|               "--key=${SRV_KEY}"
+|             ],
+|             "tools": [
+|               "*"
+|             ]
+|           },
+|           "targets": [
+|             "copilot"
 |           ]
 |         },
 |         {

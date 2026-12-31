@@ -1,12 +1,14 @@
 //! GitHub Copilot CLI: plugins (`plugin.json` at the plugin root) and marketplaces
 //! (`.github/plugin/`).
 
+pub mod config;
 pub mod import;
 pub mod mcp;
 
 use serde_json::{Map, Value, json};
 
 use crate::core::diagnostics::Result;
+use crate::kit::frontmatter;
 use crate::kit::{
     Artifact, ArtifactKind, HarnessAdapter, HarnessCompat, InstallMethod, MarketplaceSupport,
     PluginCli, PluginCtx, ResolvedMarketplace, Scope, author, catalog_plugin, copy_dir,
@@ -92,45 +94,65 @@ pub const EVENTS: [(&str, Option<&str>, Option<&str>); 14] = [
     ("userPromptTransformed", None, None),
 ];
 
-/// Canonical hook groups as Copilot's hooks file: one flat handler list per event,
-/// each `{type, command, timeout?, matcher?}`, under the event's PascalCase name, or
-/// its camelCase one (with Copilot's own payload) where it has no PascalCase name.
-fn copilot_events(groups: Vec<(String, Value)>, ctx: &PluginCtx) -> Map<String, Value> {
-    let mut events = Map::new();
-    for (event, group) in groups {
-        let Some((camel, pascal, _)) = EVENTS.iter().find(|(_, _, c)| *c == Some(event.as_str()))
-        else {
-            ctx.warn(format!("Copilot has no {event} hook event; left out"));
-            continue;
-        };
-        let key = pascal.unwrap_or(camel);
-        if pascal.is_none() {
-            ctx.warn(format!(
-                "Copilot runs {event} hooks as {camel}, with its own (camelCase) payload rather than Claude Code's"
-            ));
-        }
-        let matcher = group.get("matcher").cloned();
-        let handlers = group
-            .get("hooks")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        let list = events
-            .entry(key.to_string())
-            .or_insert_with(|| Value::Array(Vec::new()));
-        for handler in handlers {
+/// An agent without its `model`, or none when it names none. Copilot's model names aren't
+/// Claude Code's, and a sub-agent with one it doesn't know (`sonnet`, `inherit`) fails when
+/// called (1.0.129). `native.copilot.model` sets one for Copilot.
+fn agent_without_model(md: &[u8]) -> Option<Vec<u8>> {
+    let agent = frontmatter::parse_lenient(&String::from_utf8_lossy(md));
+    let mut data = agent.data.as_object()?.clone();
+    data.shift_remove("model")?;
+    Some(frontmatter::render(&Value::Object(data), &agent.body).into_bytes())
+}
+
+/// The name mochila writes a canonical event under, and whether Copilot gives that name
+/// Claude Code's payload: the PascalCase one, or the camelCase one (with Copilot's own
+/// payload) where there is no PascalCase name.
+fn copilot_event(event: &str) -> Option<(&'static str, bool)> {
+    EVENTS
+        .iter()
+        .find(|(_, _, canonical)| *canonical == Some(event))
+        .map(|(camel, pascal, _)| (pascal.unwrap_or(camel), pascal.is_some()))
+}
+
+/// A canonical hook group's handlers as Copilot's: `{type, command, timeout?, matcher?}`.
+fn hook_entries(group: &Value) -> Vec<Value> {
+    let handlers = group.get("hooks").and_then(Value::as_array);
+    handlers
+        .into_iter()
+        .flatten()
+        .map(|handler| {
             let mut entry = Map::new();
             for key in ["type", "command", "timeout"] {
                 if let Some(v) = handler.get(key) {
                     entry.insert(key.into(), v.clone());
                 }
             }
-            if let Some(m) = &matcher {
-                entry.insert("matcher".into(), m.clone());
+            if let Some(matcher) = group.get("matcher") {
+                entry.insert("matcher".into(), matcher.clone());
             }
-            if let Value::Array(list) = list {
-                list.push(Value::Object(entry));
-            }
+            Value::Object(entry)
+        })
+        .collect()
+}
+
+/// Canonical hook groups as Copilot's hooks file: one flat handler list per event.
+fn copilot_events(groups: Vec<(String, Value)>, ctx: &PluginCtx) -> Map<String, Value> {
+    let mut events = Map::new();
+    for (event, group) in groups {
+        let Some((key, claude_payload)) = copilot_event(&event) else {
+            ctx.warn(format!("Copilot has no {event} hook event; left out"));
+            continue;
+        };
+        if !claude_payload {
+            ctx.warn(format!(
+                "Copilot runs {event} hooks as {key}, with its own (camelCase) payload rather than Claude Code's"
+            ));
+        }
+        let list = events
+            .entry(key.to_string())
+            .or_insert_with(|| Value::Array(Vec::new()));
+        if let Value::Array(list) = list {
+            list.extend(hook_entries(&group));
         }
     }
     events
@@ -176,13 +198,21 @@ impl HarnessAdapter for Copilot {
                 ArtifactKind::Skill,
             ),
             // Confirmed: agents are agents/<name>.agent.md.
-            "agent" => copy_file_or_dir(
-                ctx,
-                reference,
-                &format!("agents/{leaf}"),
-                ".agent.md",
-                ArtifactKind::Agent,
-            ),
+            "agent" => {
+                let mut agents = copy_file_or_dir(
+                    ctx,
+                    reference,
+                    &format!("agents/{leaf}"),
+                    ".agent.md",
+                    ArtifactKind::Agent,
+                )?;
+                for agent in agents.iter_mut().filter(|a| a.rel_path.ends_with(".md")) {
+                    if let Some(contents) = agent_without_model(&agent.contents) {
+                        agent.contents = contents;
+                    }
+                }
+                Ok(agents)
+            }
             // Best-effort: Copilot's docs don't confirm a commands/ directory.
             "command" => copy_file_or_dir(
                 ctx,
@@ -259,5 +289,24 @@ impl HarnessAdapter for Copilot {
 
     fn importer(&self) -> Option<crate::kit::import::Importer> {
         Some(import::import_copilot)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_agent_loses_only_its_model() {
+        let md = b"---\nname: a\ntools: Read\nmodel: sonnet\n---\nReview.\n";
+        assert_eq!(
+            agent_without_model(md).map(|b| String::from_utf8(b).unwrap()),
+            Some("---\nname: a\ntools: Read\n---\nReview.\n".into())
+        );
+    }
+
+    #[test]
+    fn an_agent_without_a_model_is_left_as_written() {
+        assert_eq!(agent_without_model(b"---\nname: a\n---\nReview.\n"), None);
     }
 }

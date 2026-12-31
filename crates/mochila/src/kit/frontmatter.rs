@@ -110,6 +110,23 @@ pub fn render(data: &Value, body: &str) -> String {
     format!("---\n{text}\n---\n{body}")
 }
 
+/// A command as a skill the model doesn't pick on its own (`disable-model-invocation`), so
+/// it runs only when the user asks for it by name, for a harness with no commands.
+pub fn command_skill(md: &str, leaf: &str) -> String {
+    let command = parse_lenient(md);
+    let description = command
+        .get("description")
+        .and_then(Value::as_str)
+        .filter(|d| !d.trim().is_empty())
+        .map_or_else(|| format!("Run the {leaf} command."), String::from);
+    let skill = serde_json::json!({
+        "name": leaf,
+        "description": description,
+        "disable-model-invocation": true,
+    });
+    render(&skill, &command.body)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -8,7 +8,7 @@
 
 One place for all your coding agents' config.
 
-I use a lot of coding agents (probably too many), and each one keeps its setup somewhere different. Claude Code has `~/.claude.json`, Codex wants TOML, and so on. Mochila takes the setup from the one you've already configured, and writes it out for the rest: instructions, skills, sub-agents, commands, MCP servers and hooks.
+Claude Code, Codex, Cursor and the rest all keep their setup in different files, in different formats. Mochila takes the setup from the one you've already configured, and writes it out for the rest: instructions, skills, sub-agents, commands, MCP servers and hooks.
 
 ![mochila import reads a Claude Code setup, and mochila apply writes it into eight other agents' config](docs/assets/demo.gif)
 

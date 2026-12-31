@@ -3,24 +3,22 @@
 @font-face { font-family: Solway; src: url("solway-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 :root {
   color-scheme: light dark;
-  --sky: #9fd3ee;
-  --bg: #ffffff;
-  --panel: #e9f4fa;
-  --line: #c5dce8;
-  --ink: #2e1a0f;
-  --soft: #5c4d44;
+  --bg: #fdf8f0;
+  --panel: #f6ebdb;
+  --line: #e6d6c0;
+  --ink: #2b1a10;
+  --soft: #6b5342;
   --brand: #8a4a24;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --sky: #32708f;
-    --bg: #0f2433;
-    --panel: #193649;
-    --line: #2c5068;
-    --ink: #eef6fa;
-    --soft: #b0c6d3;
-    --brand: #eda566;
+    --bg: #1a110b;
+    --panel: #261910;
+    --line: #402b1d;
+    --ink: #f6e9d6;
+    --soft: #c4aa92;
+    --brand: #e09a5f;
   }
 }
 * { box-sizing: border-box; }
@@ -45,11 +43,10 @@ code, pre { font-family: var(--mono); font-size: 0.86em; }
 .top nav a { color: var(--ink); text-decoration: none; }
 .top nav a:hover { text-decoration: underline; }
 
-.sky { background: var(--sky); }
 .hero { max-width: 1160px; margin: 0 auto; padding: 44px 24px 0; }
 .hero h1 { font-size: clamp(33px, 4.7vw, 56px); font-weight: 800; line-height: 1.12; margin: 0 0 18px; max-width: 20ch; }
 .hero p { font-size: 20px; line-height: 1.5; max-width: 58ch; margin: 0 0 26px; }
-.copy { display: inline-flex; align-items: center; gap: 14px; max-width: 100%; background: var(--bg); border-radius: 8px; padding: 6px 6px 6px 18px; }
+.copy { display: inline-flex; align-items: center; gap: 14px; max-width: 100%; background: var(--panel); border-radius: 8px; padding: 6px 6px 6px 18px; }
 .copy code { overflow-x: auto; white-space: nowrap; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .copy button { font-size: 16px; font-weight: 700; min-width: 86px; min-height: 42px; color: #fff; background: #5a2e14; border: 0; border-radius: 5px; }
@@ -61,16 +58,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .horse path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .horse .coat { stroke: var(--coat); stroke-width: 20; }
 .horse .tail { stroke: var(--coat); stroke-width: 8; }
-.horse circle { fill: var(--sky); }
-.horse .edge { stroke: var(--sky); stroke-width: 28; }
+.horse circle { fill: var(--bg); }
+.horse .edge { stroke: var(--bg); stroke-width: 28; }
 .horse .cover, .flying path { stroke: #8a4a24; stroke-width: 21; stroke-linecap: round; fill: none; }
 .stall:not(.on) :is(.edge, .cover) { visibility: hidden; }
 .stall span { display: block; margin-top: 6px; padding: 8px 2px 12px; border-top: 4px solid var(--ink); }
 .stall:hover span { text-decoration: underline; text-underline-offset: 3px; }
-.stall[aria-pressed="true"] span { background: var(--bg); font-weight: 700; }
+.stall[aria-pressed="true"] span { background: var(--panel); font-weight: 700; }
 .flying { position: absolute; left: 0; top: 0; width: 24px; overflow: visible; pointer-events: none; }
 
-.home main > section:not(.sky) { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.home main > section:not(.top-section) { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 .got { min-height: 430px; }
 .got .story { max-width: 76ch; margin: 26px 0 44px; color: var(--soft); }
 .throw { background: none; border: 0; padding: 4px 0; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }

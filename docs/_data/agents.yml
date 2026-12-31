@@ -6,7 +6,7 @@
     - "~/.claude/skills/review/"
     - "~/.claude/agents/tester.md"
     - "~/.claude.json"
-  note: "I imported from this one. The key that was sitting in the file is now an environment variable, which is where it should have been anyway."
+  note: "The setup came from here. The key that was sitting in the file is now an environment variable."
   path: "~/.claude.json"
   server: |
     "github": {
@@ -17,7 +17,7 @@
       }
     }
 - name: Codex
-  coat: "#2c2724"
+  coat: "var(--ink)"
   files:
     - "~/.codex/AGENTS.md"
     - "~/.agents/skills/review/"
@@ -44,7 +44,7 @@
       }
     }
 - name: Copilot
-  coat: "#ffffff"
+  coat: "#8fae8b"
   files:
     - "~/.copilot/copilot-instructions.md"
     - "~/.agents/skills/review/"

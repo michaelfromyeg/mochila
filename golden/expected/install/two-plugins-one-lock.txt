@@ -85,7 +85,7 @@ exit 0
 | Prefer a few high-confidence findings over a long list of speculative nits.
 + work/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -236,7 +236,7 @@ exit 0
 | When asked, reply with the word DEMO.
 ~ work/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -410,7 +410,7 @@ exit 0
 - work/.mochila/marketplaces/claude/sample-plugin/plugins/sample-plugin/skills/code-review/SKILL.md
 ~ work/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {

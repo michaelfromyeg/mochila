@@ -3,4 +3,4 @@
 $ mochila --version
 exit 0
 -- stdout
-| 3.1.0
+| 3.1.1

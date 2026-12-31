@@ -174,7 +174,7 @@ exit 0
 |   tools: []
 + home/.mochila/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -373,7 +373,7 @@ exit 0
 | Also check error handling.
 ~ home/.mochila/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {
@@ -574,7 +574,7 @@ exit 0
 - home/.mochila/marketplaces/codex/sample-plugin/plugins/sample-plugin/mcp/weather/server.json
 ~ home/.mochila/mochila.lock
 | {
-|   "mochilaVersion": "3.1.0",
+|   "mochilaVersion": "3.1.1",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {

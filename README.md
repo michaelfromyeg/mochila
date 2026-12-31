@@ -54,11 +54,11 @@ A dash means the agent has no such thing, or none a file can hold. Mochila tells
 
 It works for a repo too. `mochila apply --scope project` writes `.claude/`, `.codex/`, `AGENTS.md` and the rest from one `mochila.yaml`, and `--check` fails CI when they drift.
 
-## Before you run it on your real config
+## What happens to the config you already have
 
-It only touches the entries it manages, it backs up any file it replaces, and `mochila unapply` takes it all out again (except files you've edited since). Do a `--dry-run` first anyway.
+Mochila adds its own entries and leaves the rest of the file alone, comments included. If it has to replace a file, it keeps a backup. `mochila apply --dry-run` lists every change without making any, and `mochila unapply` removes what Mochila added, except files you've edited since.
 
-Keys don't get copied around. If an MCP server has one written in its config, `import` swaps it for a variable like `${GITHUB_TOKEN}` and tells you to set it. For remote servers you sign in to, `mochila mcp login` does it once instead of once per agent.
+If an MCP server has a key written in its config, `import` replaces it with a variable like `${GITHUB_TOKEN}` and tells you to set it. For servers you sign in to, like Linear, `mochila mcp login` signs you in once for all your agents.
 
 If a paragraph is only for one agent, wrap it in `<!-- mochila:only codex -->` and `<!-- mochila:end -->`.
 

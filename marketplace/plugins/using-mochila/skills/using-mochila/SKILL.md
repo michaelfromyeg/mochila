@@ -1,9 +1,20 @@
 ---
 name: using-mochila
-description: Author an agent capability once (a skill or an MCP server) and compile it to every coding-agent harness with Mochila. Use when the user wants to write, build, install, evaluate, or import Mochila plugins and marketplaces.
+description: Keep one coding-agent setup in every agent, or build one plugin for all of them, with Mochila. Use when the user wants the same instructions, skills, MCP servers or hooks in several coding agents, or wants to write, build, install, evaluate or import a Mochila plugin or marketplace.
 ---
 
 Mochila is a compiler. You author a capability once in upstream-standard formats and Mochila compiles it to each harness's native plugin layout (Claude Code, Codex, Cursor, Copilot, OpenCode, Antigravity), plus skills only for Zed, Gemini, Amp and Aider. The author writes standards; the adapter for each harness is the only place that knows that harness's quirks.
+
+## The user's own setup in every agent
+
+```sh
+mochila import ~/.claude --out my-setup     # the agent they've set up best: ~/.codex, ~/.cursor, ...
+mochila apply my-setup --dry-run            # show the user this, and wait for their OK
+mochila apply my-setup                      # write it into every agent's own config
+mochila unapply com.imported/my-setup       # take it all out again
+```
+
+Import lists the keys it left out as `${NAME}` references; the user sets those in their shell. Afterwards, edit the files in `my-setup` and apply again, never the copies. In a repo, `mochila apply --scope project` writes the project's files from its `mochila.yaml`.
 
 ## The two things you author
 

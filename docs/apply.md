@@ -1,4 +1,4 @@
-# Harness config: `mochila apply`
+# Your setup in every agent: `mochila apply`
 
 `mochila build` and `mochila install` produce harness plugins. `mochila apply` is the other mode: it writes a plugin straight into each harness's own config files, the way a dotfiles repo or a project would by hand, so one `mochila.yaml` keeps your skills, agents, instructions, MCP servers and hooks the same in every harness. It works at two scopes: your user config (the default), and a project's.
 
@@ -56,22 +56,9 @@ Commit the generated files along with `.mochila/applied.json`. Its paths are rel
 
 When the plugin lives in the repo it configures, skills and Markdown agents and commands are placed as relative symlinks to their source (`.claude/skills/review -> ../../.agents/skills/review`) rather than copies, so the commit doesn't duplicate them and an edit to the source is live in every harness. A placement that lands on its own source is left alone: a skill in `.agents/skills` is already where Codex and pi look, and a `.claude/skills` that is itself a symlink to the skills directory already covers Claude. A plugin outside the repo is copied, as at the user scope.
 
-Instructions go to the repo's `AGENTS.md`, which Codex, pi and omp read, and `CLAUDE.md` becomes the one line `@AGENTS.md`, so the text lives in one file. If `mochila.yaml` points `instructions` at `AGENTS.md`, that file is left as it is. Project-scope paths differ from the user table below as follows:
+Instructions go to the repo's `AGENTS.md`, which Codex, pi and omp read, and `CLAUDE.md` becomes the one line `@AGENTS.md`, so the text lives in one file. If `mochila.yaml` points `instructions` at `AGENTS.md`, that file is left as it is.
 
-| kind           | Claude Code          | Codex           | Cursor              | pi                | oh-my-pi          | Antigravity         | Copilot CLI |
-|----------------|----------------------|-----------------|---------------------|-------------------|-------------------|---------------------| --- |
-| `skill`        | `.claude/skills/`    | `.agents/skills/` | `.agents/skills/`*  | `.agents/skills/` | `.omp/skills/`  | `.agents/skills/`   | `.agents/skills/` |
-| `agent`        | `.claude/agents/`    | `.codex/agents/`  | `.cursor/agents/`*  | -               | `.omp/agents/`    | `.agents/agents/`   | `.github/agents/` |
-| `command`      | `.claude/commands/`  | - (user only)   | `.cursor/commands/` | `.pi/prompts/`    | `.omp/commands/`  | `.agents/skills/`** | `.github/skills/`\*\*\*\* |
-| `instructions` | `AGENTS.md` + `CLAUDE.md` | `AGENTS.md` | `AGENTS.md`        | `AGENTS.md`     | `AGENTS.md`       | `AGENTS.md`         | `AGENTS.md` |
-| `mcp`          | `.mcp.json`          | `.codex/config.toml` | `.cursor/mcp.json` | `.pi/mcp.json` | `.omp/mcp.json` | `.agents/mcp_config.json` | `.mcp.json`\*\*\*\* |
-| `hook` (.json) | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json`* | -          | -                 | `.agents/hooks.json` | `.github/hooks/mochila.json`\*\*\*\* |
-
-\* Cursor also reads Claude Code's skills, agents and hooks and the shared `.agents/skills` (its third-party import setting, on by default and always on in its CLI). When the same apply writes those for Claude, Codex, OpenCode or pi, Cursor gets nothing extra, or it would list each skill twice and run each hook twice. Hooks are translated to Cursor's event names (`Stop` -> `stop`, `PreToolUse` -> `preToolUse`, ...) and tool names in matchers (`Bash` -> `Shell`, `Edit` -> `Write`); `Notification` has no Cursor event. Cursor's `.cursor/rules/*.mdc` files are left to you: mochila has no equivalent of their glob and description modes.
-
-\*\* Antigravity has no commands, so a command becomes a skill that runs only when you type its name. In a project that skill would sit in `.agents/skills`, where Codex, Copilot, Cursor, OpenCode, pi and oh-my-pi would load it as one of theirs, so mochila skips it when the same apply writes for any of them.
-
-\*\*\*\* In a project, Copilot CLI also reads Claude Code's commands, hooks and `.mcp.json` (it reads nothing in `~/.claude`). When the same apply writes those for Claude Code, Copilot gets nothing extra, or each hook would run twice. Otherwise a command becomes a skill that runs only when you type its name. `copilot -p "/name"` can't run one; an interactive session can. A sub-agent's `model` is left out, since Copilot's names differ and one it doesn't know stops the sub-agent; set `native.copilot.model` to choose one.
+[Where things go](where-things-go.md) lists every path.
 
 ### Text for some harnesses only
 
@@ -164,7 +151,7 @@ Some of your own skills, agents and commands only make sense in one codebase: a 
   projects: [~/code/acme, ~/code/acme-infra]
 ```
 
-A user-scope apply doesn't place these in the user's config. It asks git for each project's worktrees and places the component in every one, where the harness reads a project's own skills, agents and commands (the project column of each adapter, such as `.claude/skills/<leaf>/` and `.agents/skills/<leaf>/`). So the component loads in those projects and nowhere else, in every harness, including the ones with no setting to turn a user-level skill off per project.
+A user-scope apply doesn't place these in the user's config. It asks git for each project's worktrees and places the component in every one, where the harness reads a project's own skills, agents and commands (the project column in [Where things go](where-things-go.md), such as `.claude/skills/<leaf>/` and `.agents/skills/<leaf>/`). So the component loads in those projects and nowhere else, in every harness, including the ones with no setting to turn a user-level skill off per project.
 
 - What mochila places is kept out of git by a `.gitignore` beside it, so it never shows in `git status`: a skill's directory gets its own (`*`), and an agent or command gets a line in its directory's `.gitignore`. That outranks a repository `.gitignore` that re-includes committed skills (`!.agents/skills/**`), which `.git/info/exclude` doesn't. If that directory's `.gitignore` is committed, mochila skips the component rather than edit it.
 - A file git tracks there is never overwritten: mochila skips it and says so.
@@ -173,6 +160,7 @@ A user-scope apply doesn't place these in the user's config. It asks git for eac
 - mochila places files only when it runs: a worktree created later gets the component on the next `mochila apply`. Run it from your worktree tool's post-create hook to have new worktrees covered right away.
 - Project and local applies skip these components, and plugin builds ignore the field.
 
+## Settings
 
 A `settings` component (see [authoring.md](authoring.md#settings-components)) writes the permission mode and rules, model, effort, env and attribution into each harness's own settings. A value is written only where the harness means the same thing, or something stricter; anything else is skipped and reported with the reason (`mochila apply` prints it), never mapped to something looser.
 
@@ -195,46 +183,6 @@ Where each harness keeps them:
 - oh-my-pi: `config.yml` `tools.approvalMode`, `bash.patterns` (deny first, as the first match wins), `tools.approval.mcp__<server>_<tool>`, `modelRoles.default`, `defaultThinkingLevel`.
 - OpenCode: the `permission` object in mochila's `opencode.json`, written whole so its order is the rule order (OpenCode applies the last matching rule): the mode first (`ask` is `"*": "ask"` with reads allowed, `accept-edits` also allows edits, `bypass` is `"*": "allow"`; there's no `auto`), then allow, ask and deny rules. Commands go to `bash` as `"git diff *"`, paths to `read`/`edit` relative to the project (`./.env` is `.env`; absolute paths are skipped), MCP tools to `<server>_<tool>`. Domains are skipped (OpenCode's `webfetch` takes no pattern), as are effort, env and attribution. `model.opencode` is written as `model` (`provider/model`). OpenCode 2 also has a native `permissions` list; mochila writes the V1 `permission` object, which both versions read.
 - Antigravity: `~/.gemini/antigravity-cli/settings.json`, user scope only. Path rules that are globs and allowed domains are skipped, since Antigravity would match whole directories and subdomains.
-
-## Where things go (user scope)
-
-| kind           | Claude Code                       | Codex                                  | Cursor                       | pi                         | oh-my-pi                    | Antigravity                     | Claude Desktop | Copilot CLI |
-|----------------|-----------------------------------|----------------------------------------|------------------------------|----------------------------|-----------------------------|---------------------------------|----------------| --- |
-| `skill`        | `~/.claude/skills/<leaf>/`        | `~/.agents/skills/<leaf>/`             | `~/.agents/skills/<leaf>/`*  | `~/.agents/skills/<leaf>/` | `~/.omp/agent/skills/`      | `~/.gemini/config/skills/<leaf>/`*** | -              | `~/.agents/skills/<leaf>/` |
-| `agent`        | `~/.claude/agents/<leaf>.md`      | `~/.codex/agents/<leaf>.toml`          | `~/.cursor/agents/<leaf>.md`* | -                         | `~/.omp/agent/agents/`      | `~/.gemini/config/agents/<leaf>.md` | -              | `~/.copilot/agents/<leaf>.agent.md` |
-| `command`      | `~/.claude/commands/<leaf>.md`    | - (removed in 0.118)                   | `~/.cursor/commands/<leaf>.md` | `~/.pi/agent/prompts/`   | `~/.omp/agent/commands/`    | `~/.gemini/config/skills/<leaf>/` | -              | `~/.copilot/skills/<leaf>/` |
-| `instructions` | `~/.claude/CLAUDE.md`             | `~/.codex/AGENTS.md`                   | - (settings UI only)         | `~/.pi/agent/AGENTS.md`    | `~/.omp/agent/AGENTS.md`    | `~/.gemini/GEMINI.md`           | -              | `~/.copilot/copilot-instructions.md` |
-| `mcp`          | `~/.claude.json`                  | `~/.codex/config.toml`                 | `~/.cursor/mcp.json`         | `~/.pi/agent/mcp.json`     | `~/.omp/agent/mcp.json`     | `~/.gemini/config/mcp_config.json` | `claude_desktop_config.json` (stdio only) | `~/.copilot/mcp-config.json` |
-| `hook` (.json) | `~/.claude/settings.json`         | `~/.codex/hooks.json`                  | `~/.cursor/hooks.json`*      | -                          | -                           | `~/.gemini/config/hooks.json`   | -              | `~/.copilot/hooks/mochila.json` |
-
-\*\*\* Antigravity also reads `~/.agents/skills`, so it gets no copy of a skill the same apply writes there for another harness.
-
-Antigravity's sub-agents, commands and hooks are translated as they are in its plugins: its own tool names, only its own model tiers, and only the hook events it has (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`). It runs a hook in the directory that holds `hooks.json`, not in the project, so a hook that needs the project should use `$CLAUDE_PROJECT_DIR`.
-
-Antigravity's hooks also get different JSON on stdin and answer in different JSON, so mochila runs each one through a small script (`mochila-hooks/<plugin>.sh`, next to `hooks.json`; it needs `sh` and `awk`). A hook written for Claude Code then works as it does there:
-
-- It gets `tool_name` and `tool_input` (for `Bash`, `Read`, `Write` and `Edit`, with Claude Code's argument names) and `$CLAUDE_PROJECT_DIR`.
-- In `PreToolUse`, exit code 2 or a `permissionDecision` of `deny` blocks the call, and `ask` asks the user.
-- In `Stop`, exit code 2 or `"decision": "block"` keeps the agent going.
-- In `SessionStart`, what it prints, or its `additionalContext`, reaches the model.
-
-What a `PostToolUse` hook prints is ignored, a changed input (`updatedInput`) is too, and a matcher for MCP tools (`mcp__...`) doesn't match. On Windows, Antigravity runs hooks with `cmd.exe`, so `mochila apply` writes the command as it is: a guard doesn't block there.
-
-A component a harness has no place for is skipped and listed with `--verbose`. Notable gaps: Codex, pi and Antigravity don't speak SSE MCP servers; pi and omp hooks are TypeScript extensions, not config; Claude Desktop takes only stdio servers (remote ones are connectors added in the app), lives in `~/Library/Application Support/Claude` on macOS, and is configured from WSL in the Windows profile, where its commands run on Windows.
-
-## OpenCode
-
-OpenCode has no plugin system to install into, so `mochila apply` is how a plugin reaches it (`mochila install` skips it and says so).
-
-| kind           | user scope                            | project scope                |
-|----------------|---------------------------------------|------------------------------|
-| `skill`        | `~/.agents/skills/<leaf>/`            | `.agents/skills/<leaf>/`     |
-| `agent`        | `~/.config/opencode/agents/<leaf>.md` | `.opencode/agents/<leaf>.md` |
-| `command`      | `~/.config/opencode/commands/<leaf>.md` | `.opencode/commands/<leaf>.md` |
-| `instructions` | `~/.config/opencode/AGENTS.md`        | `AGENTS.md`                  |
-| `mcp`          | `~/.config/opencode/opencode.json`    | `opencode.json`              |
-
-Skills share the `.agents/skills` path with Codex and pi. Agents and commands keep only the frontmatter OpenCode reads (`description`, and `mode: subagent` for an agent): a Claude Code `tools` list or model id means something else there. MCP servers go in an `opencode.json` mochila owns; OpenCode merges it with an `opencode.jsonc` beside it, so a commented config of yours is never rewritten. OpenCode has no command hooks; settings are covered under [Settings](#settings).
 
 ## Harness versions
 

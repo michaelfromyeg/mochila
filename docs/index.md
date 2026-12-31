@@ -1,28 +1,37 @@
 # Mochila
 
-Author a plugin once, then compile it to every coding-agent harness: Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Google Antigravity, and OpenCode. Evals and trust come built in. Mochila is a compiler plus conventions, not a hosted platform.
+Set up your coding agents once, and every one of them gets it. Mochila keeps one copy of your instructions, skills, sub-agents, commands, MCP servers and hooks, and writes it into Claude Code, Codex, Cursor, Copilot CLI, OpenCode, Antigravity, pi and oh-my-pi, each in its own format.
 
 ```sh
-mochila init my-plugin            # author once: mochila.yaml + a SKILL.md
-mochila build my-plugin           # compile to every harness (zero hand-written JSON)
-mochila install my-plugin         # place into the harnesses you actually have
-mochila eval my-plugin            # drive the REAL headless harness and assert
-mochila publish my-plugin         # deterministic trust gate (valid + scan + evals)
+brew install michaelfromyeg/tap/mochila
+mochila import ~/.claude --out my-setup     # start from the agent you've set up best
+mochila apply my-setup --dry-run            # see what would change
+mochila apply my-setup                      # every other agent has it too
 ```
 
-## Documentation
+[Get started](getting-started.md), or paste this into the agent you're in:
 
-- [Concepts](concepts.md). Start here: plugin vs marketplace.
-- [Demo](demo.md). Five real-world use cases, end to end.
-- [Getting started](getting-started.md). A full CLI walkthrough.
-- [CLI reference](cli.md). Every command, generated from the tree.
-- [Architecture](architecture.md). The compile pipeline and the adapter seam.
-- [Authoring plugins](authoring.md). `mochila.yaml` / `marketplace.yaml` / `cases.yaml`.
-- [Writing an adapter](writing-adapters.md). The public contract.
-- [Harness research](harness-research.md). Verified per-harness facts.
+```text
+Set up Mochila for me: https://github.com/michaelfromyeg/mochila
+Install it, then import the setup of the agent I use most with "mochila import".
+Show me what "mochila apply --dry-run" would change, and wait for my OK before you apply it.
+```
 
-## Why
+## Your setup
 
-Every harness now supports the same primitives (skills, MCP servers, sub-agents, hooks, commands) bundled as a plugin and distributed through a marketplace, but each has its own manifest format. Mochila lets you write the canonical, upstream-standard sources once (`SKILL.md`, MCP `server.json`) and generates every harness's native manifests, the marketplace catalog, eval results, and trust badges. Distribution stays git-first.
+- [Getting started](getting-started.md)
+- [Your setup in every agent](apply.md): import, apply, keys, sign-ins, projects
+- [Where things go](where-things-go.md): every file, for every agent
 
-[View Mochila on GitHub](https://github.com/michaelfromyeg/mochila)
+## Plugins for other people
+
+- [Authoring](authoring.md): everything `mochila.yaml` can say
+- [Plugins and marketplaces](concepts.md)
+
+## Reference
+
+- [Every command](cli.md)
+- [What it's tested on](tested.md)
+- [Architecture](architecture.md), [adding an agent](writing-adapters.md) and [what each agent reads](harness-research.md)
+
+[Mochila on GitHub](https://github.com/michaelfromyeg/mochila)

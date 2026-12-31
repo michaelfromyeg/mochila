@@ -1,24 +1,100 @@
 # Getting started
 
-This walks through the full Phase 0 loop with the Claude Code adapter.
-
-## Installing the CLI
-
-Install the standalone binary with Homebrew (macOS and Linux):
+## Install
 
 ```sh
-brew install michaelfromyeg/tap/mochila
+brew install michaelfromyeg/tap/mochila    # macOS and Linux
 ```
 
-or download one from the [releases](https://github.com/michaelfromyeg/mochila/releases) (on Windows, `mochila-<version>-windows-x64.zip`, with `mochila.exe` inside). To run it from a checkout of this repo instead, with a Rust toolchain:
+On Windows, or without Homebrew, download the binary from the [releases](https://github.com/michaelfromyeg/mochila/releases) and put it on your PATH. It's called `moch` too, for less typing; on Windows, add `Set-Alias moch mochila` to your `$PROFILE`.
+
+Then pick a path: [your own setup](#your-setup-in-every-agent), [a repo's](#a-repos-setup) or [a plugin for other people](#a-plugin-for-other-people).
+
+## Your setup in every agent
+
+Start from the agent you've set up best. This reads its config and changes nothing in it:
 
 ```sh
-cargo build -p mochila          # then use target/debug/mochila wherever this guide says mochila
+mochila import ~/.claude --out my-setup     # or ~/.codex, ~/.cursor, ~/.copilot, ...
 ```
 
-The macOS and Linux packages install it as `moch` too, for less typing. On Windows, add `Set-Alias moch mochila` to your `$PROFILE`.
+Starting from nothing? `mochila init my-setup` makes one with a sample skill.
 
-Homebrew installs tab completion for bash, zsh and fish with the binary. Otherwise, load it from your shell's startup file:
+`my-setup` is a folder of plain files: `AGENTS.md`, `skills/`, `agents/`, `mcp/`, and a `mochila.yaml` that lists them. Look at what applying it would do, then do it:
+
+```console
+$ mochila apply my-setup --dry-run
+  write  ~/.claude/skills/hello/SKILL.md
+  write  ~/.agents/skills/hello/SKILL.md
+  write  ~/.omp/agent/skills/hello/SKILL.md
+com.example/my-setup: would make 3 change(s)
+
+$ mochila apply my-setup
+```
+
+`~/.agents/skills` is one folder that Codex, Copilot, Cursor, OpenCode, pi and Antigravity all read. Restart an agent that was open, and the skill is there.
+
+From then on, edit `my-setup` and apply again. Keep it in git and run the same command on your other machines.
+
+- If import listed keys such as `GITHUB_TOKEN`, set them in your shell first. See [keys for MCP servers](apply.md#keys-for-mcp-servers).
+- To take it all out: `mochila unapply com.imported/my-setup`. `mochila unapply` alone lists what's applied.
+- To leave an agent out: `--target claude,codex` names the ones you want.
+
+Next: [everything apply does](apply.md), and [where each file goes](where-things-go.md).
+
+## A repo's setup
+
+The same thing for everyone who works in a repo, whichever agent they use. Put a `mochila.yaml` at its root:
+
+```yaml
+name: my-repo
+version: 0.1.0
+owner: { name: Me, namespace: com.example }
+components:
+  - instructions: AGENTS.md
+  - skill: agents/skills/review
+```
+
+```console
+$ mochila apply --scope project
+  write  CLAUDE.md
+  link   .claude/skills/review
+  link   .agents/skills/review
+  link   .omp/skills/review
+com.example/my-repo: made 4 change(s)
+```
+
+Commit what it wrote, with `.mochila/applied.json`. In CI, `mochila apply --scope project --check` fails when the files no longer match `mochila.yaml`.
+
+Next: [project scope](apply.md#project-scope).
+
+## A plugin for other people
+
+```console
+$ mochila init my-plugin --namespace com.example
+$ mochila validate my-plugin
+com.example/my-plugin: valid (1 components)
+
+$ mochila build my-plugin --out out --target claude,codex
+Built com.example/my-plugin -> out/
+  claude: 3 files (catalog at out/claude)
+  codex: 4 files (catalog at out/codex)
+```
+
+Each folder in `out` is a marketplace in that agent's own format, with your plugin in it. To try the plugin in the agents on this machine:
+
+```sh
+mochila install my-plugin --scope user
+mochila uninstall --scope user --plugin my-plugin
+```
+
+`install` first prints what the plugin contains, including every script and MCP server, and it never runs plugin code itself. `mochila eval my-plugin` runs the plugin's evals in the real agents.
+
+Next: [authoring](authoring.md), and [plugins and marketplaces](concepts.md).
+
+## Tab completion
+
+Homebrew sets this up. Otherwise, load it from your shell's startup file:
 
 ```sh
 eval "$(mochila completions bash)"          # ~/.bashrc
@@ -29,73 +105,3 @@ mochila completions fish | source           # ~/.config/fish/config.fish
 ```powershell
 mochila completions powershell | Out-String | Invoke-Expression   # $PROFILE
 ```
-
-Optional: the `claude` CLI, to run `claude plugin validate` on generated output.
-
-## 1. Scaffold a plugin
-
-```sh
-mochila init my-plugin --namespace com.example
-```
-
-Creates `my-plugin/mochila.yaml` and a sample `skills/hello/SKILL.md`. `init` never clobbers an existing plugin.
-
-## 2. Validate
-
-```sh
-mochila validate my-plugin
-# com.example/my-plugin: valid (1 components)
-```
-
-`validate` runs the static pass: every referenced file exists, frontmatter is well-formed, `server.json` parses, and names do not collide. Errors are path-precise and exit non-zero.
-
-## 3. Build
-
-```sh
-mochila build fixtures/sample-plugin --out out
-```
-
-Produces, per target, an inspectable marketplace + plugin layout:
-
-```
-out/claude/.claude-plugin/marketplace.json
-out/claude/plugins/sample-plugin/.claude-plugin/plugin.json
-out/claude/plugins/sample-plugin/skills/code-review/SKILL.md
-out/claude/plugins/sample-plugin/mcp/weather/server.json
-```
-
-If the `claude` CLI is installed, the output validates:
-
-```sh
-claude plugin validate out/claude --strict   # exit 0
-```
-
-`build` is deterministic; the same plugin always produces identical content hashes.
-
-## 4. Install
-
-```sh
-mochila install fixtures/sample-plugin --scope user
-```
-
-`install` prints a trust summary (components by kind, every executable artifact, every MCP server that will run, publisher-verification state), then installs the plugin into each harness on this machine the way that harness supports:
-
-- Claude Code, Codex and Copilot: mochila writes the plugin as a one-plugin marketplace under `~/.mochila/marketplaces/<harness>/<plugin>/` and runs the harness's own commands (`claude plugin marketplace add ...`, then `claude plugin install <plugin>@mochila-<plugin>`), printing each one.
-- Cursor: mochila copies the plugin to `~/.cursor/plugins/local/<plugin>/`, where Cursor loads local plugins.
-
-It records every file and the scope in `~/.mochila/mochila.lock`. `mochila update` rewrites what changed and reinstalls it; `mochila uninstall` reverses both. At `--scope project`, only Claude Code installs plugins per project (mochila uses its `local` scope, since Claude records the marketplace's absolute path); the other harnesses are skipped with a pointer to `mochila apply --scope project`.
-
-Install never executes plugin code. It is strictly fetch, compile, place. Executable and passthrough artifacts are placed disabled; enabling them is a separate explicit opt-in (spec §11).
-
-## The sample plugin
-
-`fixtures/sample-plugin` is the canonical end-to-end fixture:
-
-```
-mochila.yaml                         # 2 components: a skill + an MCP server
-skills/code-review/SKILL.md       # standard SKILL.md, stored verbatim
-mcp/weather/server.json           # MCP-standard server.json, stored verbatim
-evals/code-review.cases.yaml      # eval cases (run in a later phase)
-```
-
-The weather `server.json` declares an npm package; the Claude adapter derives an inline `mcpServers` entry (`npx -y @acme/weather-mcp@1.0.0`) in the generated `plugin.json`.

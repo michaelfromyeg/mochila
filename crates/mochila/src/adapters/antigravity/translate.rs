@@ -232,6 +232,53 @@ fn shell_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', r"'\''"))
 }
 
+/// The hook group mochila wrote a `hooks.json` entry from (`hook_entries`), or None for one
+/// that isn't mochila's.
+pub fn canonical_hook(entry: &Value) -> Option<Value> {
+    let handlers = match entry.get("hooks") {
+        Some(handlers) => handlers.as_array()?.clone(),
+        None => vec![entry.clone()],
+    };
+    let mut group = Map::new();
+    if let Some(matcher) = entry.get("matcher").and_then(Value::as_str) {
+        group.insert("matcher".into(), claude_matcher(matcher).into());
+    }
+    let mut unwrapped = Vec::new();
+    for mut handler in handlers {
+        let command = wrapped_command(handler.get("command")?.as_str()?)?;
+        handler["command"] = command.into();
+        unwrapped.push(handler);
+    }
+    group.insert("hooks".into(), Value::Array(unwrapped));
+    Some(Value::Object(group))
+}
+
+/// The command `HookScript::command` wrapped.
+fn wrapped_command(command: &str) -> Option<String> {
+    let after = match command.strip_prefix("sh ./mochila-hooks/") {
+        Some(rest) => rest.split_once(".sh ")?.1,
+        None => command.split_once("' claude-hook.sh ")?.1,
+    };
+    let quoted = after.split_once(' ')?.1;
+    let inner = quoted.strip_prefix('\'')?.strip_suffix('\'')?;
+    Some(inner.replace(r"'\''", "'"))
+}
+
+/// `antigravity_matcher` undone.
+fn claude_matcher(matcher: &str) -> String {
+    let mut names: Vec<&str> = Vec::new();
+    for tool in matcher.split('|') {
+        let old = OLD_TOOL_NAMES.iter().find(|(_, old)| old.contains(&tool));
+        let tool = old.map_or(tool, |(new, _)| new);
+        let claude = TOOL_NAMES.iter().find(|(_, agy)| *agy == tool);
+        let name = claude.map_or(tool, |(claude, _)| claude);
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names.join("|")
+}
+
 /// What a hook group adds to its event's list in Antigravity's `hooks.json`: a tool event
 /// takes the group, with Antigravity's tool names in its matcher, and any other event its
 /// handlers alone. Its commands run through `script`. An error names an event Antigravity

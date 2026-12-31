@@ -80,6 +80,7 @@ pub trait ConfigAdapter: Sync {
     fn target(&self) -> &'static str;
     fn name(&self) -> &'static str;
     fn harness(&self) -> Option<&HarnessCompat>;
+    fn setup(&self) -> SetupSource;           // how `mochila import` reads this config
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>>;
 }
 ```
@@ -92,6 +93,12 @@ editing JSON, TOML and YAML in place without touching the rest of the file. Retu
 nothing for a kind the harness has no place for. `kit/config.rs` has the placements most
 harnesses share (`place_tree`, `place_agents_md`, `place_mcp`, `place_hook_groups`);
 `adapters/claude/config.rs` is the reference implementation.
+
+`setup` is the way back: where the config `place` writes is found, and a function that
+reads it into a `Setup` (`kit/import/setup.rs`). Give `Setup::server` each MCP server in
+Claude Code's shape with `${NAME}` references; it takes the keys out and keeps the fields
+only this harness has as `native`. The `setup-round-trip` golden case applies to each
+harness and imports it back; add yours.
 
 ## Headless eval (optional)
 

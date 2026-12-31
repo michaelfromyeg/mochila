@@ -10,6 +10,7 @@ mod hooks;
 mod keys;
 mod marketplace;
 mod server_json;
+mod setup;
 
 use std::fs;
 
@@ -22,12 +23,15 @@ use crate::path;
 
 pub use components::{Components, with_name};
 pub use hooks::{
-    add_canonical_hooks, command_group, from_plugin_root, hook_sources, inside_plugin,
+    HookSource, add_canonical_hooks, command_group, from_plugin_root, hook_sources, inside_plugin,
 };
 pub use keys::{Keys, NeededKey, holds_key, text_holds_key};
 pub use marketplace::{marketplace, plugin_source};
 pub use server_json::{
     header_list, mcp_servers, npx_package, remote_type, run_config_server, server_base,
+};
+pub use setup::{
+    Setup, SetupDir, SetupSource, hook_groups, named_objects, read_config, rewrite_strings,
 };
 
 #[derive(Debug, Clone, Default)]
@@ -63,14 +67,16 @@ pub enum ImportResult {
         warnings: Vec<String>,
     },
     Marketplace(ImportedMarketplace),
-    /// A user's or project's own config: `mochila apply` puts it in every harness.
-    Setup {
-        plugin: Value,
-        files: Vec<Artifact>,
-        warnings: Vec<String>,
-        /// Keys left out of the files, for the user to set.
-        keys: Vec<NeededKey>,
-    },
+}
+
+/// A user's or project's own config: `mochila apply` puts it in every harness.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ImportedSetup {
+    pub plugin: Value,
+    pub files: Vec<Artifact>,
+    pub warnings: Vec<String>,
+    /// Keys left out of the files, for the user to set.
+    pub keys: Vec<NeededKey>,
 }
 
 /// A native marketplace catalog. Its plugins aren't imported yet: the caller imports

@@ -8,9 +8,9 @@ use crate::core::fsx;
 use crate::js;
 use crate::kit::ArtifactKind;
 use crate::kit::import::{
-    Components, ImportOptions, ImportResult, add_canonical_hooks, description, dir_name,
-    from_plugin_root, hook_sources, marketplace, mcp_servers, owner, plugin_source, read_json,
-    run_config_server, scalar_string,
+    Components, HookSource, ImportOptions, ImportResult, add_canonical_hooks, description,
+    dir_name, from_plugin_root, hook_sources, marketplace, mcp_servers, owner, plugin_source,
+    read_json, run_config_server, scalar_string,
 };
 use crate::path;
 
@@ -70,65 +70,84 @@ fn add_hooks(dir: &str, manifest: &Value, parts: &mut Components) -> Result<()> 
         js::prop(Some(manifest), "hooks"),
         parts,
     );
+    let mut native: Map<String, Value> = Map::new();
+    for (event, entries) in sources.iter().filter_map(HookSource::events).flatten() {
+        if let (Value::Array(all), Some(more)) = (
+            native.entry(event.clone()).or_insert_with(|| json!([])),
+            entries.as_array(),
+        ) {
+            all.extend(more.iter().cloned());
+        }
+    }
+    let events = canonical_hooks(&native, parts, |command| {
+        // Copilot doesn't document where plugin hooks run; a `./` command that
+        // names one of the plugin's files means that file.
+        let first = command.strip_prefix("./").and_then(|r| r.split(' ').next());
+        let in_plugin = first.is_some_and(|f| crate::core::fsx::exists(&path::join2(dir, f)));
+        from_plugin_root(command, &[], in_plugin)
+    });
+    add_canonical_hooks(dir, &events, &[], &sources, "Copilot", parts)
+}
+
+/// Copilot's hooks as canonical events: Claude Code's event and tool names, one group per
+/// handler, each command through `rewrite`.
+pub(super) fn canonical_hooks(
+    native: &Map<String, Value>,
+    parts: &mut Components,
+    rewrite: impl Fn(&str) -> String,
+) -> Map<String, Value> {
     let mut events: Map<String, Value> = Map::new();
-    for source in &sources {
-        for (event, handlers) in source.events().into_iter().flatten() {
-            let found = super::EVENTS
+    for (event, handlers) in native {
+        let found = super::EVENTS
+            .iter()
+            .find(|(camel, pascal, _)| *camel == event || *pascal == Some(event.as_str()));
+        let Some((camel, _, Some(canonical))) = found else {
+            parts.warn(format!(
+                "Copilot's {event} hook has no portable event; skipped"
+            ));
+            continue;
+        };
+        for handler in handlers.as_array().into_iter().flatten() {
+            let kind = handler
+                .get("type")
+                .and_then(Value::as_str)
+                .unwrap_or("command");
+            let command = ["bash", "command"]
                 .iter()
-                .find(|(camel, pascal, _)| *camel == event || *pascal == Some(event.as_str()));
-            let Some((camel, _, Some(canonical))) = found else {
-                parts.warn(format!(
-                    "Copilot's {event} hook has no portable event; skipped"
-                ));
+                .find_map(|k| handler.get(*k).and_then(Value::as_str))
+                .filter(|_| kind == "command");
+            let Some(command) = command else {
+                let only = if handler.get("powershell").is_some() {
+                    "only a powershell command"
+                } else {
+                    "no command"
+                };
+                parts.warn(format!("a {kind} hook on {event} has {only}, which mochila's hooks can't carry; skipped"));
                 continue;
             };
-            for handler in handlers.as_array().into_iter().flatten() {
-                let kind = handler
-                    .get("type")
-                    .and_then(Value::as_str)
-                    .unwrap_or("command");
-                let command = ["bash", "command"]
-                    .iter()
-                    .find_map(|k| handler.get(*k).and_then(Value::as_str))
-                    .filter(|_| kind == "command");
-                let Some(command) = command else {
-                    let only = if handler.get("powershell").is_some() {
-                        "only a powershell command"
-                    } else {
-                        "no command"
-                    };
-                    parts.warn(format!("a {kind} hook on {event} has {only}, which mochila's hooks can't carry; skipped"));
-                    continue;
+            let command = rewrite(command);
+            let mut out = Map::new();
+            out.insert("type".into(), "command".into());
+            out.insert("command".into(), command.into());
+            if let Some(t) = handler.get("timeoutSec").or_else(|| handler.get("timeout")) {
+                out.insert("timeout".into(), t.clone());
+            }
+            let mut group = Map::new();
+            if let Some(m) = handler.get("matcher").and_then(Value::as_str) {
+                let m = if event == camel {
+                    claude_matcher(m)
+                } else {
+                    m.to_string()
                 };
-                // Copilot doesn't document where plugin hooks run; a `./` command that
-                // names one of the plugin's files means that file.
-                let first = command.strip_prefix("./").and_then(|r| r.split(' ').next());
-                let in_plugin =
-                    first.is_some_and(|f| crate::core::fsx::exists(&path::join2(dir, f)));
-                let command = from_plugin_root(command, &[], in_plugin);
-                let mut out = Map::new();
-                out.insert("type".into(), "command".into());
-                out.insert("command".into(), command.into());
-                if let Some(t) = handler.get("timeoutSec").or_else(|| handler.get("timeout")) {
-                    out.insert("timeout".into(), t.clone());
-                }
-                let mut group = Map::new();
-                if let Some(m) = handler.get("matcher").and_then(Value::as_str) {
-                    let m = if event == camel {
-                        claude_matcher(m)
-                    } else {
-                        m.to_string()
-                    };
-                    group.insert("matcher".into(), m.into());
-                }
-                group.insert("hooks".into(), json!([out]));
-                if let Value::Array(list) = events.entry(*canonical).or_insert_with(|| json!([])) {
-                    list.push(Value::Object(group));
-                }
+                group.insert("matcher".into(), m.into());
+            }
+            group.insert("hooks".into(), json!([out]));
+            if let Value::Array(list) = events.entry(*canonical).or_insert_with(|| json!([])) {
+                list.push(Value::Object(group));
             }
         }
     }
-    add_canonical_hooks(dir, &events, &[], &sources, "Copilot", parts)
+    events
 }
 
 fn import_plugin(dir: &str, manifest: &Value, namespace: &str) -> Result<ImportResult> {

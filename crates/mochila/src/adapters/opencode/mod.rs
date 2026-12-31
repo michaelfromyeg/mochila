@@ -5,6 +5,7 @@
 pub mod config;
 pub mod import;
 pub mod mcp;
+mod setup;
 
 use serde_json::{Map, Value};
 

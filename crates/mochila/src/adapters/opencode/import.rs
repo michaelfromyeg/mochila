@@ -48,7 +48,7 @@ fn split_command_line(line: &str) -> Vec<String> {
 
 /// OpenCode's local `command` as an argv: the array itself, or a command line split
 /// into words.
-fn command_argv(command: Option<&Value>) -> Vec<Value> {
+pub(super) fn command_argv(command: Option<&Value>) -> Vec<Value> {
     match command {
         Some(Value::Array(items)) => items.clone(),
         Some(Value::String(line)) => split_command_line(line)
@@ -99,7 +99,7 @@ fn synthesize_server_json(namespace: &str, name: &str, cfg: &Value) -> Value {
 /// `mcp.servers.<name>`, which wins when both name a server. As OpenCode 2 reads it,
 /// `servers` and `timeout` are servers themselves only when they have a server's `type`
 /// (packages/core/src/config/normalize.ts at v2.6.7).
-fn mcp_servers(config: Option<&Value>) -> Map<String, Value> {
+pub(super) fn mcp_servers(config: Option<&Value>) -> Map<String, Value> {
     let is_server = |entry: &Value| {
         matches!(
             entry.get("type").and_then(Value::as_str),

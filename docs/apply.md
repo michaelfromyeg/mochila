@@ -16,26 +16,46 @@ mochila unapply                           # list the plugins applied here
 
 ## Start from the setup you have
 
-If you already use Claude Code, begin with what's in `~/.claude`:
+Point `import` at the config of the agent you use most, and `apply` the result to the rest:
 
 ```sh
-mochila import ~/.claude --out my-setup
-mochila apply my-setup --dry-run   # look first
-mochila apply my-setup             # every other harness now has it too
+mochila import ~/.claude --out my-setup   # or ~/.codex, ~/.cursor, ...
+mochila apply my-setup --dry-run          # look first
+mochila apply my-setup                    # every other harness now has it too
 ```
 
-`my-setup` gets your `CLAUDE.md` (as `AGENTS.md`), skills, sub-agents, commands, hooks and the
-MCP servers in `~/.claude.json`. Edit it from then on and apply again. A project's `.claude`
-imports the same way, with its `CLAUDE.md` and `.mcp.json`.
+`my-setup` gets your instructions (as `AGENTS.md`), skills, sub-agents, commands, hooks and
+MCP servers. Edit it from then on and apply again.
+
+| Agent | Your setup | A project's |
+| --- | --- | --- |
+| Claude Code | `~/.claude` | `.claude` |
+| Codex | `~/.codex` | `.codex` |
+| Cursor | `~/.cursor` | `.cursor` |
+| Copilot CLI | `~/.copilot` | `.github` |
+| OpenCode | `~/.config/opencode` | `.opencode` |
+| pi | `~/.pi` | `.pi` |
+| oh-my-pi | `~/.omp` | `.omp` |
+| Antigravity | `~/.gemini` | `.agents` |
+| Claude Desktop | `~ --from claude-desktop` | - |
+
+Import also reads what the agent keeps outside that directory: `~/.agents/skills`,
+`~/.claude.json`, and a project's `AGENTS.md`, `CLAUDE.md`, `.mcp.json` and
+`opencode.json`. The project's directory needn't exist, so `mochila import .opencode` works
+in a repo with only an `opencode.json`.
 
 - API keys in your MCP servers aren't copied. Each becomes a `${NAME}` reference, and import
   lists the variables to set (see [Keys for MCP servers](#keys-for-mcp-servers)). It finds
   them by name and shape, so look through `mcp/*/server.json` before you commit it.
-- Hook scripts stay where they are; `hooks/hooks.json` runs them from there.
-- Claude Code's plugins, permissions, rules and output styles aren't imported, nor is a hook
-  that isn't a shell command or has a key written in it. Import lists what it leaves out.
-- `mochila unapply com.imported/my-setup` takes it all out again and leaves your Claude Code
-  setup in place.
+- Hook scripts stay where they are; `hooks/hooks.json` runs them from there. A script
+  written for Cursor's or Copilot's own input may need changes to work elsewhere, and
+  import says so.
+- What only one agent understands (a sub-agent's model and tools, an MCP server's timeout)
+  stays with that agent, under `native` in `mochila.yaml`.
+- Plugins, permissions, rules for some files only, and hooks that aren't shell commands or
+  have a key written in them aren't imported. Import lists what it leaves out.
+- `mochila unapply com.imported/my-setup` takes it all out again and leaves the setup you
+  imported in place.
 
 ## Project scope
 

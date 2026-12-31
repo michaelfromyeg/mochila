@@ -8,9 +8,9 @@ use crate::core::fsx;
 use crate::js;
 use crate::kit::ArtifactKind;
 use crate::kit::import::{
-    Components, ImportOptions, ImportResult, add_canonical_hooks, description, dir_name,
-    from_plugin_root, hook_sources, marketplace, mcp_servers, owner, plugin_source, read_json,
-    run_config_server, scalar_string, subdirs_with,
+    Components, HookSource, ImportOptions, ImportResult, add_canonical_hooks, description,
+    dir_name, from_plugin_root, hook_sources, marketplace, mcp_servers, owner, plugin_source,
+    read_json, run_config_server, scalar_string, subdirs_with,
 };
 use crate::path;
 
@@ -26,61 +26,80 @@ fn add_hooks(dir: &str, manifest: &Value, parts: &mut Components) -> Result<()> 
         js::prop(Some(manifest), "hooks"),
         parts,
     );
+    let mut native: Map<String, Value> = Map::new();
+    for (event, entries) in sources.iter().filter_map(HookSource::events).flatten() {
+        if let (Value::Array(all), Some(more)) = (
+            native.entry(event.clone()).or_insert_with(|| json!([])),
+            entries.as_array(),
+        ) {
+            all.extend(more.iter().cloned());
+        }
+    }
+    let events = canonical_hooks(&native, parts, |command| {
+        from_plugin_root(command, &["CURSOR_PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT"], true)
+    });
+    add_canonical_hooks(dir, &events, &[], &sources, "Cursor", parts)
+}
+
+/// Cursor's hooks as canonical events: Claude Code's event and tool names, one group per
+/// entry, each command through `rewrite`.
+pub(super) fn canonical_hooks(
+    native: &Map<String, Value>,
+    parts: &mut Components,
+    rewrite: impl Fn(&str) -> String,
+) -> Map<String, Value> {
     let mut events: Map<String, Value> = Map::new();
     let mut dropped: Vec<String> = Vec::new();
-    for source in &sources {
-        for (event, entries) in source.events().into_iter().flatten() {
-            let Some(canonical) = config::canonical_event(event) else {
+    for (event, entries) in native {
+        let Some(canonical) = config::canonical_event(event) else {
+            parts.warn(format!(
+                "Cursor's {event} hook has no portable event; skipped"
+            ));
+            continue;
+        };
+        for entry in entries.as_array().into_iter().flatten() {
+            let kind = entry
+                .get("type")
+                .and_then(Value::as_str)
+                .unwrap_or("command");
+            let Some(command) = entry
+                .get("command")
+                .and_then(Value::as_str)
+                .filter(|_| kind == "command")
+            else {
                 parts.warn(format!(
-                    "Cursor's {event} hook has no portable event; skipped"
+                    "a {kind} hook on {event} isn't a command hook; skipped"
                 ));
                 continue;
             };
-            for entry in entries.as_array().into_iter().flatten() {
-                let kind = entry
-                    .get("type")
-                    .and_then(Value::as_str)
-                    .unwrap_or("command");
-                let Some(command) = entry
-                    .get("command")
-                    .and_then(Value::as_str)
-                    .filter(|_| kind == "command")
-                else {
+            let mut handler = Map::new();
+            handler.insert("type".into(), "command".into());
+            let command = rewrite(command);
+            handler.insert("command".into(), command.into());
+            if let Some(t) = entry.get("timeout").filter(|t| t.is_number()) {
+                handler.insert("timeout".into(), t.clone());
+            }
+            for key in entry.as_object().into_iter().flatten().map(|(k, _)| k) {
+                if !["type", "command", "timeout", "matcher"].contains(&key.as_str())
+                    && !dropped.contains(key)
+                {
                     parts.warn(format!(
-                        "a {kind} hook on {event} isn't a command hook; skipped"
+                        "Cursor's hook field {key} has no portable equivalent; dropped"
                     ));
-                    continue;
-                };
-                let mut handler = Map::new();
-                handler.insert("type".into(), "command".into());
-                let command =
-                    from_plugin_root(command, &["CURSOR_PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT"], true);
-                handler.insert("command".into(), command.into());
-                if let Some(t) = entry.get("timeout").filter(|t| t.is_number()) {
-                    handler.insert("timeout".into(), t.clone());
+                    dropped.push(key.clone());
                 }
-                for key in entry.as_object().into_iter().flatten().map(|(k, _)| k) {
-                    if !["type", "command", "timeout", "matcher"].contains(&key.as_str())
-                        && !dropped.contains(key)
-                    {
-                        parts.warn(format!(
-                            "Cursor's hook field {key} has no portable equivalent; dropped"
-                        ));
-                        dropped.push(key.clone());
-                    }
-                }
-                let mut group = Map::new();
-                if let Some(m) = entry.get("matcher").and_then(Value::as_str) {
-                    group.insert("matcher".into(), config::claude_matcher(m).into());
-                }
-                group.insert("hooks".into(), json!([handler]));
-                if let Value::Array(list) = events.entry(canonical).or_insert_with(|| json!([])) {
-                    list.push(Value::Object(group));
-                }
+            }
+            let mut group = Map::new();
+            if let Some(m) = entry.get("matcher").and_then(Value::as_str) {
+                group.insert("matcher".into(), config::claude_matcher(m).into());
+            }
+            group.insert("hooks".into(), json!([handler]));
+            if let Value::Array(list) = events.entry(canonical).or_insert_with(|| json!([])) {
+                list.push(Value::Object(group));
             }
         }
     }
-    add_canonical_hooks(dir, &events, &[], &sources, "Cursor", parts)
+    events
 }
 
 fn import_plugin(dir: &str, manifest: &Value, namespace: &str) -> Result<ImportResult> {

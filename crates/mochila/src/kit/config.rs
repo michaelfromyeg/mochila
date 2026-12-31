@@ -10,6 +10,7 @@ use serde_json::{Map, Value};
 use crate::core::diagnostics::{Error, Result};
 use crate::core::loader::FetchedPlugin;
 use crate::kit::env_refs::{self, EnvSyntax};
+use crate::kit::import::SetupSource;
 use crate::kit::{HarnessCompat, mcp, strings};
 use crate::path;
 use crate::schema::{Component, Plugin, defs};
@@ -338,6 +339,8 @@ pub trait ConfigAdapter: Sync {
     fn harness(&self) -> Option<&HarnessCompat> {
         None
     }
+    /// How `mochila import` reads the config this adapter writes.
+    fn setup(&self) -> SetupSource;
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>>;
 }
 

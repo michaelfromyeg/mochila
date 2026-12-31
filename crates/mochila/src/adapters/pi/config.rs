@@ -11,6 +11,7 @@ use crate::kit::config::{
     rules, skip, unsupported_env_and_attribution,
 };
 use crate::kit::env_refs::{EnvSyntax, braces};
+use crate::kit::import::SetupSource;
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
 
@@ -101,6 +102,10 @@ impl ConfigAdapter for PiConfig {
         Some(&PI_COMPAT)
     }
 
+    fn setup(&self) -> SetupSource {
+        super::setup::PI_SETUP
+    }
+
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>> {
         if ctx.scope == ApplyScope::Local {
             return place_in_ignored_project_files(self, component, ctx, &["mcp", "settings"]);
@@ -161,6 +166,10 @@ impl ConfigAdapter for OmpConfig {
 
     fn harness(&self) -> Option<&HarnessCompat> {
         Some(&OMP_COMPAT)
+    }
+
+    fn setup(&self) -> SetupSource {
+        super::setup::OMP_SETUP
     }
 
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>> {

@@ -333,9 +333,6 @@ pub fn import_claude(dir: &str, opts: &ImportOptions) -> Result<Option<ImportRes
     {
         return import_marketplace(dir, &catalog, opts.namespace()).map(Some);
     }
-    if !opts.plugin_only && super::setup::is_setup(dir) {
-        return super::setup::import_setup(dir, opts).map(Some);
-    }
     import_plugin(dir, opts)
 }
 

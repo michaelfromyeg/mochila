@@ -8,8 +8,10 @@ use serde_json::{Map, Value};
 
 use crate::adapters::Registry;
 use crate::core::diagnostics::{Error, Result};
+use crate::kit::config::ConfigAdapter;
 use crate::kit::import::{
-    ImportOptions, ImportResult, ImportedMarketplace, Importer, NeededKey, PluginSource, is_dir,
+    ImportOptions, ImportResult, ImportedMarketplace, ImportedSetup, Importer, NeededKey,
+    PluginSource, SetupDir, is_dir,
 };
 use crate::kit::{Artifact, HarnessAdapter};
 use crate::path;
@@ -229,41 +231,63 @@ pub fn import_native_plugin(
                 keys: Vec::new(),
             })
         }
-        ImportResult::Setup {
-            mut plugin,
-            files,
-            warnings,
-            keys,
-        } => {
-            // Unlike a plugin's, this is a source to edit from now on.
-            let manifest = path::join2(out_dir, "mochila.yaml");
-            if crate::core::fsx::exists(&manifest) {
-                return Err(Error::msg(format!(
-                    "{manifest} already exists; choose another --out"
-                )));
-            }
-            let dir_name = path::basename(&path::resolve1(out_dir));
-            if !dir_name.is_empty()
-                && dir_name
-                    .bytes()
-                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-            {
-                plugin["name"] = dir_name.into();
-            }
-            let manifest_path = write_plugin(out_dir, &plugin, &files)?;
-            Ok(ImportOutput {
-                kind: ImportKind::Setup,
-                name: name_of(&plugin),
-                out_dir: out_dir.to_string(),
-                manifest_path,
-                file_count: files.len(),
-                plugins: Vec::new(),
-                remote: Vec::new(),
-                warnings,
-                keys,
-            })
-        }
     }
+}
+
+/// Import the setup at `at`, `adapter`'s own config, and write it to `out_dir` as a mochila
+/// source.
+pub fn import_setup(
+    at: &SetupDir,
+    adapter: &dyn ConfigAdapter,
+    out_dir: &str,
+    namespace: Option<&str>,
+) -> Result<ImportOutput> {
+    let opts = ImportOptions {
+        namespace: namespace.map(String::from),
+        ..ImportOptions::default()
+    };
+    // Unlike a plugin's, this is a source to edit from now on.
+    let manifest = path::join2(out_dir, "mochila.yaml");
+    if crate::core::fsx::exists(&manifest) {
+        return Err(Error::msg(format!(
+            "{manifest} already exists; choose another --out"
+        )));
+    }
+    let source = adapter.setup();
+    let Some(ImportedSetup {
+        mut plugin,
+        files,
+        warnings,
+        keys,
+    }) = source.import(at, adapter.target(), adapter.name(), &opts)?
+    else {
+        return Err(Error::msg(format!(
+            "nothing to import from {} in {}",
+            adapter.name(),
+            at.dir
+        )));
+    };
+    fs::create_dir_all(out_dir)?;
+    let dir_name = path::basename(&path::resolve1(out_dir));
+    if !dir_name.is_empty()
+        && dir_name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    {
+        plugin["name"] = dir_name.into();
+    }
+    let manifest_path = write_plugin(out_dir, &plugin, &files)?;
+    Ok(ImportOutput {
+        kind: ImportKind::Setup,
+        name: name_of(&plugin),
+        out_dir: out_dir.to_string(),
+        manifest_path,
+        file_count: files.len(),
+        plugins: Vec::new(),
+        remote: Vec::new(),
+        warnings,
+        keys,
+    })
 }
 
 /// The catalog entry fields that shape what a plugin holds, kept on a remote entry so

@@ -1,0 +1,154 @@
+# import/project-setups
+
+$ mochila import repo/.claude --out from-claude
+exit 0
+-- stdout
+| Imported setup "from-claude" -> from-claude/mochila.yaml
+|   3 component file(s)
+|   next: mochila apply from-claude --dry-run
++ work/from-claude/AGENTS.md
+| Use tabs.
+|
+| Ask before deleting.
++ work/from-claude/mcp/docs/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/docs",
+|   "description": "Imported docs MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://docs.example/mcp"
+|     }
+|   ]
+| }
++ work/from-claude/mochila.yaml
+| name: from-claude
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/lint
+|   - mcp: mcp/docs
++ work/from-claude/skills/lint/SKILL.md
+| ---
+| name: lint
+| description: Runs the linter and fixes what it finds.
+| ---
+| Run the linter.
+
+$ mochila import repo/.cursor --out from-cursor
+exit 0
+-- stdout
+| Imported setup "from-cursor" -> from-cursor/mochila.yaml
+|   1 component file(s)
+|   next: mochila apply from-cursor --dry-run
+-- stderr
+| ! rule sql.mdc applies only at times; make it a skill to share it
++ work/from-cursor/AGENTS.md
+| Use tabs.
+|
+| Keep functions short.
++ work/from-cursor/mochila.yaml
+| name: from-cursor
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+
+$ mochila import repo/.opencode --out from-opencode
+exit 0
+-- stdout
+| Imported setup "from-opencode" -> from-opencode/mochila.yaml
+|   2 component file(s)
+|   next: mochila apply from-opencode --dry-run
++ work/from-opencode/AGENTS.md
+| Use tabs.
++ work/from-opencode/mcp/docs/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/docs",
+|   "description": "Imported docs MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://docs.example/mcp"
+|     }
+|   ]
+| }
++ work/from-opencode/mochila.yaml
+| name: from-opencode
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - mcp: mcp/docs
+
+$ mochila import repo/.github --out from-copilot
+exit 0
+-- stdout
+| Imported setup "from-copilot" -> from-copilot/mochila.yaml
+|   2 component file(s)
+|   next: mochila apply from-copilot --dry-run
++ work/from-copilot/AGENTS.md
+| Use tabs.
+|
+| Write tests.
++ work/from-copilot/mcp/docs/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/docs",
+|   "description": "Imported docs MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://docs.example/mcp"
+|     }
+|   ]
+| }
++ work/from-copilot/mochila.yaml
+| name: from-copilot
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - mcp: mcp/docs
+
+$ mochila import repo
+exit 1
+-- stderr
+|
+| no claude plugin or marketplace found in repo; for the setup there, pass repo/.claude
+
+$ mochila import repo/.pi --out from-pi
+exit 0
+-- stdout
+| Imported setup "from-pi" -> from-pi/mochila.yaml
+|   1 component file(s)
+|   next: mochila apply from-pi --dry-run
++ work/from-pi/AGENTS.md
+| Use tabs.
++ work/from-pi/mochila.yaml
+| name: from-pi
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+
+$ mochila import repo/.nothing --from pi
+exit 1
+-- stderr
+| repo/.nothing isn't pi's config; pass ~/.pi/agent, or ~ for your own

@@ -1,0 +1,467 @@
+# import/setups-of-each-harness
+
+$ mochila import ../home/.codex --out codex
+exit 0
+-- stdout
+| Imported setup "codex" -> codex/mochila.yaml
+|   6 component file(s)
+|   keys left out of these files; set each one before you apply:
+|     SEARCH_API_KEY  (search)
+|     SEARCH_TOKEN  (search)
+|   next: mochila apply codex --dry-run
+-- stderr
+| ! agent tester: sandbox_mode is in Codex's own terms, so only Codex gets it; elsewhere the agent isn't limited
+| ! MCP server old is turned off; not imported
++ work/codex/AGENTS.md
+| Use plain words.
++ work/codex/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/codex/hooks/hooks.json
+| {
+|   "hooks": {
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/codex/mcp/search/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/search",
+|   "description": "Imported search MCP server.",
+|   "version": "0.0.0",
+|   "command": "npx",
+|   "args": [
+|     "-y",
+|     "search-mcp",
+|     "--api-key",
+|     "${SEARCH_API_KEY}"
+|   ],
+|   "env": {
+|     "SEARCH_TOKEN": "${SEARCH_TOKEN}",
+|     "SEARCH_REGION": "${SEARCH_REGION}"
+|   }
+| }
++ work/codex/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${TRACKER_TOKEN}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/codex/mochila.yaml
+| name: codex
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|     native:
+|       codex:
+|         model: gpt-6-codex
+|         sandbox_mode: read-only
+|   - hook: hooks/hooks.json
+|   - mcp: mcp/search
+|     native:
+|       codex:
+|         startup_timeout_sec: 20
+|   - mcp: mcp/tracker
++ work/codex/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila import ../home/.cursor --out cursor
+exit 0
+-- stdout
+| Imported setup "cursor" -> cursor/mochila.yaml
+|   5 component file(s)
+|   next: mochila apply cursor --dry-run
+-- stderr
+| ! agent tester: readonly is in Cursor's own terms, so only Cursor gets it; elsewhere the agent isn't limited
+| ! Cursor's beforeShellExecution hook has no portable event; skipped
+| ! hook scripts written for Cursor read Cursor's JSON on stdin; check them before other harnesses run them
+| ! MCP server here uses ${workspaceFolder}, which only Cursor fills in; not imported
++ work/cursor/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/cursor/commands/ship.md
+| Open a pull request.
++ work/cursor/hooks/hooks.json
+| {
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "guard"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/cursor/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${TRACKER_TOKEN}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/cursor/mochila.yaml
+| name: cursor
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|     native:
+|       cursor:
+|         model: composer-3
+|         readonly: true
+|   - command: commands/ship.md
+|   - hook: hooks/hooks.json
+|   - mcp: mcp/tracker
++ work/cursor/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila import ../home/.config/opencode --out opencode
+exit 0
+-- stdout
+| Imported setup "opencode" -> opencode/mochila.yaml
+|   5 component file(s)
+|   keys left out of these files; set each one before you apply:
+|     TRACKER_TOKEN  (tracker)
+|   next: mochila apply opencode --dry-run
+-- stderr
+| ! agent planner: tools is in OpenCode's own terms, so only OpenCode gets it; elsewhere the agent isn't limited
+| ! command ship: its model is OpenCode's own name for one; left out
++ work/opencode/agents/planner.md
+| ---
+| name: planner
+| description: Plans a change before it is made.
+| ---
+| Plan first.
++ work/opencode/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request.
++ work/opencode/mcp/search/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/search",
+|   "description": "Imported search MCP server.",
+|   "version": "0.0.0",
+|   "command": "npx",
+|   "args": [
+|     "-y",
+|     "search-mcp"
+|   ],
+|   "env": {
+|     "SEARCH_TOKEN": "${SEARCH_TOKEN}"
+|   }
+| }
++ work/opencode/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp?token=${TRACKER_TOKEN}"
+|     }
+|   ]
+| }
++ work/opencode/mochila.yaml
+| name: opencode
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - skill: skills/review
+|   - agent: agents/planner.md
+|     native:
+|       opencode:
+|         tools:
+|           write: false
+|   - command: commands/ship.md
+|   - mcp: mcp/search
+|   - mcp: mcp/tracker
++ work/opencode/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila import ../home/.pi --out pi
+exit 0
+-- stdout
+| Imported setup "pi" -> pi/mochila.yaml
+|   4 component file(s)
+|   keys left out of these files; set each one before you apply:
+|     SEARCH_TOKEN  (search)
+|   next: mochila apply pi --dry-run
+-- stderr
+| ! pi's extensions are TypeScript it runs itself; not imported
++ work/pi/AGENTS.md
+| Use plain words.
++ work/pi/commands/ship.md
+| Open a pull request.
++ work/pi/mcp/search/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/search",
+|   "description": "Imported search MCP server.",
+|   "version": "0.0.0",
+|   "command": "search-mcp",
+|   "env": {
+|     "SEARCH_TOKEN": "${SEARCH_TOKEN}"
+|   }
+| }
++ work/pi/mochila.yaml
+| name: pi
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - command: commands/ship.md
+|   - mcp: mcp/search
++ work/pi/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila import ../home/.omp --out omp
+exit 0
+-- stdout
+| Imported setup "omp" -> omp/mochila.yaml
+|   2 component file(s)
+|   next: mochila apply omp --dry-run
+-- stderr
+| ! agent tester: tools is in oh-my-pi's own terms, so only oh-my-pi gets it; elsewhere the agent isn't limited
++ work/omp/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/omp/mochila.yaml
+| name: omp
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|     native:
+|       omp:
+|         tools:
+|           - read
+|           - bash
++ work/omp/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila import ../home/.gemini --out antigravity
+exit 0
+-- stdout
+| Imported setup "antigravity" -> antigravity/mochila.yaml
+|   3 component file(s)
+|   keys left out of these files; set each one before you apply:
+|     TRACKER_X_API_KEY  (tracker)
+|   next: mochila apply antigravity --dry-run
+-- stderr
+| ! 1 hook(s) are written for Antigravity's own input and answers; not imported
++ work/antigravity/AGENTS.md
+| Use plain words.
++ work/antigravity/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Api-Key",
+|           "value": "${TRACKER_X_API_KEY}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/antigravity/mochila.yaml
+| name: antigravity
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - mcp: mcp/tracker
++ work/antigravity/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila import ../home/.copilot --out copilot
+exit 0
+-- stdout
+| Imported setup "copilot" -> copilot/mochila.yaml
+|   5 component file(s)
+|   next: mochila apply copilot --dry-run
+-- stderr
+| ! hook scripts for Copilot's camelCase events read Copilot's JSON on stdin; check them before other harnesses run them
++ work/copilot/AGENTS.md
+| Use plain words.
++ work/copilot/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/copilot/hooks/hooks.json
+| {
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "guard"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/copilot/mcp/search/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/search",
+|   "description": "Imported search MCP server.",
+|   "version": "0.0.0",
+|   "command": "search-mcp",
+|   "args": [],
+|   "env": {
+|     "SEARCH_TOKEN": "${SEARCH_TOKEN}"
+|   }
+| }
++ work/copilot/mochila.yaml
+| name: copilot
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|   - hook: hooks/hooks.json
+|   - mcp: mcp/search
++ work/copilot/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila import ../home --from claude-desktop --out desktop
+exit 0
+-- stdout
+| Imported setup "desktop" -> desktop/mochila.yaml
+|   1 component file(s)
+|   next: mochila apply desktop --dry-run
++ work/desktop/mcp/files/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/files",
+|   "description": "Imported files MCP server.",
+|   "version": "0.0.0",
+|   "command": "npx",
+|   "args": [
+|     "-y",
+|     "files-mcp",
+|     "/tmp"
+|   ]
+| }
++ work/desktop/mochila.yaml
+| name: desktop
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - mcp: mcp/files

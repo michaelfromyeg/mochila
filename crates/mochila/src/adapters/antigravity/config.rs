@@ -23,6 +23,7 @@ use crate::kit::config::{
     unsupported_env_and_attribution,
 };
 use crate::kit::env_refs::EnvSyntax;
+use crate::kit::import::SetupSource;
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
 
@@ -61,6 +62,10 @@ impl ConfigAdapter for AntigravityConfig {
 
     fn harness(&self) -> Option<&HarnessCompat> {
         Some(&COMPAT)
+    }
+
+    fn setup(&self) -> SetupSource {
+        super::setup::SETUP
     }
 
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>> {

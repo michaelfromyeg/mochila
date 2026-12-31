@@ -4,6 +4,7 @@ pub mod agent;
 pub mod config;
 pub mod import;
 pub mod mcp;
+mod setup;
 
 use std::sync::LazyLock;
 

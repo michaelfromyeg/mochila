@@ -143,15 +143,15 @@ enum Command {
         #[arg(long, value_hint = ValueHint::DirPath)]
         cwd: Option<String>,
     },
-    /// Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
+    /// Start from what you have: an agent's setup, or its plugin or marketplace
     Import {
-        /// Your own config (`~/.claude`, or a project's `.claude`), or a dir with an existing
-        /// native plugin or marketplace
+        /// An agent's config, yours (`~/.claude`, `~/.codex`, `~/.cursor`) or a project's
+        /// (`.claude`), or a dir with a native plugin or marketplace
         #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
-        /// Source harness format
-        #[arg(long, default_value = "claude")]
-        from: String,
+        /// Whose format it is [default: whose config DIR is, else claude]
+        #[arg(long)]
+        from: Option<String>,
         /// Output directory
         #[arg(long, default_value = "imported", value_hint = ValueHint::DirPath)]
         out: String,
@@ -455,7 +455,7 @@ fn run(command: Command) -> Result<()> {
             from,
             out,
             namespace,
-        } => import::import(&dir, &from, &out, namespace.as_deref()),
+        } => import::import(&dir, from.as_deref(), &out, namespace.as_deref()),
         Command::Marketplace(cmd) => marketplace::marketplace(cmd),
         Command::Apply(args) => apply::apply(&args),
         Command::Unapply {

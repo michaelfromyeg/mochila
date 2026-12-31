@@ -96,6 +96,7 @@
     - mochila: apply p --target claude
     - mochila: apply p --target claude
       env: { SRV_KEY: x }
+    - mochila: unapply com.me/keys
 
 - name: unapply-leaves-what-was-there
   files:

@@ -112,9 +112,9 @@ exit 0
 |   delete ~/.claude/skills/new/SKILL.md
 | com.me/mine: 1 change(s)
 -- stderr
-|   keep   ~/.claude/skills/same/SKILL.md  (you had it before mochila)
-|   keep   ~/.claude/settings.json hooks.Stop  (you had it before mochila)
-|   keep   ~/.claude.json mcpServers.docs  (you had it before mochila)
+|   keep   ~/.claude/skills/same/SKILL.md  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude/settings.json hooks.Stop  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude.json mcpServers.docs  (you had one before mochila; it stays as it is now)
 - home/.claude/skills/new/SKILL.md
 ~ home/.mochila/applied.json
 | {

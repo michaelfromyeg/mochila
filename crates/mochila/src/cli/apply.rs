@@ -177,6 +177,7 @@ pub(super) fn unapply(
         &json!({ "id": id, "actions": actions.iter().map(|a| a.to_json()).collect::<Vec<_>>() }),
     );
     print_apply_actions(&actions, &base, scope);
-    log::info(&format!("{id}: {} change(s)", actions.len()));
+    let changes = actions.iter().filter(|a| a.op != "keep").count();
+    log::info(&format!("{id}: {changes} change(s)"));
     Ok(())
 }

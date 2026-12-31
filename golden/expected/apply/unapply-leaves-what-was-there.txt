@@ -1,0 +1,123 @@
+# apply/unapply-leaves-what-was-there
+
+$ mochila apply p --target claude
+exit 0
+-- stdout
+|   write  ~/.claude/skills/new/SKILL.md
+| com.me/mine: made 1 change(s)
+~ home/.claude.json
+| {
+|   "mcpServers": {
+|     "docs": {
+|       "type": "http",
+|       "url": "https://docs.example/mcp"
+|     }
+|   }
+| }
+~ home/.claude/settings.json
+| {
+|   "hooks": {
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ home/.claude/skills/new/SKILL.md
+| ---
+| name: new
+| description: d
+| ---
+| Hi.
++ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.me/mine": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": ".claude/skills/same/SKILL.md",
+|           "hash": "cfc621b805ab81163d398137d19b69dc0a528d24c71892d70ce31dcecd25a6b9",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".claude/skills/new/SKILL.md",
+|           "hash": "0ec0cd9c2c0c81721ad8e7b1698b4aaac676abe0bf41b8363934b5c92d6c0392",
+|           "targets": [
+|             "claude"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".claude/settings.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "chime"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "docs"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://docs.example/mcp"
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         }
+|       ]
+|     }
+|   }
+| }
+
+$ mochila apply p --target claude
+exit 0
+-- stdout
+| com.me/mine: made 0 change(s)
+
+$ mochila unapply com.me/mine
+exit 0
+-- stdout
+|   delete ~/.claude/skills/new/SKILL.md
+| com.me/mine: 1 change(s)
+-- stderr
+|   keep   ~/.claude/skills/same/SKILL.md  (you had it before mochila)
+|   keep   ~/.claude/settings.json hooks.Stop  (you had it before mochila)
+|   keep   ~/.claude.json mcpServers.docs  (you had it before mochila)
+- home/.claude/skills/new/SKILL.md
+~ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {}
+| }

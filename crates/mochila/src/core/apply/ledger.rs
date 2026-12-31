@@ -19,6 +19,8 @@ pub(super) struct Record {
     pub(super) path: String,
     pub(super) owned: RecordKind,
     pub(super) targets: Option<Vec<String>>,
+    /// Whether it was there before mochila first placed it: `unapply` leaves it.
+    pub(super) adopted: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -70,6 +72,9 @@ impl Record {
         if let Some(t) = &self.targets {
             o.insert("targets".into(), json!(t));
         }
+        if self.adopted {
+            o.insert("adopted".into(), true.into());
+        }
         Value::Object(o)
     }
 
@@ -104,6 +109,7 @@ impl Record {
             path,
             owned,
             targets,
+            adopted: v.get("adopted") == Some(&Value::Bool(true)),
         })
     }
 
@@ -263,7 +269,7 @@ fn ledger_path(base: &str, p: &str) -> String {
     }
 }
 
-pub(super) fn to_record(p: &Placement, targets: Option<Vec<String>>) -> Record {
+pub(super) fn to_record(p: &Placement, targets: Option<Vec<String>>, adopted: bool) -> Record {
     let owned = match &p.owned {
         Owned::File { contents, .. } => RecordKind::File {
             hash: sha256(contents),
@@ -288,6 +294,7 @@ pub(super) fn to_record(p: &Placement, targets: Option<Vec<String>>) -> Record {
         path: p.path.clone(),
         owned,
         targets,
+        adopted,
     }
 }
 

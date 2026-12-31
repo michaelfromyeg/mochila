@@ -97,6 +97,9 @@ pub struct Placement {
     pub min_version: Option<String>,
     /// Environment variables the placed value refers to. It works only where they're set.
     pub env: Vec<String>,
+    /// An MCP server's entry. One the user already had under that name is theirs, even
+    /// when mochila writes it differently.
+    pub mcp_server: bool,
 }
 
 impl Placement {
@@ -143,6 +146,7 @@ impl Placement {
             git_ignored_only: false,
             min_version: None,
             env: Vec::new(),
+            mcp_server: false,
         }
     }
 }
@@ -431,6 +435,7 @@ pub fn place_mcp(
     let key = [prefix, &[&server.name]].concat();
     Ok(vec![PlaceResult::Place(Placement {
         env: env_refs::names(&server.launch),
+        mcp_server: true,
         ..Placement::entry(path, format, strings(&key), value)
     })])
 }

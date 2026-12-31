@@ -338,11 +338,14 @@ impl ConfigAdapter for ClaudeDesktopConfig {
         if !env.is_empty() {
             value.insert("env".into(), Value::Object(env));
         }
-        Ok(vec![PlaceResult::Place(Placement::entry(
-            path,
-            ConfigFormat::Json,
-            strings(&["mcpServers", &server.name]),
-            Value::Object(value),
-        ))])
+        Ok(vec![PlaceResult::Place(Placement {
+            mcp_server: true,
+            ..Placement::entry(
+                path,
+                ConfigFormat::Json,
+                strings(&["mcpServers", &server.name]),
+                Value::Object(value),
+            )
+        })])
     }
 }

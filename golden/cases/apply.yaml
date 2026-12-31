@@ -97,6 +97,33 @@
     - mochila: apply p --target claude
       env: { SRV_KEY: x }
 
+- name: unapply-leaves-what-was-there
+  files:
+    work/p/mochila.yaml: |
+      name: mine
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - skill: skills/same
+        - skill: skills/new
+        - hook: hooks.json
+        - mcp: mcp/docs
+    work/p/skills/same/SKILL.md: "---\nname: same\ndescription: d\n---\nHi.\n"
+    work/p/skills/new/SKILL.md: "---\nname: new\ndescription: d\n---\nHi.\n"
+    work/p/hooks.json: |
+      { "hooks": { "Stop": [{ "hooks": [{ "type": "command", "command": "chime" }] }] } }
+    work/p/mcp/docs/server.json: |
+      { "name": "com.me/docs", "description": "Docs.", "version": "1.0.0", "remotes": [{ "type": "streamable-http", "url": "https://docs.example/mcp" }] }
+    home/.claude/skills/same/SKILL.md: "---\nname: same\ndescription: d\n---\nHi.\n"
+    home/.claude/settings.json: |
+      { "hooks": { "Stop": [{ "hooks": [{ "type": "command", "command": "chime" }] }] } }
+    home/.claude.json: |
+      { "mcpServers": { "docs": { "type": "http", "url": "https://docs.example/mcp" } } }
+  steps:
+    - mochila: apply p --target claude
+    - mochila: apply p --target claude
+    - mochila: unapply com.me/mine
+
 - name: reconcile-removals
   fixtures: { work/dots: golden/fixtures/dots }
   steps:

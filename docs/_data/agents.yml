@@ -1,12 +1,11 @@
-# What 3.1.0 really wrote for a setup with instructions, a skill, a sub-agent and an MCP server.
+# Where 3.1.1 really put each file of a setup imported from Claude Code. Code in backticks is a path.
 - name: Claude Code
   logo: claudecode
-  files:
-    - "~/.claude/CLAUDE.md"
-    - "~/.claude/skills/review/"
-    - "~/.claude/agents/tester.md"
-    - "~/.claude.json"
-  note: "The setup came from here. The key that was sitting in the file is now an environment variable."
+  instructions: "`~/.claude/CLAUDE.md`"
+  skill: "`~/.claude/skills/review/`"
+  agent: "`~/.claude/agents/tester.md`"
+  mcp: "`~/.claude.json`"
+  note: "This is where the setup came from, so those files stay as they are. Only the key changes: it was written in the file, and now it's an environment variable."
   path: "~/.claude.json"
   server: |
     "github": {
@@ -18,12 +17,11 @@
     }
 - name: Codex
   logo: codex
-  files:
-    - "~/.codex/AGENTS.md"
-    - "~/.agents/skills/review/"
-    - "~/.codex/agents/tester.toml"
-    - "~/.codex/config.toml"
-  note: "Everything here is TOML, even the sub-agents."
+  instructions: "`~/.codex/AGENTS.md`"
+  skill: "`~/.agents/skills/review/`"
+  agent: "`~/.codex/agents/tester.toml`"
+  mcp: "`~/.codex/config.toml`"
+  note: "Codex uses TOML, so the sub-agent and the server are converted."
   path: "~/.codex/config.toml"
   server: |
     [mcp_servers.github]
@@ -31,10 +29,10 @@
     bearer_token_env_var = "GITHUB_TOKEN"
 - name: Cursor
   logo: cursor
-  files:
-    - "~/.agents/skills/review/"
-    - "~/.cursor/mcp.json"
-  note: "A short list, because Cursor already reads Claude Code's sub-agents. Its global instructions live in a settings screen (not a file), so those only work per project."
+  instructions: "Skipped: Cursor keeps global instructions in its settings screen, not a file"
+  skill: "`~/.agents/skills/review/`"
+  agent: "Nothing to write: Cursor already reads the one in `~/.claude`"
+  mcp: "`~/.cursor/mcp.json`"
   path: "~/.cursor/mcp.json"
   server: |
     "github": {
@@ -45,12 +43,11 @@
     }
 - name: Copilot
   logo: githubcopilot
-  files:
-    - "~/.copilot/copilot-instructions.md"
-    - "~/.agents/skills/review/"
-    - "~/.copilot/agents/tester.agent.md"
-    - "~/.copilot/mcp-config.json"
-  note: "Nearly the same as Claude Code's, plus a list of which tools it's allowed to use."
+  instructions: "`~/.copilot/copilot-instructions.md`"
+  skill: "`~/.agents/skills/review/`"
+  agent: "`~/.copilot/agents/tester.agent.md`"
+  mcp: "`~/.copilot/mcp-config.json`"
+  note: "Copilot wants a list of the tools it may use, so Mochila adds one."
   path: "~/.copilot/mcp-config.json"
   server: |
     "github": {
@@ -65,12 +62,11 @@
     }
 - name: OpenCode
   logo: opencode
-  files:
-    - "~/.config/opencode/AGENTS.md"
-    - "~/.agents/skills/review/"
-    - "~/.config/opencode/agents/tester.md"
-    - "~/.config/opencode/opencode.json"
-  note: "OpenCode has its own way to write a variable: {env:NAME}, where Cursor uses ${env:NAME}."
+  instructions: "`~/.config/opencode/AGENTS.md`"
+  skill: "`~/.agents/skills/review/`"
+  agent: "`~/.config/opencode/agents/tester.md`"
+  mcp: "`~/.config/opencode/opencode.json`"
+  note: "OpenCode writes a variable as `{env:NAME}`, so the key is rewritten to match."
   path: "~/.config/opencode/opencode.json"
   server: |
     "github": {
@@ -83,18 +79,17 @@
     }
 - name: Antigravity
   logo: antigravity
-  files:
-    - "~/.gemini/GEMINI.md"
-    - "~/.agents/skills/review/"
-    - "~/.gemini/config/agents/tester.md"
-  note: "No GitHub server for this one. Antigravity can't read a key from an environment variable, and Mochila won't write your key into a file. Servers that don't need a key are fine."
+  instructions: "`~/.gemini/GEMINI.md`"
+  skill: "`~/.agents/skills/review/`"
+  agent: "`~/.gemini/config/agents/tester.md`"
+  mcp: "Skipped: this server needs a key, and Antigravity can't read one from an environment variable"
+  note: "Mochila won't write your key into a file. Servers that don't need a key work."
 - name: pi
   logo: pi
-  files:
-    - "~/.pi/agent/AGENTS.md"
-    - "~/.agents/skills/review/"
-    - "~/.pi/agent/mcp.json"
-  note: "pi doesn't do sub-agents, so it doesn't get one."
+  instructions: "`~/.pi/agent/AGENTS.md`"
+  skill: "`~/.agents/skills/review/`"
+  agent: "Skipped: pi has no sub-agents"
+  mcp: "`~/.pi/agent/mcp.json`"
   path: "~/.pi/agent/mcp.json"
   server: |
     "github": {
@@ -105,12 +100,10 @@
     }
 - name: oh-my-pi
   logo: oh-my-pi
-  files:
-    - "~/.omp/agent/AGENTS.md"
-    - "~/.omp/agent/skills/review/"
-    - "~/.omp/agent/agents/tester.md"
-    - "~/.omp/agent/mcp.json"
-  note: "It keeps its own copy of everything, skills included."
+  instructions: "`~/.omp/agent/AGENTS.md`"
+  skill: "`~/.omp/agent/skills/review/`"
+  agent: "`~/.omp/agent/agents/tester.md`"
+  mcp: "`~/.omp/agent/mcp.json`"
   path: "~/.omp/agent/mcp.json"
   server: |
     "github": {

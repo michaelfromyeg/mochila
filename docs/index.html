@@ -11,7 +11,28 @@ layout: home
 </section>
 
 <section class="got">
-  <h2>What each agent gets</h2>
+  <h2>From one folder to every agent</h2>
+  <div class="step">
+    <div>
+      <h3>1. Import the setup you have</h3>
+      <p>Say Claude Code already has your instructions, a skill, a sub-agent and GitHub's MCP server. <code>import</code> copies them into a folder of plain files. You edit your setup there from now on, and you can keep it in git.</p>
+    </div>
+    <pre>$ mochila import ~/.claude --out my-setup
+
+my-setup/
+  mochila.yaml             lists the files
+  AGENTS.md                your instructions
+  skills/review/           a skill
+  agents/tester.md         a sub-agent
+  mcp/github/server.json   an MCP server</pre>
+  </div>
+  <div class="step">
+    <div>
+      <h3>2. Apply it to the rest</h3>
+      <p><code>apply</code> puts each file where each agent looks for it, in the format that agent reads. Pick one to see what it gets.</p>
+    </div>
+    <pre>$ mochila apply my-setup</pre>
+  </div>
   <div class="tabs">
     {% for a in site.data.agents %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{% include logos/{{ a.logo }}.svg %}{{ a.name }}</button>
     {% endfor %}
@@ -20,25 +41,32 @@ layout: home
   {% for a in site.data.agents %}
   <article id="agent-{{ forloop.index0 }}">
     <div>
-      <h3>{{ a.name }}</h3>
-      <ul>{% for f in a.files %}<li><code>{{ f }}</code></li>{% endfor %}</ul>
-      <p>{{ a.note }}</p>
+      <table class="map">
+        <thead><tr><th scope="col">In my-setup</th><th scope="col">In {{ a.name }}</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>AGENTS.md</code></th><td>{{ a.instructions | markdownify | remove: "<p>" | remove: "</p>" }}</td></tr>
+          <tr><th scope="row"><code>skills/review/</code></th><td>{{ a.skill | markdownify | remove: "<p>" | remove: "</p>" }}</td></tr>
+          <tr><th scope="row"><code>agents/tester.md</code></th><td>{{ a.agent | markdownify | remove: "<p>" | remove: "</p>" }}</td></tr>
+          <tr><th scope="row"><code>mcp/github/</code></th><td>{{ a.mcp | markdownify | remove: "<p>" | remove: "</p>" }}</td></tr>
+        </tbody>
+      </table>
+      {% if a.note %}{{ a.note | markdownify }}{% endif %}
     </div>
-    {% if a.server %}<figure><figcaption>GitHub's MCP server, in <code>{{ a.path }}</code></figcaption><pre>{{ a.server | escape }}</pre></figure>{% endif %}
+    {% if a.server %}<figure><figcaption>The GitHub server, as {{ a.name }} reads it</figcaption><pre>{{ a.server | escape }}</pre></figure>{% endif %}
   </article>
   {% endfor %}
   </div>
 </section>
 
 <section class="two">
-  <h2>Copy your setup to every agent</h2>
-  <p><code>import</code> reads what you've got, and <code>apply</code> writes it everywhere else. In between you get a folder of plain files. Keep it in your dotfiles, and a new laptop is one more <code>apply</code>.</p>
+  <h2>Watch it run</h2>
+  <p>When you change something in the folder, run <code>apply</code> again and every agent has it. On a new laptop, <code>apply</code> is all you need.</p>
   <video src="assets/demo.mp4" poster="assets/demo.png" width="1800" height="1210" muted loop playsinline controls preload="metadata" aria-label="A terminal: mochila import reads a Claude Code setup, mochila apply writes it into the other agents' config, and Codex's config.toml then has the MCP server."></video>
   <p>The <a href="getting-started.html">getting started guide</a> covers each step.</p>
 </section>
 
 <section class="features">
-  <h2>Build a plugin once, for all of them</h2>
+  <h2>Build a plugin once for every agent</h2>
   <article>
     <div>
       <h3>One plugin, every format</h3>

@@ -223,7 +223,16 @@ pub fn text_holds_key(command: &str) -> bool {
         let scheme = ["bearer", "basic", "token"].contains(&c[2].to_lowercase().as_str());
         (assigned || flag) && !scheme && is_secret(&c[1], &c[2])
     });
-    named || words.into_iter().any(is_secret_value)
+    // A script's path can be as long as a key, so only an issuer's prefix counts in one.
+    let secret_word = |word: &str| {
+        let path = word.contains(['/', '.']) && !word.contains("://");
+        if path {
+            ISSUED.is_match(word)
+        } else {
+            is_secret_value(word)
+        }
+    };
+    named || words.into_iter().any(secret_word)
 }
 
 /// Whether a config value holds a key anywhere, for settings kept as they are.
@@ -323,6 +332,13 @@ mod tests {
     fn a_command_that_reads_its_key_from_the_environment_holds_none() {
         assert!(!text_holds_key(
             r#"curl -H "Authorization: Bearer $TOKEN" https://x.test"#
+        ));
+    }
+
+    #[test]
+    fn a_long_script_name_is_not_a_key() {
+        assert!(!text_holds_key(
+            "node ~/.claude/hooks/run_lint_and_typecheck_v2.js"
         ));
     }
 

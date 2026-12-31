@@ -3,6 +3,6 @@
 $ mochila validate plugin
 exit 1
 -- stderr
-|   error mochila_min_version: plugin requires Mochila >= 99.0.0, but this is 3.0.0
+|   error mochila_min_version: plugin requires Mochila >= 99.0.0, but this is 3.1.0
 |
 | com.me/future: invalid

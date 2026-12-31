@@ -91,7 +91,7 @@ exit 0
 | When asked, reply with the word DEMO.
 + work/mochila.lock
 | {
-|   "mochilaVersion": "3.0.0",
+|   "mochilaVersion": "3.1.0",
 |   "generatedAt": "<TIME>",
 |   "plugins": [
 |     {

@@ -6,6 +6,7 @@ pub mod compile;
 pub mod config_doc;
 pub mod deps;
 pub mod diagnostics;
+pub mod fmt;
 pub mod fsx;
 pub mod globs;
 pub mod harness;

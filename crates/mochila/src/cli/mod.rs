@@ -4,6 +4,7 @@
 mod apply;
 mod build;
 mod eval;
+mod fmt;
 mod import;
 mod index;
 mod install;
@@ -73,6 +74,15 @@ enum Command {
         /// Plugin directory
         #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
+    },
+    /// Put each hard-wrapped paragraph of a plugin's Markdown on one line, and indent its JSON
+    Fmt {
+        /// Plugin directories, or Markdown files
+        #[arg(default_value = ".", value_hint = ValueHint::AnyPath)]
+        paths: Vec<String>,
+        /// Write nothing; exit 1 if a file would change
+        #[arg(long)]
+        check: bool,
     },
     /// Compile a plugin (or a marketplace of plugins) to harness manifests
     Build(BuildArgs),
@@ -424,6 +434,7 @@ fn run(command: Command) -> Result<()> {
             namespace,
         } => init(&dir, name.as_deref(), namespace.as_deref()),
         Command::Validate { dir } => validate::validate(&dir),
+        Command::Fmt { paths, check } => fmt::fmt(&paths, check),
         Command::Docs { out } => docs(out.as_deref()),
         Command::Completions { shell } => {
             print!("{}", completions(shell));

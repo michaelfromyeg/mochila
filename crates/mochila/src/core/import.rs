@@ -8,6 +8,7 @@ use serde_json::{Map, Value};
 
 use crate::adapters::Registry;
 use crate::core::diagnostics::{Error, Result};
+use crate::core::fmt::format_file;
 use crate::kit::config::ConfigAdapter;
 use crate::kit::import::{
     ImportOptions, ImportResult, ImportedMarketplace, ImportedSetup, Importer, NeededKey,
@@ -256,7 +257,7 @@ pub fn import_setup(
     let source = adapter.setup();
     let Some(ImportedSetup {
         mut plugin,
-        files,
+        mut files,
         warnings,
         keys,
     }) = source.import(at, adapter.target(), adapter.name(), &opts)?
@@ -267,6 +268,11 @@ pub fn import_setup(
             at.dir
         )));
     };
+    for f in files.iter_mut().filter(|f| f.rel_path.ends_with(".md")) {
+        if let Some(formatted) = format_file(&f.rel_path, &f.contents) {
+            f.contents = formatted;
+        }
+    }
     fs::create_dir_all(out_dir)?;
     let dir_name = path::basename(&path::resolve1(out_dir));
     if !dir_name.is_empty()

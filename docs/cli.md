@@ -12,6 +12,7 @@ Usage: mochila <COMMAND>
 Commands:
   init         Scaffold a new plugin (mochila.yaml + a sample skill)
   validate     Statically validate a plugin (the valid badge)
+  fmt          Put each hard-wrapped paragraph of a plugin's Markdown on one line, and indent its JSON
   build        Compile a plugin (or a marketplace of plugins) to harness manifests
   install      Install a plugin (or a whole marketplace) into each harness: through its own plugin CLI where it has one, otherwise by placing the files it loads
   uninstall    Uninstall what install put into each harness (read from the scope's mochila.lock)
@@ -127,6 +128,23 @@ Options:
       --harness <HARNESS>      Restrict to these harnesses (comma-separated)
       --compare <COMPARE>      Vibes A/B: run each case against this git ref (or dir) and the working tree, side by side
   -h, --help                   Print help
+```
+
+## `mochila fmt`
+
+Put each hard-wrapped paragraph of a plugin's Markdown on one line, and indent its JSON
+
+```
+Put each hard-wrapped paragraph of a plugin's Markdown on one line, and indent its JSON
+
+Usage: mochila fmt [OPTIONS] [PATHS]...
+
+Arguments:
+  [PATHS]...  Plugin directories, or Markdown files [default: .]
+
+Options:
+      --check  Write nothing; exit 1 if a file would change
+  -h, --help   Print help
 ```
 
 ## `mochila help`

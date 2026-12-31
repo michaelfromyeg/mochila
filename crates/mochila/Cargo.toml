@@ -20,6 +20,7 @@ fancy-regex = "0.22"
 getrandom = "0.4"
 globset = "0.4"
 json5 = "1.3"
+pulldown-cmark = { version = "0.13.6", default-features = false }
 regex = "1.13"
 saphyr-parser = "0.4"
 serde = { version = "1", features = ["derive"] }

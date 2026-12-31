@@ -54,6 +54,8 @@ in a repo with only an `opencode.json`.
   stays with that agent, under `native` in `mochila.yaml`.
 - Plugins, permissions, rules for some files only, and hooks that aren't shell commands or
   have a key written in them aren't imported. Import lists what it leaves out.
+- Paragraphs broken to fit a width are put back on one line. `mochila fmt my-setup` does the
+  same for text you add later.
 - `mochila unapply com.imported/my-setup` takes it all out again and leaves the setup you
   imported in place.
 

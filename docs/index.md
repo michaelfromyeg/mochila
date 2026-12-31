@@ -1,8 +1,6 @@
 # Mochila
 
-Author a plugin once, then compile it to every coding-agent harness: Claude Code, OpenAI
-Codex, Cursor, GitHub Copilot, Google Antigravity, and OpenCode. Evals and trust come built in. Mochila is a
-compiler plus conventions, not a hosted platform.
+Author a plugin once, then compile it to every coding-agent harness: Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Google Antigravity, and OpenCode. Evals and trust come built in. Mochila is a compiler plus conventions, not a hosted platform.
 
 ```sh
 mochila init my-plugin            # author once: mochila.yaml + a SKILL.md
@@ -25,10 +23,6 @@ mochila publish my-plugin         # deterministic trust gate (valid + scan + eva
 
 ## Why
 
-Every harness now supports the same primitives (skills, MCP servers, sub-agents, hooks,
-commands) bundled as a plugin and distributed through a marketplace, but each has its own
-manifest format. Mochila lets you write the canonical, upstream-standard sources once
-(`SKILL.md`, MCP `server.json`) and generates every harness's native manifests, the
-marketplace catalog, eval results, and trust badges. Distribution stays git-first.
+Every harness now supports the same primitives (skills, MCP servers, sub-agents, hooks, commands) bundled as a plugin and distributed through a marketplace, but each has its own manifest format. Mochila lets you write the canonical, upstream-standard sources once (`SKILL.md`, MCP `server.json`) and generates every harness's native manifests, the marketplace catalog, eval results, and trust badges. Distribution stays git-first.
 
 [View Mochila on GitHub](https://github.com/michaelfromyeg/mochila)

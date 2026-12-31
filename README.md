@@ -2,9 +2,7 @@
 
 Set up your coding agents once, and every one of them gets it.
 
-If you use Claude Code and Codex, or Cursor and Copilot, you've written the same instructions
-twice, copied skills between folders, and added each MCP server to four config files in four
-formats. Mochila keeps one copy and writes it into all of them.
+If you use Claude Code and Codex, or Cursor and Copilot, you've written the same instructions twice, copied skills between folders, and added each MCP server to four config files in four formats. Mochila keeps one copy and writes it into all of them.
 
 ```console
 $ mochila import ~/.claude --out my-setup
@@ -22,8 +20,7 @@ $ mochila apply my-setup
 com.imported/my-setup: made 20 change(s)
 ```
 
-Start from whichever agent you've set up best: `~/.codex`, `~/.cursor` and the rest import the
-same way. Then edit `my-setup`, apply again, and keep it in git to have it on every machine.
+Start from whichever agent you've set up best: `~/.codex`, `~/.cursor` and the rest import the same way. Then edit `my-setup`, apply again, and keep it in git to have it on every machine.
 
 ## Install
 
@@ -31,8 +28,7 @@ same way. Then edit `my-setup`, apply again, and keep it in git to have it on ev
 brew install michaelfromyeg/tap/mochila    # macOS and Linux
 ```
 
-It's one small binary, installed as `moch` too. For Windows, or without Homebrew, take one from
-the [releases](https://github.com/michaelfromyeg/mochila/releases) and put it on your PATH.
+It's one small binary, installed as `moch` too. For Windows, or without Homebrew, take one from the [releases](https://github.com/michaelfromyeg/mochila/releases) and put it on your PATH.
 
 Or ask the agent you're in to do it. Paste this:
 
@@ -56,28 +52,20 @@ Show me what "mochila apply --dry-run" would change, and wait for my OK before y
 | oh-my-pi | yes | yes | yes | yes | yes | - |
 | Claude Desktop | - | - | - | - | local ones | - |
 
-A dash means the agent has no such thing, or none a file can hold. Mochila tells you when it
-leaves something out. It can also set the model, permission mode and tool rules where an agent
-has them; see [settings](docs/authoring.md#settings-components).
+A dash means the agent has no such thing, or none a file can hold. Mochila tells you when it leaves something out. It can also set the model, permission mode and tool rules where an agent has them; see [settings](docs/authoring.md#settings-components).
 
-It works for a repo too. `mochila apply --scope project` writes `.claude/`, `.codex/`,
-`AGENTS.md` and the rest from one `mochila.yaml`, and `--check` fails CI when they drift.
+It works for a repo too. `mochila apply --scope project` writes `.claude/`, `.codex/`, `AGENTS.md` and the rest from one `mochila.yaml`, and `--check` fails CI when they drift.
 
 ## What it's careful about
 
-- Your files stay yours. Mochila changes only its own keys in a shared config file, backs up a
-  file before it replaces it, and doesn't remove one you've edited since. `mochila unapply`
-  takes everything out again.
-- Keys stay out of the files. `import` turns each API key it finds into a `${NAME}` reference,
-  written the way each agent reads one.
+- Your files stay yours. Mochila changes only its own keys in a shared config file, backs up a file before it replaces it, and doesn't remove one you've edited since. `mochila unapply` takes everything out again.
+- Keys stay out of the files. `import` turns each API key it finds into a `${NAME}` reference, written the way each agent reads one.
 - `mochila mcp login` signs you in to a remote MCP server once, for all of your agents.
-- A paragraph can be for one agent only: wrap it in `<!-- mochila:only codex -->` and
-  `<!-- mochila:end -->`.
+- A paragraph can be for one agent only: wrap it in `<!-- mochila:only codex -->` and `<!-- mochila:end -->`.
 
 ## Making a plugin for other people
 
-The same source compiles to a plugin and a marketplace for each agent, with nothing to write
-by hand per format:
+The same source compiles to a plugin and a marketplace for each agent, with nothing to write by hand per format:
 
 ```sh
 mochila init my-plugin         # mochila.yaml and a sample skill
@@ -85,9 +73,7 @@ mochila build my-plugin        # a native plugin and catalog for each agent
 mochila eval my-plugin         # run it in the real agents and check what they do
 ```
 
-Already have a plugin for one of them? `mochila import` reads it, and `mochila build` makes the
-others. It's [tested on 26 real marketplaces](docs/tested.md#tested-on-real-marketplaces),
-Anthropic's, OpenAI's and Cursor's among them.
+Already have a plugin for one of them? `mochila import` reads it, and `mochila build` makes the others. It's [tested on 26 real marketplaces](docs/tested.md#tested-on-real-marketplaces), Anthropic's, OpenAI's and Cursor's among them.
 
 ## Documentation
 
@@ -97,12 +83,10 @@ Anthropic's, OpenAI's and Cursor's among them.
 - [Concepts](docs/concepts.md): plugins, marketplaces and how Mochila uses them
 - [What it's tested on](docs/tested.md): agent versions, real marketplaces, speed
 - [Every command](docs/cli.md)
-- To work on Mochila: [AGENTS.md](AGENTS.md), [architecture](docs/architecture.md),
-  [adding an agent](docs/writing-adapters.md) and [what each agent reads](docs/harness-research.md)
+- To work on Mochila: [AGENTS.md](AGENTS.md), [architecture](docs/architecture.md), [adding an agent](docs/writing-adapters.md) and [what each agent reads](docs/harness-research.md)
 
 ## The name
 
-A _mochila_ (moh-CHEE-lah) was the leather cover that carried the Pony Express mail. At each
-station the rider pulled it off one horse and threw it over the next.
+A _mochila_ (moh-CHEE-lah) was the leather cover that carried the Pony Express mail. At each station the rider pulled it off one horse and threw it over the next.
 
 MIT licensed.

@@ -2,10 +2,7 @@
 
 ## Verified harnesses
 
-`mochila eval fixtures/eval-probe` runs a probe plugin against each harness installed
-here. The probe has a skill, an MCP server, a hook, a subagent and a command, and each
-holds a value the model can only get by loading it. This is the result with the
-harnesses signed in (Dec 2026).
+`mochila eval fixtures/eval-probe` runs a probe plugin against each harness installed here. The probe has a skill, an MCP server, a hook, a subagent and a command, and each holds a value the model can only get by loading it. This is the result with the harnesses signed in (Dec 2026).
 
 | Harness | Version | Skill | MCP server | Hook | Subagent | Command |
 |---|---|---|---|---|---|---|
@@ -18,25 +15,13 @@ harnesses signed in (Dec 2026).
 
 1. Codex removed custom commands in 0.118.
 2. OpenCode has no command hooks; its plugins are JavaScript modules.
-3. OpenCode 2 can't run a command headlessly, so this case reports UNTESTED. It passed
-   with OpenCode 1.19.6, which `mochila eval` no longer runs.
+3. OpenCode 2 can't run a command headlessly, so this case reports UNTESTED. It passed with OpenCode 1.19.6, which `mochila eval` no longer runs.
 
-Each run loads only the component under test, without touching the harness's config:
-`--plugin-dir` for Claude Code, Cursor and Copilot, `OPENCODE_CONFIG_DIR` for OpenCode,
-a project's `.agents/plugins/` for Antigravity, and `mochila apply --scope project` for
-Codex, which has no per-run plugin flag. See [Authoring plugins](authoring.md#casesyaml-evals).
+Each run loads only the component under test, without touching the harness's config: `--plugin-dir` for Claude Code, Cursor and Copilot, `OPENCODE_CONFIG_DIR` for OpenCode, a project's `.agents/plugins/` for Antigravity, and `mochila apply --scope project` for Codex, which has no per-run plugin flag. See [Authoring plugins](authoring.md#casesyaml-evals).
 
 ## Tested on real marketplaces
 
-Each of these was imported with `mochila import`, checked with `mochila validate`, built for
-all 9 targets, and the result checked by the harnesses themselves: `claude plugin
-validate` (Claude Code 2.1.332) on the Claude output, `codex plugin marketplace add`
-(Codex 0.175) on the Codex output, and `copilot plugin marketplace add` (Copilot CLI
-1.0.124) on the Copilot output (Dec 2026). The Antigravity target came later; its output
-for obra/superpowers, wshobson/agents and anthropics/claude-plugins-official was checked
-with `agy plugin validate --strict` (agy 1.5.27), and the plugins that fail do so on
-their own content (skills over Antigravity's 24,000-byte limit, MCP tool names over 64
-characters).
+Each of these was imported with `mochila import`, checked with `mochila validate`, built for all 9 targets, and the result checked by the harnesses themselves: `claude plugin validate` (Claude Code 2.1.332) on the Claude output, `codex plugin marketplace add` (Codex 0.175) on the Codex output, and `copilot plugin marketplace add` (Copilot CLI 1.0.124) on the Copilot output (Dec 2026). The Antigravity target came later; its output for obra/superpowers, wshobson/agents and anthropics/claude-plugins-official was checked with `agy plugin validate --strict` (agy 1.5.27), and the plugins that fail do so on their own content (skills over Antigravity's 24,000-byte limit, MCP tool names over 64 characters).
 
 | Repository | Format | Plugins | Result |
 |---|---|---|---|
@@ -67,21 +52,16 @@ characters).
 | [mksglu/context-mode](https://github.com/mksglu/context-mode) | Claude | 1 | passes |
 | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) | Claude | 1 | passes |
 
-1. 95 point at repositories that are gone or private, 7 at commits no longer in their
-   repository, and the rest have skills without a description or with invalid YAML
-   frontmatter. Each is reported with its reason and the rest of the catalog builds.
+1. 95 point at repositories that are gone or private, 7 at commits no longer in their repository, and the rest have skills without a description or with invalid YAML frontmatter. Each is reported with its reason and the rest of the catalog builds.
 2. Codex refuses the catalog's own name, `openai-curated`, as reserved for OpenAI.
-3. Claude Code rejects some of the catalog's plugin names (`claude-*` is reserved for
-   Anthropic) in the original too; everything else validates.
+3. Claude Code rejects some of the catalog's plugin names (`claude-*` is reserved for Anthropic) in the original too; everything else validates.
 4. Claude Code rejects the original catalog; it accepts mochila's build of it.
 5. Its LSP servers have no equivalent in other harnesses; mochila reports them.
-6. Copilot won't add a second marketplace named `awesome-copilot`, its built-in default,
-   so it refuses the original too; Claude Code and Codex accept mochila's build.
+6. Copilot won't add a second marketplace named `awesome-copilot`, its built-in default, so it refuses the original too; Claude Code and Codex accept mochila's build.
 
 ## Performance
 
-mochila is one static binary: a command takes a few milliseconds. Measured with
-[hyperfine](https://github.com/sharkdp/hyperfine) on an Apple M6 (Dec 2026):
+mochila is one static binary: a command takes a few milliseconds. Measured with [hyperfine](https://github.com/sharkdp/hyperfine) on an Apple M6 (Dec 2026):
 
 | Command | Time | Peak memory |
 |---|---|---|
@@ -98,7 +78,4 @@ Building whole marketplaces for all 10 targets:
 | EveryInc/every-marketplace | 1 | 5,200 | 0.38 s | 81 MiB |
 | anthropics/claude-plugins-community (9 targets, before Antigravity) | 2,280 | 493,000 | 70 s | 1.3 GiB |
 
-Nearly all of the community catalog's plugins live in their own repositories. mochila fetches
-and compiles them 8 at a time and writes each plugin's files as soon as it is compiled,
-so memory stays bounded; the time above is with those repositories already cached, and
-is mostly refetching the ones that aren't pinned to a commit.
+Nearly all of the community catalog's plugins live in their own repositories. mochila fetches and compiles them 8 at a time and writes each plugin's files as soon as it is compiled, so memory stays bounded; the time above is with those repositories already cached, and is mostly refetching the ones that aren't pinned to a commit.

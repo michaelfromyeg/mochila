@@ -18,7 +18,7 @@ Commands:
   apply        Write a plugin into every harness's own config (skills, agents, instructions, MCP servers, hooks), for the user or a project, removing what an earlier apply placed that it no longer declares
   unapply      Remove everything `mochila apply` placed for a plugin (by id, e.g. com.me/dots)
   update       Re-resolve refs, recompile, and re-place only artifacts whose hash changed
-  import       Reverse-compile an existing native plugin/marketplace into a Mochila plugin
+  import       Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
   mcp          Sign in to remote MCP servers once, for every harness
   marketplace  Drive each harness's native marketplace CLI (register/install everywhere)
   eval         Run a component's evals against the real harnesses (reports UNTESTED honestly)
@@ -144,15 +144,15 @@ Arguments:
 
 ## `mochila import`
 
-Reverse-compile an existing native plugin/marketplace into a Mochila plugin
+Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
 
 ```
-Reverse-compile an existing native plugin/marketplace into a Mochila plugin
+Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
 
 Usage: mochila import [OPTIONS] [DIR]
 
 Arguments:
-  [DIR]  Dir with an existing native plugin or marketplace [default: .]
+  [DIR]  Your own config (`~/.claude`, or a project's `.claude`), or a dir with an existing native plugin or marketplace [default: .]
 
 Options:
       --from <FROM>            Source harness format [default: claude]

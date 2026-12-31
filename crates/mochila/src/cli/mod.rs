@@ -143,9 +143,10 @@ enum Command {
         #[arg(long, value_hint = ValueHint::DirPath)]
         cwd: Option<String>,
     },
-    /// Reverse-compile an existing native plugin/marketplace into a Mochila plugin
+    /// Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
     Import {
-        /// Dir with an existing native plugin or marketplace
+        /// Your own config (`~/.claude`, or a project's `.claude`), or a dir with an existing
+        /// native plugin or marketplace
         #[arg(default_value = ".", value_hint = ValueHint::DirPath)]
         dir: String,
         /// Source harness format

@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 use crate::adapters::Registry;
 use crate::core::diagnostics::{Error, Result};
 use crate::kit::import::{
-    ImportOptions, ImportResult, ImportedMarketplace, Importer, PluginSource, is_dir,
+    ImportOptions, ImportResult, ImportedMarketplace, Importer, NeededKey, PluginSource, is_dir,
 };
 use crate::kit::{Artifact, HarnessAdapter};
 use crate::path;
@@ -18,6 +18,7 @@ use crate::path;
 pub enum ImportKind {
     Plugin,
     Marketplace,
+    Setup,
 }
 
 impl ImportKind {
@@ -25,6 +26,7 @@ impl ImportKind {
         match self {
             ImportKind::Plugin => "plugin",
             ImportKind::Marketplace => "marketplace",
+            ImportKind::Setup => "setup",
         }
     }
 }
@@ -45,6 +47,8 @@ pub struct ImportOutput {
     pub remote: Vec<String>,
     /// Entries left out of the marketplace, and why.
     pub warnings: Vec<String>,
+    /// Keys a setup's MCP servers need, left out of the files.
+    pub keys: Vec<NeededKey>,
 }
 
 /// A marketplace's plugin, imported under the marketplace's output directory.
@@ -222,6 +226,41 @@ pub fn import_native_plugin(
                 plugins: Vec::new(),
                 remote: Vec::new(),
                 warnings,
+                keys: Vec::new(),
+            })
+        }
+        ImportResult::Setup {
+            mut plugin,
+            files,
+            warnings,
+            keys,
+        } => {
+            // Unlike a plugin's, this is a source to edit from now on.
+            let manifest = path::join2(out_dir, "mochila.yaml");
+            if crate::core::fsx::exists(&manifest) {
+                return Err(Error::msg(format!(
+                    "{manifest} already exists; choose another --out"
+                )));
+            }
+            let dir_name = path::basename(&path::resolve1(out_dir));
+            if !dir_name.is_empty()
+                && dir_name
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            {
+                plugin["name"] = dir_name.into();
+            }
+            let manifest_path = write_plugin(out_dir, &plugin, &files)?;
+            Ok(ImportOutput {
+                kind: ImportKind::Setup,
+                name: name_of(&plugin),
+                out_dir: out_dir.to_string(),
+                manifest_path,
+                file_count: files.len(),
+                plugins: Vec::new(),
+                remote: Vec::new(),
+                warnings,
+                keys,
             })
         }
     }
@@ -372,6 +411,7 @@ fn import_marketplace(
         plugins,
         remote,
         warnings,
+        keys: Vec::new(),
     })
 }
 

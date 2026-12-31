@@ -305,3 +305,65 @@
     - mochila: import codex --from codex --out from-codex
     - mochila: import copilot --from copilot --out from-copilot
     - mochila: build from-cursor --target claude,cursor --no-harness-check
+
+- name: claude-setup
+  files:
+    home/.claude/CLAUDE.md: |
+      # Me
+
+      Use plain words.
+      @~/notes/style.md
+    home/.claude/skills/review/SKILL.md: |
+      ---
+      name: review
+      description: Review a diff for bugs.
+      ---
+      Read the diff, then list the bugs.
+    home/.claude/agents/tester.md: |
+      ---
+      name: tester
+      description: Runs the tests.
+      ---
+      Run the tests.
+    home/.claude/commands/ship.md: |
+      ---
+      description: Opens a pull request.
+      ---
+      Open a pull request.
+    home/.claude/settings.json: |
+      {
+        "permissions": { "allow": ["Bash(ls)"] },
+        "enabledPlugins": { "a@b": true, "c@d": false },
+        "hooks": {
+          "Stop": [{ "hooks": [{ "type": "command", "command": "~/.claude/chime.sh" }] }],
+          "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "prompt", "prompt": "ok?" }, { "type": "command", "command": "guard" }] }]
+        }
+      }
+    home/.claude.json: |
+      {
+        "numStartups": 7,
+        "mcpServers": {
+          "linear": { "type": "http", "url": "https://mcp.linear.app/mcp" },
+          "github": { "type": "http", "url": "https://api.githubcopilot.com/mcp", "headers": { "Authorization": "Bearer not-a-real-token", "X-Team": "core" } },
+          "files": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"], "timeout": 5000 },
+          "search": { "type": "stdio", "command": "npx", "args": ["-y", "search-mcp", "--api-key", "not-a-real-key"], "env": { "SEARCH_TOKEN": "not-a-real-token", "LOG_LEVEL": "debug" } }
+        }
+      }
+  env: { MOCHILA_PLATFORM: darwin }
+  steps:
+    - mochila: import ../home/.claude --out my-setup
+    - mochila: validate my-setup
+    - mochila: import ../home/.claude --out my-setup
+    - mochila: apply my-setup
+    - mochila: apply my-setup --target claude
+      env: { GITHUB_TOKEN: x, SEARCH_TOKEN: x, SEARCH_API_KEY: x }
+    - mochila: unapply com.imported/my-setup
+
+- name: claude-project-setup
+  files:
+    work/repo/CLAUDE.md: "Use tabs.\n"
+    work/repo/.claude/skills/lint/SKILL.md: "---\nname: lint\ndescription: Lints.\n---\nRun the linter.\n"
+    work/repo/.mcp.json: |
+      { "mcpServers": { "docs": { "type": "http", "url": "https://docs.example/mcp" } } }
+  steps:
+    - mochila: import repo/.claude --out shared --json

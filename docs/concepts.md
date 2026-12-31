@@ -47,6 +47,8 @@ Mochila does not replace plugins and marketplaces; it wraps and cross-compiles t
 
 - The canonical plugin format is a superset of any one harness's plugin, so "author a
   plugin once, compile to every harness" needs no new noun.
+- `mochila import ~/.claude` turns the setup you already have into a Mochila plugin; see
+  [Start from the setup you have](apply.md#start-from-the-setup-you-have).
 - `mochila import` reads an existing native plugin or marketplace and reverse-compiles it into
   the Mochila model, so `mochila build` can cross-compile it to the others. This is the "federate,
   don't wall off" goal applied to assets you already maintain. Every harness has an

@@ -1,0 +1,2332 @@
+# import/claude-setup
+
+$ mochila import ../home/.claude --out my-setup
+exit 0
+-- stdout
+| Imported setup "my-setup" -> my-setup/mochila.yaml
+|   9 component file(s)
+|   keys left out of these files; set each one before you apply:
+|     GITHUB_TOKEN  (github)
+|     SEARCH_API_KEY  (search)
+|     SEARCH_TOKEN  (search)
+|   next: mochila apply my-setup --dry-run
+-- stderr
+| ! CLAUDE.md imports @~/notes/style.md, which other harnesses don't follow; paste its text into AGENTS.md
+| ! a PreToolUse hook has more than shell commands in it; not imported
+| ! 1 Claude Code plugin(s) are enabled; they stay in Claude Code
+| ! permissions aren't imported; to share them, add a settings component (docs/authoring.md)
++ work/my-setup/AGENTS.md
+| # Me
+|
+| Use plain words.
+| @~/notes/style.md
++ work/my-setup/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests.
+| ---
+| Run the tests.
++ work/my-setup/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request.
++ work/my-setup/hooks/hooks.json
+| {
+|   "hooks": {
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "~/.claude/chime.sh"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/my-setup/mcp/files/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/files",
+|   "description": "Imported files MCP server.",
+|   "version": "0.0.0",
+|   "command": "npx",
+|   "args": [
+|     "-y",
+|     "@modelcontextprotocol/server-filesystem",
+|     "/tmp"
+|   ]
+| }
++ work/my-setup/mcp/github/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/github",
+|   "description": "Imported github MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://api.githubcopilot.com/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${GITHUB_TOKEN}"
+|         },
+|         {
+|           "name": "X-Team",
+|           "value": "core"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/my-setup/mcp/linear/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/linear",
+|   "description": "Imported linear MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://mcp.linear.app/mcp"
+|     }
+|   ]
+| }
++ work/my-setup/mcp/search/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/search",
+|   "description": "Imported search MCP server.",
+|   "version": "0.0.0",
+|   "command": "npx",
+|   "args": [
+|     "-y",
+|     "search-mcp",
+|     "--api-key",
+|     "${SEARCH_API_KEY}"
+|   ],
+|   "env": {
+|     "SEARCH_TOKEN": "${SEARCH_TOKEN}",
+|     "LOG_LEVEL": "debug"
+|   }
+| }
++ work/my-setup/mochila.yaml
+| name: my-setup
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|   - command: commands/ship.md
+|   - hook: hooks/hooks.json
+|   - mcp: mcp/linear
+|   - mcp: mcp/github
+|   - mcp: mcp/files
+|     native:
+|       claude:
+|         timeout: 5000
+|   - mcp: mcp/search
++ work/my-setup/skills/review/SKILL.md
+| ---
+| name: review
+| description: Review a diff for bugs.
+| ---
+| Read the diff, then list the bugs.
+
+$ mochila validate my-setup
+exit 0
+-- stdout
+| com.imported/my-setup: valid (9 components)
+-- stderr
+|   warn  components[2].agent: description is very short; harnesses route on it -- make it specific
+
+$ mochila import ../home/.claude --out my-setup
+exit 1
+-- stderr
+|
+| my-setup/mochila.yaml already exists; choose another --out
+
+$ mochila apply my-setup
+exit 0
+-- stdout
+|   write  ~/.codex/AGENTS.md
+|   write  ~/.agents/skills/review/SKILL.md
+|   write  ~/.codex/agents/tester.toml
+|   write  ~/.cursor/commands/ship.md
+|   write  ~/.config/opencode/AGENTS.md
+|   write  ~/.config/opencode/agents/tester.md
+|   write  ~/.config/opencode/commands/ship.md
+|   write  ~/.pi/agent/AGENTS.md
+|   write  ~/.pi/agent/prompts/ship.md
+|   write  ~/.omp/agent/AGENTS.md
+|   write  ~/.omp/agent/skills/review/SKILL.md
+|   write  ~/.omp/agent/agents/tester.md
+|   write  ~/.omp/agent/commands/ship.md
+|   write  ~/.gemini/GEMINI.md
+|   write  ~/.gemini/config/agents/tester.md
+|   write  ~/.gemini/config/skills/ship/SKILL.md
+|   write  ~/.gemini/config/mochila-hooks/my-setup.sh
+|   set    ~/.claude.json mcpServers.files  (replaced a value mochila didn't set)
+|   set    ~/Library/Application Support/Claude/claude_desktop_config.json mcpServers.files
+|   add    ~/.codex/hooks.json hooks.Stop
+|   set    ~/.codex/config.toml mcp_servers.linear
+|   set    ~/.codex/config.toml mcp_servers.github
+|   set    ~/.codex/config.toml mcp_servers.files
+|   set    ~/.cursor/mcp.json mcpServers.linear
+|   set    ~/.cursor/mcp.json mcpServers.github
+|   set    ~/.cursor/mcp.json mcpServers.files
+|   set    ~/.cursor/mcp.json mcpServers.search
+|   set    ~/.config/opencode/opencode.json mcp.linear
+|   set    ~/.config/opencode/opencode.json mcp.github
+|   set    ~/.config/opencode/opencode.json mcp.files
+|   set    ~/.config/opencode/opencode.json mcp.search
+|   set    ~/.pi/agent/mcp.json mcpServers.linear
+|   set    ~/.pi/agent/mcp.json mcpServers.github
+|   set    ~/.pi/agent/mcp.json mcpServers.files
+|   set    ~/.omp/agent/mcp.json mcpServers.linear
+|   set    ~/.omp/agent/mcp.json mcpServers.github
+|   set    ~/.omp/agent/mcp.json mcpServers.files
+|   set    ~/.omp/agent/mcp.json mcpServers.search
+|   add    ~/.gemini/config/hooks.json my-setup.Stop
+|   set    ~/.gemini/config/mcp_config.json mcpServers.linear
+|   set    ~/.gemini/config/mcp_config.json mcpServers.files
+| com.imported/my-setup: made 41 change(s)
+-- stderr
+|   skip   com.imported/my-setup:github for claude: GITHUB_TOKEN isn't set, and this would replace the entry you have; set it and apply again
+|   skip   com.imported/my-setup:search for claude: SEARCH_API_KEY isn't set, and this would replace the entry you have; set it and apply again
+|   skip   com.imported/my-setup:search for claude-desktop: it reads SEARCH_API_KEY, SEARCH_TOKEN from the environment, which this harness's MCP config can't do
+|   skip   com.imported/my-setup:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
+|   skip   com.imported/my-setup:search for codex: it reads SEARCH_API_KEY in its command, arguments or URL, which Codex doesn't fill in
+|   skip   com.imported/my-setup:hooks for opencode: OpenCode has no command hooks (its plugins are JavaScript modules)
+|   skip   com.imported/my-setup:search for pi: it reads SEARCH_API_KEY outside env and headers, the only places this harness looks
+|   skip   com.imported/my-setup:github for antigravity: it reads GITHUB_TOKEN from the environment, which this harness's MCP config can't do
+|   skip   com.imported/my-setup:search for antigravity: it reads SEARCH_API_KEY, SEARCH_TOKEN from the environment, which this harness's MCP config can't do
++ home/.agents/skills/review/SKILL.md
+| ---
+| name: review
+| description: Review a diff for bugs.
+| ---
+| Read the diff, then list the bugs.
+~ home/.claude.json
+| {
+|   "numStartups": 7,
+|   "mcpServers": {
+|     "linear": {
+|       "type": "http",
+|       "url": "https://mcp.linear.app/mcp"
+|     },
+|     "github": {
+|       "type": "http",
+|       "url": "https://api.githubcopilot.com/mcp",
+|       "headers": {
+|         "Authorization": "Bearer not-a-real-token",
+|         "X-Team": "core"
+|       }
+|     },
+|     "files": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ],
+|       "env": {},
+|       "timeout": 5000
+|     },
+|     "search": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "search-mcp",
+|         "--api-key",
+|         "not-a-real-key"
+|       ],
+|       "env": {
+|         "SEARCH_TOKEN": "not-a-real-token",
+|         "LOG_LEVEL": "debug"
+|       }
+|     }
+|   }
+| }
+~ home/.claude/settings.json
+| {
+|   "permissions": {
+|     "allow": [
+|       "Bash(ls)"
+|     ]
+|   },
+|   "enabledPlugins": {
+|     "a@b": true,
+|     "c@d": false
+|   },
+|   "hooks": {
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "~/.claude/chime.sh"
+|           }
+|         ]
+|       }
+|     ],
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash",
+|         "hooks": [
+|           {
+|             "type": "prompt",
+|             "prompt": "ok?"
+|           },
+|           {
+|             "type": "command",
+|             "command": "guard"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ home/.codex/AGENTS.md
+| # Me
+|
+| Use plain words.
+| @~/notes/style.md
++ home/.codex/agents/tester.toml
+| name = "tester"
+| description = "Runs the tests."
+| developer_instructions = """
+| Run the tests.
+| """
++ home/.codex/config.toml
+| [mcp_servers.linear]
+| url = "https://mcp.linear.app/mcp"
+|
+| [mcp_servers.github]
+| url = "https://api.githubcopilot.com/mcp"
+| bearer_token_env_var = "GITHUB_TOKEN"
+|
+| [mcp_servers.github.http_headers]
+| X-Team = "core"
+|
+| [mcp_servers.files]
+| command = "npx"
+| args = [ "-y", "@modelcontextprotocol/server-filesystem", "/tmp" ]
++ home/.codex/hooks.json
+| {
+|   "hooks": {
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "~/.claude/chime.sh"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ home/.config/opencode/AGENTS.md
+| # Me
+|
+| Use plain words.
+| @~/notes/style.md
++ home/.config/opencode/agents/tester.md
+| ---
+| description: Runs the tests.
+| mode: subagent
+| ---
+| Run the tests.
++ home/.config/opencode/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request.
++ home/.config/opencode/opencode.json
+| {
+|   "mcp": {
+|     "linear": {
+|       "type": "remote",
+|       "url": "https://mcp.linear.app/mcp",
+|       "enabled": true
+|     },
+|     "github": {
+|       "type": "remote",
+|       "url": "https://api.githubcopilot.com/mcp",
+|       "headers": {
+|         "Authorization": "Bearer {env:GITHUB_TOKEN}",
+|         "X-Team": "core"
+|       },
+|       "enabled": true
+|     },
+|     "files": {
+|       "type": "local",
+|       "command": [
+|         "npx",
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ],
+|       "enabled": true
+|     },
+|     "search": {
+|       "type": "local",
+|       "command": [
+|         "npx",
+|         "-y",
+|         "search-mcp",
+|         "--api-key",
+|         "{env:SEARCH_API_KEY}"
+|       ],
+|       "environment": {
+|         "SEARCH_TOKEN": "{env:SEARCH_TOKEN}",
+|         "LOG_LEVEL": "debug"
+|       },
+|       "enabled": true
+|     }
+|   }
+| }
++ home/.cursor/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request.
++ home/.cursor/mcp.json
+| {
+|   "mcpServers": {
+|     "linear": {
+|       "url": "https://mcp.linear.app/mcp"
+|     },
+|     "github": {
+|       "url": "https://api.githubcopilot.com/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${env:GITHUB_TOKEN}",
+|         "X-Team": "core"
+|       }
+|     },
+|     "files": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ]
+|     },
+|     "search": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "search-mcp",
+|         "--api-key",
+|         "${env:SEARCH_API_KEY}"
+|       ],
+|       "env": {
+|         "SEARCH_TOKEN": "${env:SEARCH_TOKEN}",
+|         "LOG_LEVEL": "debug"
+|       }
+|     }
+|   }
+| }
++ home/.gemini/GEMINI.md
+| # Me
+|
+| Use plain words.
+| @~/notes/style.md
++ home/.gemini/config/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests.
+| ---
+| Run the tests.
++ home/.gemini/config/hooks.json
+| {
+|   "my-setup": {
+|     "Stop": [
+|       {
+|         "type": "command",
+|         "command": "sh ./mochila-hooks/my-setup.sh Stop '~/.claude/chime.sh'"
+|       }
+|     ]
+|   }
+| }
++ home/.gemini/config/mcp_config.json
+| {
+|   "mcpServers": {
+|     "linear": {
+|       "serverUrl": "https://mcp.linear.app/mcp"
+|     },
+|     "files": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ]
+|     }
+|   }
+| }
++ home/.gemini/config/mochila-hooks/my-setup.sh
+| #!/bin/sh
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # JSON on stdin and answer in other JSON on stdout:
+| #   sh claude-hook.sh <event> <command>
+| # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
+| # arguments of tools not listed in claude_tool_call.
+| event=$1
+| command=$2
+| input=$(cat)
+|
+| # The raw JSON of a key of the object on stdin; nothing if it has no such key. It goes
+| # from quote to quote, as a file being written can be far too long to read by character.
+| json_get() {
+|   LC_ALL=C awk -v key="$1" '
+|     { text = text separator $0; separator = "\n" }
+|     END {
+|       count = split(text, parts, "\"")
+|       position = 1
+|       for (p = 1; p <= count; p++) {
+|         part = parts[p]
+|         size = length(part)
+|         if (quoted) {
+|           # A quote after an odd number of backslashes is part of the string.
+|           for (slashes = 0; substr(part, size - slashes, 1) == "\\"; slashes++) if (slashes == size) break
+|           if (depth == 1) string = string part
+|           quoted = slashes % 2
+|         } else {
+|           for (i = 1; i <= size; i++) {
+|             c = substr(part, i, 1)
+|             if (c == ":" && depth == 1 && !value && string == key) {
+|               value = position + i
+|             } else if (c == "{" || c == "[") {
+|               depth++
+|             } else if (c == "}" || c == "]" || c == ",") {
+|               if (depth == 1 && value) {
+|                 result = substr(text, value, position + i - 1 - value)
+|                 sub(/^[ \t\n]+/, "", result)
+|                 sub(/[ \t\n]+$/, "", result)
+|                 printf "%s", result
+|                 exit
+|               }
+|               if (c != ",") depth--
+|             }
+|           }
+|           quoted = 1
+|           string = ""
+|         }
+|         position += size + 1
+|       }
+|     }'
+| }
+|
+| # A JSON string on stdin as plain text, for names and paths. Of the unicode escapes it
+| # knows the three Antigravity writes, for & < >.
+| json_text() {
+|   sed -e 's/^"//' -e 's/"$//' -e 's/\\\u0026/\&/g' -e 's/\\\u003c/</g' -e 's/\\\u003e/>/g' \
+|     -e 's/\\\(["/\\]\)/\1/g'
+| }
+|
+| # The text on stdin as a JSON string.
+| json_string() {
+|   printf '"'
+|   tr '\t' ' ' | tr -d '\001-\010\013-\037' | LC_ALL=C sed 's/["\\]/\\&/g' |
+|     LC_ALL=C awk '{ printf "%s%s", separator, $0; separator = "\\n" }'
+|   printf '"'
+| }
+|
+| # The tool call as Claude Code's tool_name and tool_input. A quote inside a JSON string is
+| # escaped, so "Path": can only be a key.
+| claude_tool_call() {
+|   call=$(printf '%s' "$input" | json_get toolCall)
+|   tool=$(printf '%s' "$call" | json_get name | json_text)
+|   arguments=$(printf '%s' "$call" | json_get args)
+|   rename=
+|   case $tool in
+|     run_command)
+|       tool=Bash
+|       rename='s/"CommandLine" *:/"command":/'
+|       ;;
+|     read_file)
+|       tool=Read
+|       rename='s/"Path" *:/"file_path":/'
+|       ;;
+|     write_file)
+|       tool=Write
+|       rename='s/"Path" *:/"file_path":/; s/"Content" *:/"content":/'
+|       ;;
+|     edit_file)
+|       tool=Edit
+|       rename='s/"Path" *:/"file_path":/; s/"Target" *:/"old_string":/; s/"Replacement" *:/"new_string":/'
+|       ;;
+|   esac
+|   [ -n "$arguments" ] || arguments='{}'
+|   arguments=$(printf '%s' "$arguments" | sed "$rename")
+|   printf '"tool_name":"%s","tool_input":%s,' "$tool" "$arguments"
+| }
+|
+| # Antigravity's input with Claude Code's fields added.
+| claude_input() {
+|   case $input in
+|     \{*) ;;
+|     *)
+|       printf '%s' "$input"
+|       return
+|       ;;
+|   esac
+|   session=$(printf '%s' "$input" | json_get conversationId)
+|   transcript=$(printf '%s' "$input" | json_get transcriptPath)
+|   printf '{"hook_event_name":"%s","session_id":%s,"transcript_path":%s,' \
+|     "$event" "${session:-null}" "${transcript:-null}"
+|   case $event in
+|     PreToolUse | PostToolUse) claude_tool_call ;;
+|     Stop)
+|       active=$(printf '%s' "$input" | json_get continuationActive)
+|       printf '"stop_hook_active":%s,' "${active:-false}"
+|       ;;
+|   esac
+|   printf '%s' "${input#?}"
+| }
+|
+| CLAUDE_PROJECT_DIR=$(printf '%s' "$input" | json_get cwd | json_text)
+| export CLAUDE_PROJECT_DIR
+|
+| errors=$(mktemp) || exit 1
+| trap 'rm -f "$errors"' EXIT
+| output=$(claude_input | sh -c "$command" 2> "$errors")
+| code=$?
+| cat "$errors" >&2
+|
+| answer() { printf '%s' "$output" | json_get "$1"; }
+| specific() { answer hookSpecificOutput | json_get "$1"; }
+|
+| # In Claude Code, exit code 2 blocks, with stderr as the reason.
+| if [ "$code" -eq 2 ]; then
+|   decision='"block"'
+|   reason=$(json_string < "$errors")
+| elif [ "$code" -ne 0 ]; then
+|   exit "$code"
+| else
+|   decision=$(specific permissionDecision)
+|   reason=$(specific permissionDecisionReason)
+|   [ -n "$decision" ] || decision=$(answer decision)
+|   [ -n "$reason" ] || reason=$(answer reason)
+| fi
+| case $reason in '' | '""') reason='"Blocked by a hook."' ;; esac
+|
+| case $event in
+|   PreToolUse)
+|     case $decision in
+|       '"block"' | '"deny"') printf '{"decision":"deny","reason":%s}\n' "$reason" ;;
+|       '"ask"') printf '{"decision":"ask","reason":%s}\n' "$reason" ;;
+|       *) echo '{}' ;;
+|     esac
+|     ;;
+|   Stop)
+|     case $decision in
+|       '"block"') printf '{"decision":"continue","reason":%s}\n' "$reason" ;;
+|       *) echo '{}' ;;
+|     esac
+|     ;;
+|   SessionStart)
+|     # Text a hook prints, or its additionalContext, is context for the model.
+|     case $output in
+|       '' | \{*) context=$(specific additionalContext) ;;
+|       *) context=$(printf '%s' "$output" | json_string) ;;
+|     esac
+|     if [ -n "$context" ]; then
+|       printf '{"injectSteps":[{"systemMessage":{"systemMessage":%s}}]}\n' "$context"
+|     else
+|       echo '{}'
+|     fi
+|     ;;
+|   *) echo '{}' ;;
+| esac
++ home/.gemini/config/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Opens a pull request.
+| disable-model-invocation: true
+| ---
+| Open a pull request.
++ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.imported/my-setup": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": ".claude/CLAUDE.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".claude/skills/review/SKILL.md",
+|           "hash": "42b98f16853b98ca7436bdc4fae39095df5f35a5b5212110f59b7aaaf2a8456b",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".claude/agents/tester.md",
+|           "hash": "9959dba98ddff63cae25528a364068f326ad790be97385657bd1a19ef12b556a",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".claude/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".claude/settings.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "~/.claude/chime.sh"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "type": "stdio",
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ],
+|             "env": {},
+|             "timeout": 5000
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": "Library/Application Support/Claude/claude_desktop_config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "claude-desktop"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".codex/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/review/SKILL.md",
+|           "hash": "42b98f16853b98ca7436bdc4fae39095df5f35a5b5212110f59b7aaaf2a8456b",
+|           "targets": [
+|             "codex",
+|             "opencode",
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".codex/agents/tester.toml",
+|           "hash": "7805a18e2d1ef7823876be18e28f2c11044191bdbfffa9e0b17869accb310149",
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".codex/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "~/.claude/chime.sh"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "linear"
+|           ],
+|           "value": {
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "github"
+|           ],
+|           "value": {
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "bearer_token_env_var": "GITHUB_TOKEN",
+|             "http_headers": {
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".cursor/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "github"
+|           ],
+|           "value": {
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${env:GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "search"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "search-mcp",
+|               "--api-key",
+|               "${env:SEARCH_API_KEY}"
+|             ],
+|             "env": {
+|               "SEARCH_TOKEN": "${env:SEARCH_TOKEN}",
+|               "LOG_LEVEL": "debug"
+|             }
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".config/opencode/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".config/opencode/agents/tester.md",
+|           "hash": "2428db4babc75b66e746cb5fc93e51b98bbbf8575b7621ac1f84aee899c44b4a",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".config/opencode/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "linear"
+|           ],
+|           "value": {
+|             "type": "remote",
+|             "url": "https://mcp.linear.app/mcp",
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "github"
+|           ],
+|           "value": {
+|             "type": "remote",
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer {env:GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             },
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "files"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": [
+|               "npx",
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ],
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "search"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": [
+|               "npx",
+|               "-y",
+|               "search-mcp",
+|               "--api-key",
+|               "{env:SEARCH_API_KEY}"
+|             ],
+|             "environment": {
+|               "SEARCH_TOKEN": "{env:SEARCH_TOKEN}",
+|               "LOG_LEVEL": "debug"
+|             },
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".pi/agent/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".pi/agent/prompts/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "github"
+|           ],
+|           "value": {
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/skills/review/SKILL.md",
+|           "hash": "42b98f16853b98ca7436bdc4fae39095df5f35a5b5212110f59b7aaaf2a8456b",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/agents/tester.md",
+|           "hash": "9959dba98ddff63cae25528a364068f326ad790be97385657bd1a19ef12b556a",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "github"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "search"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "search-mcp",
+|               "--api-key",
+|               "${SEARCH_API_KEY}"
+|             ],
+|             "env": {
+|               "SEARCH_TOKEN": "${SEARCH_TOKEN}",
+|               "LOG_LEVEL": "debug"
+|             }
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/GEMINI.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/config/agents/tester.md",
+|           "hash": "9959dba98ddff63cae25528a364068f326ad790be97385657bd1a19ef12b556a",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/config/skills/ship/SKILL.md",
+|           "hash": "0d1013b2b88fc786e801a2992a7060017de3f21e80ec8eae696da72f13abebd2",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".gemini/config/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "my-setup",
+|             "Stop"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "sh ./mochila-hooks/my-setup.sh Stop '~/.claude/chime.sh'"
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/config/mochila-hooks/my-setup.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".gemini/config/mcp_config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "serverUrl": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".gemini/config/mcp_config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ home/.omp/agent/AGENTS.md
+| # Me
+|
+| Use plain words.
+| @~/notes/style.md
++ home/.omp/agent/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests.
+| ---
+| Run the tests.
++ home/.omp/agent/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request.
++ home/.omp/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "linear": {
+|       "type": "http",
+|       "url": "https://mcp.linear.app/mcp"
+|     },
+|     "github": {
+|       "type": "http",
+|       "url": "https://api.githubcopilot.com/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${GITHUB_TOKEN}",
+|         "X-Team": "core"
+|       }
+|     },
+|     "files": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ]
+|     },
+|     "search": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "search-mcp",
+|         "--api-key",
+|         "${SEARCH_API_KEY}"
+|       ],
+|       "env": {
+|         "SEARCH_TOKEN": "${SEARCH_TOKEN}",
+|         "LOG_LEVEL": "debug"
+|       }
+|     }
+|   }
+| }
++ home/.omp/agent/skills/review/SKILL.md
+| ---
+| name: review
+| description: Review a diff for bugs.
+| ---
+| Read the diff, then list the bugs.
++ home/.pi/agent/AGENTS.md
+| # Me
+|
+| Use plain words.
+| @~/notes/style.md
++ home/.pi/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "linear": {
+|       "url": "https://mcp.linear.app/mcp"
+|     },
+|     "github": {
+|       "url": "https://api.githubcopilot.com/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${GITHUB_TOKEN}",
+|         "X-Team": "core"
+|       }
+|     },
+|     "files": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ]
+|     }
+|   }
+| }
++ home/.pi/agent/prompts/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request.
++ home/Library/Application Support/Claude/claude_desktop_config.json
+| {
+|   "mcpServers": {
+|     "files": {
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ]
+|     }
+|   }
+| }
+
+$ mochila apply my-setup --target claude
+exit 0
+-- stdout
+|   set    ~/.claude.json mcpServers.github  (replaced a value mochila didn't set)
+|   set    ~/.claude.json mcpServers.search  (replaced a value mochila didn't set)
+| com.imported/my-setup: made 2 change(s)
+~ home/.claude.json
+| {
+|   "numStartups": 7,
+|   "mcpServers": {
+|     "linear": {
+|       "type": "http",
+|       "url": "https://mcp.linear.app/mcp"
+|     },
+|     "github": {
+|       "type": "http",
+|       "url": "https://api.githubcopilot.com/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${GITHUB_TOKEN}",
+|         "X-Team": "core"
+|       }
+|     },
+|     "files": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@modelcontextprotocol/server-filesystem",
+|         "/tmp"
+|       ],
+|       "env": {},
+|       "timeout": 5000
+|     },
+|     "search": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "search-mcp",
+|         "--api-key",
+|         "${SEARCH_API_KEY}"
+|       ],
+|       "env": {
+|         "SEARCH_TOKEN": "${SEARCH_TOKEN}",
+|         "LOG_LEVEL": "debug"
+|       }
+|     }
+|   }
+| }
+~ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.imported/my-setup": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": ".claude/CLAUDE.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".claude/skills/review/SKILL.md",
+|           "hash": "42b98f16853b98ca7436bdc4fae39095df5f35a5b5212110f59b7aaaf2a8456b",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".claude/agents/tester.md",
+|           "hash": "9959dba98ddff63cae25528a364068f326ad790be97385657bd1a19ef12b556a",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".claude/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".claude/settings.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "~/.claude/chime.sh"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "github"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "type": "stdio",
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ],
+|             "env": {},
+|             "timeout": 5000
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "search"
+|           ],
+|           "value": {
+|             "type": "stdio",
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "search-mcp",
+|               "--api-key",
+|               "${SEARCH_API_KEY}"
+|             ],
+|             "env": {
+|               "SEARCH_TOKEN": "${SEARCH_TOKEN}",
+|               "LOG_LEVEL": "debug"
+|             }
+|           },
+|           "targets": [
+|             "claude"
+|           ],
+|           "adopted": true
+|         },
+|         {
+|           "kind": "entry",
+|           "path": "Library/Application Support/Claude/claude_desktop_config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "claude-desktop"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".codex/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/review/SKILL.md",
+|           "hash": "42b98f16853b98ca7436bdc4fae39095df5f35a5b5212110f59b7aaaf2a8456b",
+|           "targets": [
+|             "codex",
+|             "opencode",
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".codex/agents/tester.toml",
+|           "hash": "7805a18e2d1ef7823876be18e28f2c11044191bdbfffa9e0b17869accb310149",
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".codex/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "~/.claude/chime.sh"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "linear"
+|           ],
+|           "value": {
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "github"
+|           ],
+|           "value": {
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "bearer_token_env_var": "GITHUB_TOKEN",
+|             "http_headers": {
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".cursor/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "github"
+|           ],
+|           "value": {
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${env:GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "search"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "search-mcp",
+|               "--api-key",
+|               "${env:SEARCH_API_KEY}"
+|             ],
+|             "env": {
+|               "SEARCH_TOKEN": "${env:SEARCH_TOKEN}",
+|               "LOG_LEVEL": "debug"
+|             }
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".config/opencode/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".config/opencode/agents/tester.md",
+|           "hash": "2428db4babc75b66e746cb5fc93e51b98bbbf8575b7621ac1f84aee899c44b4a",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".config/opencode/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "linear"
+|           ],
+|           "value": {
+|             "type": "remote",
+|             "url": "https://mcp.linear.app/mcp",
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "github"
+|           ],
+|           "value": {
+|             "type": "remote",
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer {env:GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             },
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "files"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": [
+|               "npx",
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ],
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "search"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": [
+|               "npx",
+|               "-y",
+|               "search-mcp",
+|               "--api-key",
+|               "{env:SEARCH_API_KEY}"
+|             ],
+|             "environment": {
+|               "SEARCH_TOKEN": "{env:SEARCH_TOKEN}",
+|               "LOG_LEVEL": "debug"
+|             },
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".pi/agent/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".pi/agent/prompts/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "github"
+|           ],
+|           "value": {
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/AGENTS.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/skills/review/SKILL.md",
+|           "hash": "42b98f16853b98ca7436bdc4fae39095df5f35a5b5212110f59b7aaaf2a8456b",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/agents/tester.md",
+|           "hash": "9959dba98ddff63cae25528a364068f326ad790be97385657bd1a19ef12b556a",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agent/commands/ship.md",
+|           "hash": "2042fc4073494df486f608627fb244c0779aea9813ec4c12a9522f80993026e3",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "github"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://api.githubcopilot.com/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${GITHUB_TOKEN}",
+|               "X-Team": "core"
+|             }
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "search"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "search-mcp",
+|               "--api-key",
+|               "${SEARCH_API_KEY}"
+|             ],
+|             "env": {
+|               "SEARCH_TOKEN": "${SEARCH_TOKEN}",
+|               "LOG_LEVEL": "debug"
+|             }
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/GEMINI.md",
+|           "hash": "3693428c1b0616bf261d1ca3453dc0c86e268b943f393cbee0059010806017b3",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/config/agents/tester.md",
+|           "hash": "9959dba98ddff63cae25528a364068f326ad790be97385657bd1a19ef12b556a",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/config/skills/ship/SKILL.md",
+|           "hash": "0d1013b2b88fc786e801a2992a7060017de3f21e80ec8eae696da72f13abebd2",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".gemini/config/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "my-setup",
+|             "Stop"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "sh ./mochila-hooks/my-setup.sh Stop '~/.claude/chime.sh'"
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".gemini/config/mochila-hooks/my-setup.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".gemini/config/mcp_config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "linear"
+|           ],
+|           "value": {
+|             "serverUrl": "https://mcp.linear.app/mcp"
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".gemini/config/mcp_config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "files"
+|           ],
+|           "value": {
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@modelcontextprotocol/server-filesystem",
+|               "/tmp"
+|             ]
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
+
+$ mochila unapply com.imported/my-setup
+exit 0
+-- stdout
+|   delete ~/.codex/AGENTS.md
+|   delete ~/.agents/skills/review/SKILL.md
+|   delete ~/.codex/agents/tester.toml
+|   delete ~/.cursor/commands/ship.md
+|   delete ~/.config/opencode/AGENTS.md
+|   delete ~/.config/opencode/agents/tester.md
+|   delete ~/.config/opencode/commands/ship.md
+|   delete ~/.pi/agent/AGENTS.md
+|   delete ~/.pi/agent/prompts/ship.md
+|   delete ~/.omp/agent/AGENTS.md
+|   delete ~/.omp/agent/skills/review/SKILL.md
+|   delete ~/.omp/agent/agents/tester.md
+|   delete ~/.omp/agent/commands/ship.md
+|   delete ~/.gemini/GEMINI.md
+|   delete ~/.gemini/config/agents/tester.md
+|   delete ~/.gemini/config/skills/ship/SKILL.md
+|   delete ~/.gemini/config/mochila-hooks/my-setup.sh
+|   unset  ~/Library/Application Support/Claude/claude_desktop_config.json mcpServers.files
+|   remove ~/.codex/hooks.json hooks.Stop
+|   unset  ~/.codex/config.toml mcp_servers.linear
+|   unset  ~/.codex/config.toml mcp_servers.github
+|   unset  ~/.codex/config.toml mcp_servers.files
+|   unset  ~/.cursor/mcp.json mcpServers.linear
+|   unset  ~/.cursor/mcp.json mcpServers.github
+|   unset  ~/.cursor/mcp.json mcpServers.files
+|   unset  ~/.cursor/mcp.json mcpServers.search
+|   unset  ~/.config/opencode/opencode.json mcp.linear
+|   unset  ~/.config/opencode/opencode.json mcp.github
+|   unset  ~/.config/opencode/opencode.json mcp.files
+|   unset  ~/.config/opencode/opencode.json mcp.search
+|   unset  ~/.pi/agent/mcp.json mcpServers.linear
+|   unset  ~/.pi/agent/mcp.json mcpServers.github
+|   unset  ~/.pi/agent/mcp.json mcpServers.files
+|   unset  ~/.omp/agent/mcp.json mcpServers.linear
+|   unset  ~/.omp/agent/mcp.json mcpServers.github
+|   unset  ~/.omp/agent/mcp.json mcpServers.files
+|   unset  ~/.omp/agent/mcp.json mcpServers.search
+|   remove ~/.gemini/config/hooks.json my-setup.Stop
+|   unset  ~/.gemini/config/mcp_config.json mcpServers.linear
+|   unset  ~/.gemini/config/mcp_config.json mcpServers.files
+| com.imported/my-setup: 40 change(s)
+-- stderr
+|   keep   ~/.claude/CLAUDE.md  (you had it before mochila)
+|   keep   ~/.claude/skills/review/SKILL.md  (you had it before mochila)
+|   keep   ~/.claude/agents/tester.md  (you had it before mochila)
+|   keep   ~/.claude/commands/ship.md  (you had it before mochila)
+|   keep   ~/.claude/settings.json hooks.Stop  (you had it before mochila)
+|   keep   ~/.claude.json mcpServers.linear  (you had it before mochila)
+|   keep   ~/.claude.json mcpServers.github  (you had it before mochila)
+|   keep   ~/.claude.json mcpServers.files  (you had it before mochila)
+|   keep   ~/.claude.json mcpServers.search  (you had it before mochila)
+- home/.agents/skills/review/SKILL.md
+- home/.codex/AGENTS.md
+- home/.codex/agents/tester.toml
+- home/.codex/config.toml
+- home/.codex/hooks.json
+- home/.config/opencode/AGENTS.md
+- home/.config/opencode/agents/tester.md
+- home/.config/opencode/commands/ship.md
+- home/.config/opencode/opencode.json
+- home/.cursor/commands/ship.md
+- home/.cursor/mcp.json
+- home/.gemini/GEMINI.md
+- home/.gemini/config/agents/tester.md
+- home/.gemini/config/hooks.json
+- home/.gemini/config/mcp_config.json
+- home/.gemini/config/mochila-hooks/my-setup.sh
+- home/.gemini/config/skills/ship/SKILL.md
+~ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {}
+| }
+- home/.omp/agent/AGENTS.md
+- home/.omp/agent/agents/tester.md
+- home/.omp/agent/commands/ship.md
+- home/.omp/agent/mcp.json
+- home/.omp/agent/skills/review/SKILL.md
+- home/.pi/agent/AGENTS.md
+- home/.pi/agent/mcp.json
+- home/.pi/agent/prompts/ship.md
+- home/Library/Application Support/Claude/claude_desktop_config.json

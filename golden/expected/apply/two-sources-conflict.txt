@@ -23,8 +23,7 @@ $ sh: sed -i.bak 's/^name: dots/name: other/' other/mochila.yaml && rm other/moc
 $ mochila apply dots --target claude
 exit 0
 -- stdout
-|   write  ~/.claude/skills/greet/SKILL.md
-|   write  ~/.claude/skills/greet/scripts/wave.sh
+|   write  ~/.claude/skills/greet/  (2 files)
 |   write  ~/.claude/agents/reviewer.md
 |   write  ~/.claude/commands/ship.md
 |   write  ~/.claude/CLAUDE.md

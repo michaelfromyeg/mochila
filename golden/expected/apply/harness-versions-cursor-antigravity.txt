@@ -3,8 +3,7 @@
 $ mochila apply dots --target cursor,antigravity --only greet --strict
 exit 0
 -- stdout
-|   write  ~/.agents/skills/greet/SKILL.md
-|   write  ~/.agents/skills/greet/scripts/wave.sh
+|   write  ~/.agents/skills/greet/  (2 files)
 | com.me/dots: made 2 change(s)
 + home/.agents/skills/greet/SKILL.md
 | ---

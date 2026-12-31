@@ -24,15 +24,11 @@ $ sh: git -C ../home/code/app worktree add -q ../app.feature -b feature
 $ mochila apply scoped --target claude,codex,opencode
 exit 0
 -- stdout
-|   write  ~/code/app/.claude/skills/review/SKILL.md
-|   write  ~/code/app/.claude/skills/review/.gitignore
-|   write  ~/code/app.feature/.claude/skills/review/SKILL.md
-|   write  ~/code/app.feature/.claude/skills/review/.gitignore
+|   write  ~/code/app/.claude/skills/review/  (2 files)
+|   write  ~/code/app.feature/.claude/skills/review/  (2 files)
 |   write  ~/.claude/commands/ship.md
-|   write  ~/code/app/.agents/skills/review/SKILL.md
-|   write  ~/code/app/.agents/skills/review/.gitignore
-|   write  ~/code/app.feature/.agents/skills/review/SKILL.md
-|   write  ~/code/app.feature/.agents/skills/review/.gitignore
+|   write  ~/code/app/.agents/skills/review/  (2 files)
+|   write  ~/code/app.feature/.agents/skills/review/  (2 files)
 |   write  ~/code/app/.codex/agents/reviewer.toml
 |   write  ~/code/app.feature/.codex/agents/reviewer.toml
 |   write  ~/.config/opencode/commands/ship.md
@@ -286,14 +282,10 @@ $ sh: sed -i.bak '/skill: skills\/review/,/projects:/d' scoped/mochila.yaml && r
 $ mochila apply scoped --target claude,codex,opencode
 exit 0
 -- stdout
-|   delete ~/code/app/.claude/skills/review/SKILL.md
-|   delete ~/code/app/.claude/skills/review/.gitignore
-|   delete ~/code/app.feature/.claude/skills/review/SKILL.md
-|   delete ~/code/app.feature/.claude/skills/review/.gitignore
-|   delete ~/code/app/.agents/skills/review/SKILL.md
-|   delete ~/code/app/.agents/skills/review/.gitignore
-|   delete ~/code/app.feature/.agents/skills/review/SKILL.md
-|   delete ~/code/app.feature/.agents/skills/review/.gitignore
+|   delete ~/code/app/.claude/skills/review/  (2 files)
+|   delete ~/code/app.feature/.claude/skills/review/  (2 files)
+|   delete ~/code/app/.agents/skills/review/  (2 files)
+|   delete ~/code/app.feature/.agents/skills/review/  (2 files)
 | com.me/scoped: made 8 change(s)
 -- stderr
 |   skip   com.me/scoped:reviewer for claude: .claude/agents/reviewer.md is committed in <SB>/home/code/app; mochila won't overwrite it

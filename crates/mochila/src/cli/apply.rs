@@ -4,6 +4,7 @@ use serde_json::{Map, Value, json};
 
 use super::{ApplyArgs, exit, log, parse_harness_versions, parse_list, report_harness};
 use crate::adapters;
+use crate::core::apply::ApplyAction;
 use crate::core::diagnostics::Result;
 use crate::core::harness::HarnessCheck;
 use crate::kit::config::ApplyScope;
@@ -17,26 +18,44 @@ fn default_base(scope: ApplyScope) -> String {
     }
 }
 
-/// `  op  path [key]`, with paths relative to the base (`~/x` at the user scope).
-fn print_apply_actions(actions: &[crate::core::apply::ApplyAction], base: &str, scope: ApplyScope) {
+/// `  op  path [key]`, with paths relative to the base (`~/x` at the user scope). A skill's
+/// files are one line, unless `--verbose` asks for each.
+fn print_apply_actions(actions: &[ApplyAction], base: &str, scope: ApplyScope) {
     let prefix = if scope == ApplyScope::User { "~/" } else { "" };
-    for a in actions {
-        let short = match a.path.strip_prefix(&format!("{base}/")) {
-            Some(rest) => format!("{prefix}{rest}"),
-            None => a.path.clone(),
-        };
+    let short = |a: &ApplyAction| match a.path.strip_prefix(&format!("{base}/")) {
+        Some(rest) => format!("{prefix}{rest}"),
+        None => a.path.clone(),
+    };
+    let same_skill = |a: &ApplyAction, b: &ApplyAction| {
+        let dir = skill_dir(&short(a)).map(String::from);
+        dir.is_some() && dir.as_deref() == skill_dir(&short(b)) && (a.op, a.note) == (b.op, b.note)
+    };
+    for group in actions.chunk_by(|a, b| !log::is_verbose() && same_skill(a, b)) {
+        let a = &group[0];
+        let mut place = short(a);
+        if group.len() > 1 {
+            let dir = skill_dir(&place).unwrap_or(&place);
+            place = format!("{dir}  ({} files)", group.len());
+        }
         let key = a
             .key
             .as_ref()
             .map_or(String::new(), |k| format!(" {}", k.join(".")));
         let note = a.note.map_or(String::new(), |n| format!("  ({n})"));
-        let line = format!("  {:<6} {short}{key}{note}", a.op);
+        let line = format!("  {:<6} {place}{key}{note}", a.op);
         if a.op == "keep" {
             log::warn(&line);
         } else {
             log::info(&line);
         }
     }
+}
+
+/// The skill directory a file is in: `~/.claude/skills/review/` for its `SKILL.md`.
+fn skill_dir(path: &str) -> Option<&str> {
+    let name = path.find("skills/")? + "skills/".len();
+    let end = path[name..].find('/')? + name + 1;
+    Some(&path[..end])
 }
 
 fn harness_check_json(h: &HarnessCheck) -> Value {

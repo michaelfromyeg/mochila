@@ -3,8 +3,7 @@
 $ mochila apply dots --scope project --into repo --target copilot
 exit 0
 -- stdout
-|   write  .agents/skills/greet/SKILL.md
-|   write  .agents/skills/greet/scripts/wave.sh
+|   write  .agents/skills/greet/  (2 files)
 |   write  .github/agents/reviewer.agent.md
 |   write  .github/skills/ship/SKILL.md
 |   write  AGENTS.md
@@ -238,8 +237,7 @@ $ mochila apply dots --scope project --into repo --target claude,copilot
 exit 0
 -- stdout
 |   delete .github/skills/ship/SKILL.md
-|   write  .claude/skills/greet/SKILL.md
-|   write  .claude/skills/greet/scripts/wave.sh
+|   write  .claude/skills/greet/  (2 files)
 |   write  .claude/agents/reviewer.md
 |   write  .claude/commands/ship.md
 |   write  CLAUDE.md
@@ -756,14 +754,12 @@ exit 0
 $ mochila unapply com.me/dots --scope project --into repo
 exit 0
 -- stdout
-|   delete .claude/skills/greet/SKILL.md
-|   delete .claude/skills/greet/scripts/wave.sh
+|   delete .claude/skills/greet/  (2 files)
 |   delete .claude/agents/reviewer.md
 |   delete .claude/commands/ship.md
 |   delete AGENTS.md
 |   delete CLAUDE.md
-|   delete .agents/skills/greet/SKILL.md
-|   delete .agents/skills/greet/scripts/wave.sh
+|   delete .agents/skills/greet/  (2 files)
 |   delete .github/agents/reviewer.agent.md
 |   unset  .mcp.json mcpServers.tldraw
 |   unset  .mcp.json mcpServers.weather

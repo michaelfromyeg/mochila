@@ -48,6 +48,11 @@ fn emit(level: Level, message: &str) {
     }
 }
 
+/// Whether `--verbose` was given.
+pub fn is_verbose() -> bool {
+    config().threshold == Level::Debug
+}
+
 pub fn error(message: &str) {
     emit(Level::Error, message);
 }

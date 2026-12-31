@@ -8,13 +8,11 @@ exit 0
 |   write  ~/.claude/agents/reviewer.md
 |   write  ~/.claude/commands/ship.md
 |   write  ~/.claude/CLAUDE.md
-|   write  ~/.agents/skills/greet/SKILL.md
-|   write  ~/.agents/skills/greet/scripts/wave.sh
+|   write  ~/.agents/skills/greet/  (2 files)
 |   write  ~/.codex/agents/reviewer.toml
 |   write  ~/.codex/AGENTS.md
 |   write  ~/.codex/rules/dots.rules
-|   write  ~/.omp/agent/skills/greet/SKILL.md
-|   write  ~/.omp/agent/skills/greet/scripts/wave.sh
+|   write  ~/.omp/agent/skills/greet/  (2 files)
 |   write  ~/.omp/agent/agents/reviewer.md
 |   write  ~/.omp/agent/commands/ship.md
 |   write  ~/.omp/agent/AGENTS.md
@@ -1050,18 +1048,15 @@ exit 0
 $ mochila unapply com.me/dots
 exit 0
 -- stdout
-|   delete ~/.claude/skills/greet/SKILL.md
-|   delete ~/.claude/skills/greet/scripts/wave.sh
+|   delete ~/.claude/skills/greet/  (2 files)
 |   delete ~/.claude/agents/reviewer.md
 |   delete ~/.claude/commands/ship.md
 |   delete ~/.claude/CLAUDE.md
-|   delete ~/.agents/skills/greet/SKILL.md
-|   delete ~/.agents/skills/greet/scripts/wave.sh
+|   delete ~/.agents/skills/greet/  (2 files)
 |   delete ~/.codex/agents/reviewer.toml
 |   delete ~/.codex/AGENTS.md
 |   delete ~/.codex/rules/dots.rules
-|   delete ~/.omp/agent/skills/greet/SKILL.md
-|   delete ~/.omp/agent/skills/greet/scripts/wave.sh
+|   delete ~/.omp/agent/skills/greet/  (2 files)
 |   delete ~/.omp/agent/agents/reviewer.md
 |   delete ~/.omp/agent/commands/ship.md
 |   delete ~/.omp/agent/AGENTS.md

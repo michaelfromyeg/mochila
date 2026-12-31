@@ -3,8 +3,7 @@
 $ mochila apply dots --target cursor
 exit 0
 -- stdout
-|   write  ~/.agents/skills/greet/SKILL.md
-|   write  ~/.agents/skills/greet/scripts/wave.sh
+|   write  ~/.agents/skills/greet/  (2 files)
 |   write  ~/.cursor/agents/reviewer.md
 |   write  ~/.cursor/commands/ship.md
 |   set    ~/.cursor/mcp.json mcpServers.tldraw
@@ -361,11 +360,9 @@ exit 0
 $ mochila apply dots --target claude,cursor
 exit 0
 -- stdout
-|   delete ~/.agents/skills/greet/SKILL.md
-|   delete ~/.agents/skills/greet/scripts/wave.sh
+|   delete ~/.agents/skills/greet/  (2 files)
 |   delete ~/.cursor/agents/reviewer.md
-|   write  ~/.claude/skills/greet/SKILL.md
-|   write  ~/.claude/skills/greet/scripts/wave.sh
+|   write  ~/.claude/skills/greet/  (2 files)
 |   write  ~/.claude/agents/reviewer.md
 |   write  ~/.claude/commands/ship.md
 |   write  ~/.claude/CLAUDE.md
@@ -1025,8 +1022,7 @@ exit 0
 $ mochila unapply com.me/dots
 exit 0
 -- stdout
-|   delete ~/.claude/skills/greet/SKILL.md
-|   delete ~/.claude/skills/greet/scripts/wave.sh
+|   delete ~/.claude/skills/greet/  (2 files)
 |   delete ~/.claude/agents/reviewer.md
 |   delete ~/.claude/commands/ship.md
 |   delete ~/.claude/CLAUDE.md

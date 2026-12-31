@@ -3,13 +3,11 @@
 $ mochila apply dots --target claude,codex,cursor
 exit 0
 -- stdout
-|   write  ~/.claude/skills/greet/SKILL.md
-|   write  ~/.claude/skills/greet/scripts/wave.sh
+|   write  ~/.claude/skills/greet/  (2 files)
 |   write  ~/.claude/agents/reviewer.md
 |   write  ~/.claude/commands/ship.md
 |   write  ~/.claude/CLAUDE.md
-|   write  ~/.agents/skills/greet/SKILL.md
-|   write  ~/.agents/skills/greet/scripts/wave.sh
+|   write  ~/.agents/skills/greet/  (2 files)
 |   write  ~/.codex/agents/reviewer.toml
 |   write  ~/.codex/AGENTS.md
 |   write  ~/.codex/rules/dots.rules
@@ -990,10 +988,8 @@ $ sh: sed -i.bak -e '/skill: skills\/greet/d' -e '/mcp: mcp\/tldraw/d' -e '/hook
 $ mochila apply dots --target claude,codex,cursor
 exit 0
 -- stdout
-|   delete ~/.claude/skills/greet/SKILL.md
-|   delete ~/.claude/skills/greet/scripts/wave.sh
-|   delete ~/.agents/skills/greet/SKILL.md
-|   delete ~/.agents/skills/greet/scripts/wave.sh
+|   delete ~/.claude/skills/greet/  (2 files)
+|   delete ~/.agents/skills/greet/  (2 files)
 |   unset  ~/.claude.json mcpServers.tldraw
 |   remove ~/.claude/settings.json hooks.SessionStart
 |   remove ~/.claude/settings.json hooks.PreToolUse

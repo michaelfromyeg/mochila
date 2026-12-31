@@ -370,3 +370,141 @@
       { "mcpServers": { "docs": { "type": "http", "url": "https://docs.example/mcp" } } }
   steps:
     - mochila: import repo/.claude --out shared --json
+
+# Each agent's own way to write the same things, with keys that mustn't be copied.
+- name: setups-of-each-harness
+  files:
+    home/.agents/skills/review/SKILL.md: "---\nname: review\ndescription: Reviews a diff for bugs.\n---\nRead the diff.\n"
+    home/.codex/AGENTS.md: "Use plain words.\n"
+    home/.codex/agents/tester.toml: |
+      name = "tester"
+      description = "Runs the tests and reports failures."
+      model = "gpt-6-codex"
+      sandbox_mode = "read-only"
+      developer_instructions = """
+      Run the tests.
+      """
+    home/.codex/config.toml: |
+      # Mine.
+      model = "gpt-6-codex"
+
+      [mcp_servers.search]
+      command = "npx"
+      args = ["-y", "search-mcp", "--api-key", "not-a-real-key"]
+      env_vars = ["SEARCH_REGION"]
+      startup_timeout_sec = 20
+
+      [mcp_servers.search.env]
+      SEARCH_TOKEN = "not-a-real-token"
+
+      [mcp_servers.tracker]
+      url = "https://tracker.example/mcp"
+      bearer_token_env_var = "TRACKER_TOKEN"
+
+      [mcp_servers.old]
+      command = "old-mcp"
+      enabled = false
+
+      [[hooks.Stop]]
+      hooks = [{ type = "command", command = "chime" }]
+    home/.cursor/agents/tester.md: "---\nname: tester\ndescription: Runs the tests and reports failures.\nmodel: composer-3\nreadonly: true\n---\nRun the tests.\n"
+    home/.cursor/commands/ship.md: "Open a pull request.\n"
+    home/.cursor/hooks.json: |
+      { "version": 1, "hooks": {
+        "preToolUse": [{ "command": "guard", "matcher": "Shell" }],
+        "beforeShellExecution": [{ "command": "guard" }]
+      } }
+    home/.cursor/mcp.json: |
+      { "mcpServers": {
+        "tracker": { "url": "https://tracker.example/mcp", "headers": { "Authorization": "Bearer ${env:TRACKER_TOKEN}" } },
+        "here": { "command": "srv", "args": ["${workspaceFolder}"] }
+      } }
+    home/.config/opencode/opencode.json: |
+      {
+        // Comments are fine here.
+        "agent": { "planner": { "description": "Plans a change before it is made.", "mode": "subagent", "prompt": "Plan first.", "tools": { "write": false } } },
+        "command": { "ship": { "description": "Opens a pull request.", "model": "x/y", "template": "Open a pull request." } },
+        "mcp": {
+          "search": { "type": "local", "command": ["npx", "-y", "search-mcp"], "environment": { "SEARCH_TOKEN": "{env:SEARCH_TOKEN}" }, "enabled": true },
+          "tracker": { "type": "remote", "url": "https://tracker.example/mcp?token=not-a-real-token" },
+        },
+      }
+    home/.pi/agent/AGENTS.md: "Use plain words.\n"
+    home/.pi/agent/prompts/ship.md: "Open a pull request.\n"
+    home/.pi/agent/extensions/x.ts: ""
+    home/.pi/agent/mcp.json: '{ "mcpServers": { "search": { "command": "search-mcp", "env": { "SEARCH_TOKEN": "not-a-real-token" } } } }'
+    home/.omp/agent/agents/tester.md: "---\nname: tester\ndescription: Runs the tests and reports failures.\ntools: [read, bash]\n---\nRun the tests.\n"
+    home/.gemini/GEMINI.md: "Use plain words.\n"
+    home/.gemini/config/hooks.json: '{ "mine": { "PreToolUse": [{ "matcher": "run_command", "hooks": [{ "type": "command", "command": "./guard.sh" }] }] } }'
+    home/.gemini/config/mcp_config.json: '{ "mcpServers": { "tracker": { "serverUrl": "https://tracker.example/mcp", "headers": { "X-Api-Key": "not-a-real-key" } } } }'
+    home/.copilot/copilot-instructions.md: "Use plain words.\n"
+    home/.copilot/agents/tester.agent.md: "---\nname: tester\ndescription: Runs the tests and reports failures.\n---\nRun the tests.\n"
+    home/.copilot/hooks/mine.json: '{ "version": 1, "hooks": { "preToolUse": [{ "type": "command", "bash": "guard", "matcher": "bash" }] } }'
+    home/.copilot/mcp-config.json: '{ "mcpServers": { "search": { "type": "local", "command": "search-mcp", "args": [], "env": { "SEARCH_TOKEN": "$SEARCH_TOKEN" }, "tools": ["*"] } } }'
+    home/Library/Application Support/Claude/claude_desktop_config.json: '{ "mcpServers": { "files": { "command": "npx", "args": ["-y", "files-mcp", "/tmp"] } } }'
+  steps:
+    - mochila: import ../home/.codex --out codex
+    - mochila: import ../home/.cursor --out cursor
+    - mochila: import ../home/.config/opencode --out opencode
+    - mochila: import ../home/.pi --out pi
+    - mochila: import ../home/.omp --out omp
+    - mochila: import ../home/.gemini --out antigravity
+    - mochila: import ../home/.copilot --out copilot
+    - mochila: import ../home --from claude-desktop --out desktop
+
+- name: project-setups
+  files:
+    work/repo/AGENTS.md: "Use tabs.\n"
+    work/repo/CLAUDE.md: "@AGENTS.md\n\nAsk before deleting.\n"
+    work/repo/.claude/skills/lint/SKILL.md: "---\nname: lint\ndescription: Runs the linter and fixes what it finds.\n---\nRun the linter.\n"
+    work/repo/.cursor/rules/style.mdc: "---\nalwaysApply: true\n---\n\nKeep functions short.\n"
+    work/repo/.cursor/rules/sql.mdc: "---\nglobs: '*.sql'\n---\nUppercase keywords.\n"
+    work/repo/opencode.jsonc: |
+      { "mcp": { "docs": { "type": "remote", "url": "https://docs.example/mcp" } } }
+    work/repo/.github/copilot-instructions.md: "Write tests.\n"
+    work/repo/.mcp.json: '{ "mcpServers": { "docs": { "type": "http", "url": "https://docs.example/mcp" } } }'
+  steps:
+    - mochila: import repo/.claude --out from-claude
+    - mochila: import repo/.cursor --out from-cursor
+    - mochila: import repo/.opencode --out from-opencode
+    - mochila: import repo/.github --out from-copilot
+    - mochila: import repo
+    - mochila: import repo/.pi --out from-pi
+    - mochila: import repo/.nothing --from pi
+
+# What apply writes for a harness, import reads back.
+- name: setup-round-trip
+  files:
+    work/src/mochila.yaml: |
+      name: probe
+      version: 0.1.0
+      owner: { name: me, namespace: com.probe }
+      components:
+        - instructions: AGENTS.md
+        - skill: skills/review
+        - agent: agents/tester.md
+        - command: commands/ship.md
+        - hook: hooks/hooks.json
+        - mcp: mcp/tracker
+    work/src/AGENTS.md: "Use plain words.\n"
+    work/src/skills/review/SKILL.md: "---\nname: review\ndescription: Reviews a diff for bugs.\n---\nRead the diff.\n"
+    work/src/agents/tester.md: "---\nname: tester\ndescription: Runs the tests and reports failures.\n---\nRun the tests.\n"
+    work/src/commands/ship.md: "---\ndescription: Opens a pull request.\n---\nOpen a pull request for $ARGUMENTS.\n"
+    work/src/hooks/hooks.json: |
+      { "hooks": { "PreToolUse": [{ "matcher": "Bash|Edit", "hooks": [{ "type": "command", "command": "guard --note 'a b'" }] }], "Stop": [{ "hooks": [{ "type": "command", "command": "chime" }] }] } }
+    work/src/mcp/tracker/server.json: |
+      { "name": "com.probe/tracker", "description": "Tracks issues.", "version": "0.1.0", "remotes": [{ "type": "streamable-http", "url": "https://tracker.example/mcp", "headers": [{ "name": "Authorization", "value": "Bearer ${TRACKER_TOKEN}" }] }] }
+  env: { TRACKER_TOKEN: x, MOCHILA_PLATFORM: darwin }
+  steps:
+    - mochila: apply src --scope project --into codex --target codex
+    - mochila: import codex/.codex --out from-codex
+    - mochila: apply src --scope project --into cursor --target cursor
+    - mochila: import cursor/.cursor --out from-cursor
+    - mochila: apply src --scope project --into opencode --target opencode
+    - mochila: import opencode/.opencode --out from-opencode
+    - mochila: apply src --scope project --into omp --target omp
+    - mochila: import omp/.omp --out from-omp
+    - mochila: apply src --scope project --into antigravity --target antigravity
+    - mochila: import antigravity/.agents --out from-antigravity
+    - mochila: apply src --scope project --into copilot --target copilot
+    - mochila: import copilot/.github --out from-copilot

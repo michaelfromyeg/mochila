@@ -18,7 +18,7 @@ Commands:
   apply        Write a plugin into every harness's own config (skills, agents, instructions, MCP servers, hooks), for the user or a project, removing what an earlier apply placed that it no longer declares
   unapply      Remove everything `mochila apply` placed for a plugin (by id, e.g. com.me/dots)
   update       Re-resolve refs, recompile, and re-place only artifacts whose hash changed
-  import       Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
+  import       Start from what you have: an agent's setup, or its plugin or marketplace
   mcp          Sign in to remote MCP servers once, for every harness
   marketplace  Drive each harness's native marketplace CLI (register/install everywhere)
   eval         Run a component's evals against the real harnesses (reports UNTESTED honestly)
@@ -144,18 +144,18 @@ Arguments:
 
 ## `mochila import`
 
-Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
+Start from what you have: an agent's setup, or its plugin or marketplace
 
 ```
-Start from what you have: your Claude Code setup, or a harness's plugin or marketplace
+Start from what you have: an agent's setup, or its plugin or marketplace
 
 Usage: mochila import [OPTIONS] [DIR]
 
 Arguments:
-  [DIR]  Your own config (`~/.claude`, or a project's `.claude`), or a dir with an existing native plugin or marketplace [default: .]
+  [DIR]  An agent's config, yours (`~/.claude`, `~/.codex`, `~/.cursor`) or a project's (`.claude`), or a dir with a native plugin or marketplace [default: .]
 
 Options:
-      --from <FROM>            Source harness format [default: claude]
+      --from <FROM>            Whose format it is [default: whose config DIR is, else claude]
       --out <OUT>              Output directory [default: imported]
       --namespace <NAMESPACE>  Reverse-DNS namespace to assign (default com.imported)
   -h, --help                   Print help

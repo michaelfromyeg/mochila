@@ -6,8 +6,8 @@ use serde_json::{Map, Value, json};
 
 use super::hooks::{plugin_paths_in, ship_plugin_path};
 use super::{
-    ImportResult, NeededKey, copy_tree, dir_name, files_with_ext, read_file, read_json,
-    subdirs_with,
+    ImportResult, ImportedSetup, NeededKey, copy_tree, dir_name, files_with_ext, read_file,
+    read_json, subdirs_with,
 };
 use crate::core::diagnostics::Result;
 use crate::kit::{Artifact, ArtifactKind};
@@ -252,19 +252,13 @@ impl Components {
     }
 
     /// The imported setup: `into_plugin`'s, with the keys it needs.
-    pub fn into_setup(self, name: &str, owner: Value, keys: Vec<NeededKey>) -> ImportResult {
-        match self.into_plugin(name, "0.1.0".into(), owner, None) {
-            ImportResult::Plugin {
-                plugin,
-                files,
-                warnings,
-            } => ImportResult::Setup {
-                plugin,
-                files,
-                warnings,
-                keys,
-            },
-            other => other,
+    pub fn into_setup(self, name: &str, owner: Value, keys: Vec<NeededKey>) -> ImportedSetup {
+        let (plugin, files, warnings) = self.into_parts(name, "0.1.0".into(), owner, None);
+        ImportedSetup {
+            plugin,
+            files,
+            warnings,
+            keys,
         }
     }
 
@@ -293,6 +287,21 @@ impl Components {
         owner: Value,
         description: Option<String>,
     ) -> ImportResult {
+        let (plugin, files, warnings) = self.into_parts(name, version, owner, description);
+        ImportResult::Plugin {
+            plugin,
+            files,
+            warnings,
+        }
+    }
+
+    fn into_parts(
+        self,
+        name: &str,
+        version: String,
+        owner: Value,
+        description: Option<String>,
+    ) -> (Value, Vec<Artifact>, Vec<String>) {
         let mut plugin = Map::new();
         plugin.insert("name".into(), name.into());
         plugin.insert("version".into(), version.into());
@@ -304,11 +313,7 @@ impl Components {
         if !self.native.is_empty() {
             plugin.insert("native".into(), Value::Object(self.native));
         }
-        ImportResult::Plugin {
-            plugin: Value::Object(plugin),
-            files: self.files,
-            warnings: self.warnings,
-        }
+        (Value::Object(plugin), self.files, self.warnings)
     }
 }
 

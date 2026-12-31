@@ -4,17 +4,57 @@ use serde_json::{Value, json};
 
 use super::{exit, log};
 use crate::adapters;
-use crate::core::diagnostics::Result;
-use crate::core::import::ImportKind;
+use crate::core::diagnostics::{Error, Result};
+use crate::core::fsx::exists;
+use crate::core::import::{ImportKind, import_native_plugin, import_setup};
+use crate::path;
 
-pub(super) fn import(dir: &str, from: &str, out: &str, namespace: Option<&str>) -> Result<()> {
+pub(super) fn import(
+    dir: &str,
+    from: Option<&str>,
+    out: &str,
+    namespace: Option<&str>,
+) -> Result<()> {
     let registry = adapters::registry();
-    let Some(adapter) = registry.get(from) else {
+    let configs = adapters::config_adapters();
+    let from = from.unwrap_or_else(|| {
+        // A config dir's own name says whose it is; a home directory holds several.
+        let named = configs.iter().find(|a| {
+            let at = a.setup().open(dir);
+            at.is_some_and(|at| path::resolve1(dir) != at.root)
+        });
+        named.map_or("claude", |a| a.target())
+    });
+    let config = configs.iter().find(|a| a.target() == from);
+    let adapter = registry.get(from);
+    if config.is_none() && adapter.is_none() {
         log::error(&format!("unknown source harness \"{from}\""));
         exit(1);
-    };
+    }
     let namespace = namespace.filter(|n| !n.is_empty());
-    let res = crate::core::import::import_native_plugin(dir, adapter, out, namespace)?;
+    let setup = config.and_then(|a| Some((a, a.setup().open(dir)?)));
+    let res = match (setup, adapter) {
+        (Some((config, at)), _) => import_setup(&at, config.as_ref(), out, namespace)?,
+        (None, Some(adapter)) => {
+            import_native_plugin(dir, adapter, out, namespace).map_err(|e| {
+                let project = config.and_then(|a| a.setup().project);
+                match project
+                    .map(|sub| path::join2(dir, sub))
+                    .filter(|d| exists(d))
+                {
+                    Some(setup) => Error::msg(format!("{e}; for the setup there, pass {setup}")),
+                    None => e,
+                }
+            })?
+        }
+        (None, None) => {
+            let places = config.map(|a| a.setup().user[0]).unwrap_or_default();
+            log::error(&format!(
+                "{dir} isn't {from}'s config; pass ~/{places}, or ~ for your own"
+            ));
+            exit(1);
+        }
+    };
     let is_plugin = res.kind != ImportKind::Marketplace;
     let is_setup = res.kind == ImportKind::Setup;
     let mut data = json!({

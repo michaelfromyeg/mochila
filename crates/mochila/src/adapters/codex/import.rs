@@ -86,22 +86,28 @@ fn read_mcp_json(file: &str) -> Vec<(String, Value)> {
 /// agent: Markdown with the name and description as frontmatter and the instructions
 /// as its body.
 fn agent_markdown(file: &str, toml_text: &str) -> Result<String> {
-    let agent: toml::Table = toml::from_str(toml_text)
-        .map_err(|e| Error::msg(format!("{file}: invalid TOML: {}", e.message())))?;
-    let text = |key| agent.get(key).and_then(toml::Value::as_str);
+    let (fields, body) = agent_parts(file, toml_text)?;
     let mut data = Map::new();
     let stem = path::basename(file).trim_end_matches(".toml").to_string();
+    let text = |key| fields.get(key).and_then(Value::as_str);
     data.insert("name".into(), text("name").unwrap_or(&stem).into());
     if let Some(description) = text("description") {
         data.insert("description".into(), description.into());
     }
-    let body = text("developer_instructions")
-        .map(js::trim)
-        .unwrap_or_default();
-    Ok(frontmatter::render(
-        &Value::Object(data),
-        &format!("{body}\n"),
-    ))
+    Ok(frontmatter::render(&Value::Object(data), &body))
+}
+
+/// A Codex subagent TOML's fields, and its instructions apart from them.
+pub(super) fn agent_parts(file: &str, toml_text: &str) -> Result<(Map<String, Value>, String)> {
+    let agent: toml::Table = toml::from_str(toml_text)
+        .map_err(|e| Error::msg(format!("{file}: invalid TOML: {}", e.message())))?;
+    let Ok(Value::Object(mut fields)) = serde_json::to_value(agent) else {
+        return Err(Error::msg(format!("{file}: not a table of settings")));
+    };
+    let instructions = fields.shift_remove("developer_instructions");
+    let body = instructions.as_ref().and_then(Value::as_str);
+    let body = body.map(js::trim).unwrap_or_default();
+    Ok((fields, format!("{body}\n")))
 }
 
 /// A Codex plugin's hooks: hooks/hooks.json, or what the manifest declares under

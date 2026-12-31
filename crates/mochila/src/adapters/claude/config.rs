@@ -16,6 +16,7 @@ use crate::kit::config::{
     read_mcp_server, read_settings, rules, skip,
 };
 use crate::kit::env_refs::{self, EnvSyntax, braces};
+use crate::kit::import::SetupSource;
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
 
@@ -95,6 +96,10 @@ impl ConfigAdapter for ClaudeConfig {
 
     fn harness(&self) -> Option<&HarnessCompat> {
         Some(&COMPAT)
+    }
+
+    fn setup(&self) -> SetupSource {
+        super::setup::SETUP
     }
 
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>> {
@@ -302,6 +307,10 @@ impl ConfigAdapter for ClaudeDesktopConfig {
 
     fn name(&self) -> &'static str {
         "Claude Desktop"
+    }
+
+    fn setup(&self) -> SetupSource {
+        super::setup::DESKTOP_SETUP
     }
 
     fn place(&self, component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult>> {

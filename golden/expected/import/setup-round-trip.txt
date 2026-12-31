@@ -1,0 +1,1422 @@
+# import/setup-round-trip
+
+$ mochila apply src --scope project --into codex --target codex
+exit 0
+-- stdout
+|   write  AGENTS.md
+|   write  .agents/skills/review/SKILL.md
+|   write  .codex/agents/tester.toml
+|   add    .codex/hooks.json hooks.PreToolUse
+|   add    .codex/hooks.json hooks.Stop
+|   set    .codex/config.toml mcp_servers.tracker
+| com.probe/probe: made 6 change(s)
+-- stderr
+|   skip   com.probe/probe:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
++ work/codex/.agents/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/codex/.codex/agents/tester.toml
+| name = "tester"
+| description = "Runs the tests and reports failures."
+| developer_instructions = """
+| Run the tests.
+| """
++ work/codex/.codex/config.toml
+| [mcp_servers.tracker]
+| url = "https://tracker.example/mcp"
+| bearer_token_env_var = "TRACKER_TOKEN"
++ work/codex/.codex/hooks.json
+| {
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash|Edit",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "guard --note 'a b'"
+|           }
+|         ]
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/codex/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.probe/probe": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": "AGENTS.md",
+|           "hash": "aac69e8e34486d0c1e5dc6c5bd0ad96e5f7f994d0212ac1b194fbe3e6b83d5dc",
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/review/SKILL.md",
+|           "hash": "ce9b7d887b4298f73363d581865ac0b7773a7843316d56c0014ba86530d0410a",
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".codex/agents/tester.toml",
+|           "hash": "6b22226815eb3dcae56ede14b6349bc7a55f676068ee91c682a7815158716e7d",
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".codex/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "PreToolUse"
+|           ],
+|           "value": {
+|             "matcher": "Bash|Edit",
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "guard --note 'a b'"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".codex/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "chime"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "tracker"
+|           ],
+|           "value": {
+|             "url": "https://tracker.example/mcp",
+|             "bearer_token_env_var": "TRACKER_TOKEN"
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ work/codex/AGENTS.md
+| Use plain words.
+
+$ mochila import codex/.codex --out from-codex
+exit 0
+-- stdout
+| Imported setup "from-codex" -> from-codex/mochila.yaml
+|   5 component file(s)
+|   next: mochila apply from-codex --dry-run
++ work/from-codex/AGENTS.md
+| Use plain words.
++ work/from-codex/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/from-codex/hooks/hooks.json
+| {
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash|Edit",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "guard --note 'a b'"
+|           }
+|         ]
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/from-codex/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${TRACKER_TOKEN}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-codex/mochila.yaml
+| name: from-codex
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|   - hook: hooks/hooks.json
+|   - mcp: mcp/tracker
++ work/from-codex/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila apply src --scope project --into cursor --target cursor
+exit 0
+-- stdout
+|   write  AGENTS.md
+|   write  .agents/skills/review/SKILL.md
+|   write  .cursor/agents/tester.md
+|   write  .cursor/commands/ship.md
+|   set    .cursor/hooks.json version
+|   add    .cursor/hooks.json hooks.preToolUse
+|   add    .cursor/hooks.json hooks.stop
+|   set    .cursor/mcp.json mcpServers.tracker
+| com.probe/probe: made 8 change(s)
++ work/cursor/.agents/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/cursor/.cursor/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/cursor/.cursor/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/cursor/.cursor/hooks.json
+| {
+|   "version": 1,
+|   "hooks": {
+|     "preToolUse": [
+|       {
+|         "command": "guard --note 'a b'",
+|         "matcher": "Shell|Write"
+|       }
+|     ],
+|     "stop": [
+|       {
+|         "command": "chime"
+|       }
+|     ]
+|   }
+| }
++ work/cursor/.cursor/mcp.json
+| {
+|   "mcpServers": {
+|     "tracker": {
+|       "url": "https://tracker.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${env:TRACKER_TOKEN}"
+|       }
+|     }
+|   }
+| }
++ work/cursor/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.probe/probe": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": "AGENTS.md",
+|           "hash": "aac69e8e34486d0c1e5dc6c5bd0ad96e5f7f994d0212ac1b194fbe3e6b83d5dc",
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/review/SKILL.md",
+|           "hash": "ce9b7d887b4298f73363d581865ac0b7773a7843316d56c0014ba86530d0410a",
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".cursor/agents/tester.md",
+|           "hash": "f2a732922005c7935d19c14f61642725c0db54b62f997d80693c018dcc4bb25c",
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".cursor/commands/ship.md",
+|           "hash": "d2b54fa515ba2513903b185a073d600d0a766f17e0999e6ec1ceec8b8bcefd06",
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".cursor/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "preToolUse"
+|           ],
+|           "value": {
+|             "command": "guard --note 'a b'",
+|             "matcher": "Shell|Write"
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".cursor/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "stop"
+|           ],
+|           "value": {
+|             "command": "chime"
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "tracker"
+|           ],
+|           "value": {
+|             "url": "https://tracker.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${env:TRACKER_TOKEN}"
+|             }
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ work/cursor/AGENTS.md
+| Use plain words.
+
+$ mochila import cursor/.cursor --out from-cursor
+exit 0
+-- stdout
+| Imported setup "from-cursor" -> from-cursor/mochila.yaml
+|   6 component file(s)
+|   next: mochila apply from-cursor --dry-run
+-- stderr
+| ! hook scripts written for Cursor read Cursor's JSON on stdin; check them before other harnesses run them
++ work/from-cursor/AGENTS.md
+| Use plain words.
++ work/from-cursor/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/from-cursor/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/from-cursor/hooks/hooks.json
+| {
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash|Edit|Write",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "guard --note 'a b'"
+|           }
+|         ]
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/from-cursor/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${TRACKER_TOKEN}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-cursor/mochila.yaml
+| name: from-cursor
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|   - command: commands/ship.md
+|   - hook: hooks/hooks.json
+|   - mcp: mcp/tracker
++ work/from-cursor/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila apply src --scope project --into opencode --target opencode
+exit 0
+-- stdout
+|   write  AGENTS.md
+|   write  .agents/skills/review/SKILL.md
+|   write  .opencode/agents/tester.md
+|   write  .opencode/commands/ship.md
+|   set    opencode.json mcp.tracker
+| com.probe/probe: made 5 change(s)
+-- stderr
+|   skip   com.probe/probe:hooks for opencode: OpenCode has no command hooks (its plugins are JavaScript modules)
++ work/opencode/.agents/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/opencode/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.probe/probe": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": "AGENTS.md",
+|           "hash": "aac69e8e34486d0c1e5dc6c5bd0ad96e5f7f994d0212ac1b194fbe3e6b83d5dc",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/review/SKILL.md",
+|           "hash": "ce9b7d887b4298f73363d581865ac0b7773a7843316d56c0014ba86530d0410a",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".opencode/agents/tester.md",
+|           "hash": "1e525014cc49ce5db1feda01cce7b28458ce4e997663938d2f7af381d7010faa",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".opencode/commands/ship.md",
+|           "hash": "d2b54fa515ba2513903b185a073d600d0a766f17e0999e6ec1ceec8b8bcefd06",
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": "opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "tracker"
+|           ],
+|           "value": {
+|             "type": "remote",
+|             "url": "https://tracker.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer {env:TRACKER_TOKEN}"
+|             },
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ work/opencode/.opencode/agents/tester.md
+| ---
+| description: Runs the tests and reports failures.
+| mode: subagent
+| ---
+| Run the tests.
++ work/opencode/.opencode/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/opencode/AGENTS.md
+| Use plain words.
++ work/opencode/opencode.json
+| {
+|   "mcp": {
+|     "tracker": {
+|       "type": "remote",
+|       "url": "https://tracker.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer {env:TRACKER_TOKEN}"
+|       },
+|       "enabled": true
+|     }
+|   }
+| }
+
+$ mochila import opencode/.opencode --out from-opencode
+exit 0
+-- stdout
+| Imported setup "from-opencode" -> from-opencode/mochila.yaml
+|   5 component file(s)
+|   next: mochila apply from-opencode --dry-run
++ work/from-opencode/AGENTS.md
+| Use plain words.
++ work/from-opencode/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/from-opencode/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/from-opencode/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${TRACKER_TOKEN}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-opencode/mochila.yaml
+| name: from-opencode
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|   - command: commands/ship.md
+|   - mcp: mcp/tracker
++ work/from-opencode/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila apply src --scope project --into omp --target omp
+exit 0
+-- stdout
+|   write  AGENTS.md
+|   write  .omp/skills/review/SKILL.md
+|   write  .omp/agents/tester.md
+|   write  .omp/commands/ship.md
+|   set    .omp/mcp.json mcpServers.tracker
+| com.probe/probe: made 5 change(s)
++ work/omp/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.probe/probe": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": "AGENTS.md",
+|           "hash": "aac69e8e34486d0c1e5dc6c5bd0ad96e5f7f994d0212ac1b194fbe3e6b83d5dc",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/skills/review/SKILL.md",
+|           "hash": "ce9b7d887b4298f73363d581865ac0b7773a7843316d56c0014ba86530d0410a",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/agents/tester.md",
+|           "hash": "f2a732922005c7935d19c14f61642725c0db54b62f997d80693c018dcc4bb25c",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".omp/commands/ship.md",
+|           "hash": "d2b54fa515ba2513903b185a073d600d0a766f17e0999e6ec1ceec8b8bcefd06",
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "tracker"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://tracker.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${TRACKER_TOKEN}"
+|             }
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ work/omp/.omp/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/omp/.omp/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/omp/.omp/mcp.json
+| {
+|   "mcpServers": {
+|     "tracker": {
+|       "type": "http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${TRACKER_TOKEN}"
+|       }
+|     }
+|   }
+| }
++ work/omp/.omp/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/omp/AGENTS.md
+| Use plain words.
+
+$ mochila import omp/.omp --out from-omp
+exit 0
+-- stdout
+| Imported setup "from-omp" -> from-omp/mochila.yaml
+|   5 component file(s)
+|   next: mochila apply from-omp --dry-run
++ work/from-omp/AGENTS.md
+| Use plain words.
++ work/from-omp/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/from-omp/commands/ship.md
+| ---
+| description: Opens a pull request.
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/from-omp/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${TRACKER_TOKEN}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-omp/mochila.yaml
+| name: from-omp
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - agent: agents/tester.md
+|   - command: commands/ship.md
+|   - mcp: mcp/tracker
++ work/from-omp/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
+
+$ mochila apply src --scope project --into antigravity --target antigravity
+exit 0
+-- stdout
+|   write  AGENTS.md
+|   write  .agents/skills/review/SKILL.md
+|   write  .agents/agents/tester.md
+|   write  .agents/skills/ship/SKILL.md
+|   write  .agents/mochila-hooks/probe.sh
+|   add    .agents/hooks.json probe.PreToolUse
+|   add    .agents/hooks.json probe.Stop
+| com.probe/probe: made 7 change(s)
+-- stderr
+|   skip   com.probe/probe:tracker for antigravity: it reads TRACKER_TOKEN from the environment, which this harness's MCP config can't do
++ work/antigravity/.agents/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/antigravity/.agents/hooks.json
+| {
+|   "probe": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "run_command|edit_file|replace_file_content|multi_replace_file_content",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "sh ./mochila-hooks/probe.sh PreToolUse 'guard --note '\\''a b'\\'''"
+|           }
+|         ]
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "type": "command",
+|         "command": "sh ./mochila-hooks/probe.sh Stop 'chime'"
+|       }
+|     ]
+|   }
+| }
++ work/antigravity/.agents/mochila-hooks/probe.sh
+| #!/bin/sh
+| # Written by mochila. Runs a hook made for Claude Code in Antigravity, whose hooks get other
+| # JSON on stdin and answer in other JSON on stdout:
+| #   sh claude-hook.sh <event> <command>
+| # Not translated: PostToolUse output, a rewritten tool input (updatedInput), and the
+| # arguments of tools not listed in claude_tool_call.
+| event=$1
+| command=$2
+| input=$(cat)
+|
+| # The raw JSON of a key of the object on stdin; nothing if it has no such key. It goes
+| # from quote to quote, as a file being written can be far too long to read by character.
+| json_get() {
+|   LC_ALL=C awk -v key="$1" '
+|     { text = text separator $0; separator = "\n" }
+|     END {
+|       count = split(text, parts, "\"")
+|       position = 1
+|       for (p = 1; p <= count; p++) {
+|         part = parts[p]
+|         size = length(part)
+|         if (quoted) {
+|           # A quote after an odd number of backslashes is part of the string.
+|           for (slashes = 0; substr(part, size - slashes, 1) == "\\"; slashes++) if (slashes == size) break
+|           if (depth == 1) string = string part
+|           quoted = slashes % 2
+|         } else {
+|           for (i = 1; i <= size; i++) {
+|             c = substr(part, i, 1)
+|             if (c == ":" && depth == 1 && !value && string == key) {
+|               value = position + i
+|             } else if (c == "{" || c == "[") {
+|               depth++
+|             } else if (c == "}" || c == "]" || c == ",") {
+|               if (depth == 1 && value) {
+|                 result = substr(text, value, position + i - 1 - value)
+|                 sub(/^[ \t\n]+/, "", result)
+|                 sub(/[ \t\n]+$/, "", result)
+|                 printf "%s", result
+|                 exit
+|               }
+|               if (c != ",") depth--
+|             }
+|           }
+|           quoted = 1
+|           string = ""
+|         }
+|         position += size + 1
+|       }
+|     }'
+| }
+|
+| # A JSON string on stdin as plain text, for names and paths. Of the unicode escapes it
+| # knows the three Antigravity writes, for & < >.
+| json_text() {
+|   sed -e 's/^"//' -e 's/"$//' -e 's/\\\u0026/\&/g' -e 's/\\\u003c/</g' -e 's/\\\u003e/>/g' \
+|     -e 's/\\\(["/\\]\)/\1/g'
+| }
+|
+| # The text on stdin as a JSON string.
+| json_string() {
+|   printf '"'
+|   tr '\t' ' ' | tr -d '\001-\010\013-\037' | LC_ALL=C sed 's/["\\]/\\&/g' |
+|     LC_ALL=C awk '{ printf "%s%s", separator, $0; separator = "\\n" }'
+|   printf '"'
+| }
+|
+| # The tool call as Claude Code's tool_name and tool_input. A quote inside a JSON string is
+| # escaped, so "Path": can only be a key.
+| claude_tool_call() {
+|   call=$(printf '%s' "$input" | json_get toolCall)
+|   tool=$(printf '%s' "$call" | json_get name | json_text)
+|   arguments=$(printf '%s' "$call" | json_get args)
+|   rename=
+|   case $tool in
+|     run_command)
+|       tool=Bash
+|       rename='s/"CommandLine" *:/"command":/'
+|       ;;
+|     read_file)
+|       tool=Read
+|       rename='s/"Path" *:/"file_path":/'
+|       ;;
+|     write_file)
+|       tool=Write
+|       rename='s/"Path" *:/"file_path":/; s/"Content" *:/"content":/'
+|       ;;
+|     edit_file)
+|       tool=Edit
+|       rename='s/"Path" *:/"file_path":/; s/"Target" *:/"old_string":/; s/"Replacement" *:/"new_string":/'
+|       ;;
+|   esac
+|   [ -n "$arguments" ] || arguments='{}'
+|   arguments=$(printf '%s' "$arguments" | sed "$rename")
+|   printf '"tool_name":"%s","tool_input":%s,' "$tool" "$arguments"
+| }
+|
+| # Antigravity's input with Claude Code's fields added.
+| claude_input() {
+|   case $input in
+|     \{*) ;;
+|     *)
+|       printf '%s' "$input"
+|       return
+|       ;;
+|   esac
+|   session=$(printf '%s' "$input" | json_get conversationId)
+|   transcript=$(printf '%s' "$input" | json_get transcriptPath)
+|   printf '{"hook_event_name":"%s","session_id":%s,"transcript_path":%s,' \
+|     "$event" "${session:-null}" "${transcript:-null}"
+|   case $event in
+|     PreToolUse | PostToolUse) claude_tool_call ;;
+|     Stop)
+|       active=$(printf '%s' "$input" | json_get continuationActive)
+|       printf '"stop_hook_active":%s,' "${active:-false}"
+|       ;;
+|   esac
+|   printf '%s' "${input#?}"
+| }
+|
+| CLAUDE_PROJECT_DIR=$(printf '%s' "$input" | json_get cwd | json_text)
+| export CLAUDE_PROJECT_DIR
+|
+| errors=$(mktemp) || exit 1
+| trap 'rm -f "$errors"' EXIT
+| output=$(claude_input | sh -c "$command" 2> "$errors")
+| code=$?
+| cat "$errors" >&2
+|
+| answer() { printf '%s' "$output" | json_get "$1"; }
+| specific() { answer hookSpecificOutput | json_get "$1"; }
+|
+| # In Claude Code, exit code 2 blocks, with stderr as the reason.
+| if [ "$code" -eq 2 ]; then
+|   decision='"block"'
+|   reason=$(json_string < "$errors")
+| elif [ "$code" -ne 0 ]; then
+|   exit "$code"
+| else
+|   decision=$(specific permissionDecision)
+|   reason=$(specific permissionDecisionReason)
+|   [ -n "$decision" ] || decision=$(answer decision)
+|   [ -n "$reason" ] || reason=$(answer reason)
+| fi
+| case $reason in '' | '""') reason='"Blocked by a hook."' ;; esac
+|
+| case $event in
+|   PreToolUse)
+|     case $decision in
+|       '"block"' | '"deny"') printf '{"decision":"deny","reason":%s}\n' "$reason" ;;
+|       '"ask"') printf '{"decision":"ask","reason":%s}\n' "$reason" ;;
+|       *) echo '{}' ;;
+|     esac
+|     ;;
+|   Stop)
+|     case $decision in
+|       '"block"') printf '{"decision":"continue","reason":%s}\n' "$reason" ;;
+|       *) echo '{}' ;;
+|     esac
+|     ;;
+|   SessionStart)
+|     # Text a hook prints, or its additionalContext, is context for the model.
+|     case $output in
+|       '' | \{*) context=$(specific additionalContext) ;;
+|       *) context=$(printf '%s' "$output" | json_string) ;;
+|     esac
+|     if [ -n "$context" ]; then
+|       printf '{"injectSteps":[{"systemMessage":{"systemMessage":%s}}]}\n' "$context"
+|     else
+|       echo '{}'
+|     fi
+|     ;;
+|   *) echo '{}' ;;
+| esac
++ work/antigravity/.agents/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/antigravity/.agents/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Opens a pull request.
+| disable-model-invocation: true
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/antigravity/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.probe/probe": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": "AGENTS.md",
+|           "hash": "aac69e8e34486d0c1e5dc6c5bd0ad96e5f7f994d0212ac1b194fbe3e6b83d5dc",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/review/SKILL.md",
+|           "hash": "ce9b7d887b4298f73363d581865ac0b7773a7843316d56c0014ba86530d0410a",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/agents/tester.md",
+|           "hash": "f2a732922005c7935d19c14f61642725c0db54b62f997d80693c018dcc4bb25c",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/ship/SKILL.md",
+|           "hash": "5371a4c4e68e7f4292335bc24e74e6728780211d87ceeb01be629538823925ce",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".agents/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "probe",
+|             "PreToolUse"
+|           ],
+|           "value": {
+|             "matcher": "run_command|edit_file|replace_file_content|multi_replace_file_content",
+|             "hooks": [
+|               {
+|                 "type": "command",
+|                 "command": "sh ./mochila-hooks/probe.sh PreToolUse 'guard --note '\\''a b'\\'''"
+|               }
+|             ]
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".agents/hooks.json",
+|           "format": "json",
+|           "key": [
+|             "probe",
+|             "Stop"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "sh ./mochila-hooks/probe.sh Stop 'chime'"
+|           },
+|           "targets": [
+|             "antigravity"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/mochila-hooks/probe.sh",
+|           "hash": "af46f0a65070873f683c8c0cc09363900cf8b536bf6c42cd49c94f4999120c29",
+|           "targets": [
+|             "antigravity"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ work/antigravity/AGENTS.md
+| Use plain words.
+
+$ mochila import antigravity/.agents --out from-antigravity
+exit 0
+-- stdout
+| Imported setup "from-antigravity" -> from-antigravity/mochila.yaml
+|   5 component file(s)
+|   next: mochila apply from-antigravity --dry-run
++ work/from-antigravity/AGENTS.md
+| Use plain words.
++ work/from-antigravity/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/from-antigravity/hooks/hooks.json
+| {
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash|Edit",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "guard --note 'a b'"
+|           }
+|         ]
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/from-antigravity/mochila.yaml
+| name: from-antigravity
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - skill: skills/ship
+|   - agent: agents/tester.md
+|   - hook: hooks/hooks.json
++ work/from-antigravity/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/from-antigravity/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Opens a pull request.
+| disable-model-invocation: true
+| ---
+| Open a pull request for $ARGUMENTS.
+
+$ mochila apply src --scope project --into copilot --target copilot
+exit 0
+-- stdout
+|   write  AGENTS.md
+|   write  .agents/skills/review/SKILL.md
+|   write  .github/agents/tester.agent.md
+|   write  .github/skills/ship/SKILL.md
+|   set    .github/hooks/mochila.json version
+|   add    .github/hooks/mochila.json hooks.PreToolUse
+|   add    .github/hooks/mochila.json hooks.Stop
+|   set    .mcp.json mcpServers.tracker
+| com.probe/probe: made 8 change(s)
++ work/copilot/.agents/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/copilot/.github/agents/tester.agent.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/copilot/.github/hooks/mochila.json
+| {
+|   "version": 1,
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "type": "command",
+|         "command": "guard --note 'a b'",
+|         "matcher": "Bash|Edit"
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "type": "command",
+|         "command": "chime"
+|       }
+|     ]
+|   }
+| }
++ work/copilot/.github/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Opens a pull request.
+| disable-model-invocation: true
+| ---
+| Open a pull request for $ARGUMENTS.
++ work/copilot/.mcp.json
+| {
+|   "mcpServers": {
+|     "tracker": {
+|       "type": "http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${TRACKER_TOKEN}"
+|       },
+|       "tools": [
+|         "*"
+|       ]
+|     }
+|   }
+| }
++ work/copilot/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.probe/probe": {
+|       "placements": [
+|         {
+|           "kind": "file",
+|           "path": "AGENTS.md",
+|           "hash": "aac69e8e34486d0c1e5dc6c5bd0ad96e5f7f994d0212ac1b194fbe3e6b83d5dc",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".agents/skills/review/SKILL.md",
+|           "hash": "ce9b7d887b4298f73363d581865ac0b7773a7843316d56c0014ba86530d0410a",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".github/agents/tester.agent.md",
+|           "hash": "f2a732922005c7935d19c14f61642725c0db54b62f997d80693c018dcc4bb25c",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".github/skills/ship/SKILL.md",
+|           "hash": "5371a4c4e68e7f4292335bc24e74e6728780211d87ceeb01be629538823925ce",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".github/hooks/mochila.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "PreToolUse"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "guard --note 'a b'",
+|             "matcher": "Bash|Edit"
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".github/hooks/mochila.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "chime"
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "tracker"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://tracker.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${TRACKER_TOKEN}"
+|             },
+|             "tools": [
+|               "*"
+|             ]
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ work/copilot/AGENTS.md
+| Use plain words.
+
+$ mochila import copilot/.github --out from-copilot
+exit 0
+-- stdout
+| Imported setup "from-copilot" -> from-copilot/mochila.yaml
+|   6 component file(s)
+|   next: mochila apply from-copilot --dry-run
++ work/from-copilot/AGENTS.md
+| Use plain words.
++ work/from-copilot/agents/tester.md
+| ---
+| name: tester
+| description: Runs the tests and reports failures.
+| ---
+| Run the tests.
++ work/from-copilot/hooks/hooks.json
+| {
+|   "hooks": {
+|     "PreToolUse": [
+|       {
+|         "matcher": "Bash|Edit",
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "guard --note 'a b'"
+|           }
+|         ]
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "chime"
+|           }
+|         ]
+|       }
+|     ]
+|   }
+| }
++ work/from-copilot/mcp/tracker/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/tracker",
+|   "description": "Imported tracker MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://tracker.example/mcp",
+|       "headers": [
+|         {
+|           "name": "Authorization",
+|           "value": "Bearer ${TRACKER_TOKEN}"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-copilot/mochila.yaml
+| name: from-copilot
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/review
+|   - skill: skills/ship
+|   - agent: agents/tester.md
+|   - hook: hooks/hooks.json
+|   - mcp: mcp/tracker
++ work/from-copilot/skills/review/SKILL.md
+| ---
+| name: review
+| description: Reviews a diff for bugs.
+| ---
+| Read the diff.
++ work/from-copilot/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Opens a pull request.
+| disable-model-invocation: true
+| ---
+| Open a pull request for $ARGUMENTS.

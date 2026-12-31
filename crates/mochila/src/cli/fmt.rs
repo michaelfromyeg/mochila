@@ -17,8 +17,12 @@ pub(super) fn fmt(paths: &[String], check: bool) -> Result<()> {
     for p in paths {
         if is_dir(p) {
             files.extend(plugin_files(p)?);
-        } else {
+        } else if p.ends_with(".md") {
             files.insert(p.clone());
+        } else {
+            return Err(Error::msg(format!(
+                "{p} is neither a plugin directory nor a Markdown file"
+            )));
         }
     }
     let mut changed = Vec::new();

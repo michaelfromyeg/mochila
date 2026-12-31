@@ -375,7 +375,7 @@
 - name: setups-of-each-harness
   files:
     home/.agents/skills/review/SKILL.md: "---\nname: review\ndescription: Reviews a diff for bugs.\n---\nRead the diff.\n"
-    home/.codex/AGENTS.md: "Use plain words.\n"
+    home/.codex/AGENTS.md: "Use plain words, and say what changed before you say why it changed, because the\nfirst part is what I read.\n"
     home/.codex/agents/tester.toml: |
       name = "tester"
       description = "Runs the tests and reports failures."

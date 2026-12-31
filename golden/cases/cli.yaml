@@ -237,3 +237,4 @@
     - mochila: fmt dots
     - mochila: fmt dots --check
     - mochila: fmt missing.md
+    - mochila: fmt dots/mochila.yaml

@@ -13,7 +13,7 @@ exit 0
 | ! agent tester: sandbox_mode is in Codex's own terms, so only Codex gets it; elsewhere the agent isn't limited
 | ! MCP server old is turned off; not imported
 + work/codex/AGENTS.md
-| Use plain words.
+| Use plain words, and say what changed before you say why it changed, because the first part is what I read.
 + work/codex/agents/tester.md
 | ---
 | name: tester

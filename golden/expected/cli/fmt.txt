@@ -46,3 +46,9 @@ exit 1
 -- stderr
 |
 | missing.md: No such file or directory (os error 2)
+
+$ mochila fmt dots/mochila.yaml
+exit 1
+-- stderr
+|
+| dots/mochila.yaml is neither a plugin directory nor a Markdown file

@@ -13,7 +13,7 @@ const WIDTH: usize = 72;
 pub fn format_file(path: &str, contents: &[u8]) -> Option<Vec<u8>> {
     let text = std::str::from_utf8(contents).ok()?;
     let formatted = match crate::path::extname(path).as_str() {
-        ".md" | ".mdc" => unwrap_markdown(text),
+        ".md" => unwrap_markdown(text),
         // Comments would be lost, so a file with any is left alone: it isn't plain JSON.
         ".json" => crate::json::to_pretty_file(&crate::json::parse(text).ok()?),
         _ => return None,
@@ -26,27 +26,43 @@ pub fn format_file(path: &str, contents: &[u8]) -> Option<Vec<u8>> {
 pub fn unwrap_markdown(text: &str) -> String {
     let (front, body) = text.split_at(frontmatter::block_len(text));
     let events: Vec<_> = parser(body).into_offset_iter().collect();
-    let mut breaks = Vec::new();
+    let mut soft = Vec::new();
+    let mut in_code = Vec::new();
     for (i, (event, range)) in events.iter().enumerate() {
         match event {
             Event::SoftBreak => {
                 if let Some((_, next)) = events.get(i + 1) {
-                    breaks.push((range.start, next.start));
+                    soft.push((range.start, next.start));
                 }
             }
             Event::Code(_) => {
                 for (at, _) in body[range.clone()].match_indices('\n') {
                     let start = range.start + at;
                     let indent = body[start..].len() - body[start..].trim_start().len();
-                    breaks.push((start, start + indent));
+                    in_code.push((start, start + indent));
                 }
             }
             _ => {}
         }
     }
+    let mut all = [soft.clone(), in_code].concat();
+    all.sort_unstable();
+    // A joined line could read differently from the two it was, as a code span does that
+    // wraps inside a quote. Then fewer are joined, or none.
+    let before = meaning(body);
+    let joined = [all, soft].into_iter().map(|breaks| join(body, &breaks));
+    match joined.into_iter().find(|out| meaning(out) == before) {
+        Some(out) => format!("{front}{out}"),
+        None => text.to_string(),
+    }
+}
+
+/// `body` with a space for each break, from its start to where the text goes on, that is there
+/// to fit a width.
+fn join(body: &str, breaks: &[(usize, usize)]) -> String {
     let mut out = String::new();
     let mut end = 0;
-    for (start, next) in breaks {
+    for &(start, next) in breaks {
         if start < end {
             continue;
         }
@@ -61,12 +77,7 @@ pub fn unwrap_markdown(text: &str) -> String {
         }
     }
     out.push_str(&body[end..]);
-    // A joined line could read differently from the two it was; then none are joined.
-    if meaning(&out) == meaning(body) {
-        format!("{front}{out}")
-    } else {
-        text.to_string()
-    }
+    out
 }
 
 fn parser(text: &str) -> Parser<'_> {
@@ -154,6 +165,16 @@ mod tests {
         assert_eq!(
             unwrap_markdown(&format!("{LONG} `cargo\ntest` run.\n")),
             format!("{LONG} `cargo test` run.\n")
+        );
+    }
+
+    #[test]
+    fn a_code_span_that_wraps_in_a_quote_leaves_the_rest_joined() {
+        assert_eq!(
+            unwrap_markdown(&format!(
+                "> {LONG} `cargo\n> test` run.\n\n{LONG}\nanswer.\n"
+            )),
+            format!("> {LONG} `cargo\n> test` run.\n\n{LONG} answer.\n")
         );
     }
 

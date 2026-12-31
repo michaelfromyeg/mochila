@@ -6,18 +6,40 @@ for (const button of document.querySelectorAll(".copy button")) {
   });
 }
 
-const stalls = [...document.querySelectorAll(".stall")];
-const articles = [...document.querySelectorAll(".got article")];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const got = document.querySelector(".got");
+const tabs = [...got.querySelectorAll(".tabs button")];
+const articles = [...got.querySelectorAll("article")];
 const show = (index) => {
-  stalls.forEach((stall, i) => stall.setAttribute("aria-pressed", i === index));
-  articles.forEach((article, i) => (article.hidden = i !== index));
+  tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", i === index));
+  articles.forEach((article, i) => article.classList.toggle("shown", i === index));
 };
-stalls.forEach((stall, i) => stall.addEventListener("click", () => show(i)));
-show(1);
+got.classList.add("ready");
+show(0);
+
+// Steps through every agent once. The progress line's CSS animation is the timer, so
+// pausing it on hover pauses the steps too. Picking an agent stops it.
+tabs.forEach((tab, i) => {
+  tab.addEventListener("click", () => {
+    got.classList.remove("playing");
+    show(i);
+  });
+  tab.addEventListener("animationend", () => {
+    if (i === tabs.length - 1) got.classList.remove("playing");
+    show((i + 1) % tabs.length);
+  });
+});
+if (!still) {
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    got.classList.add("playing");
+    observer.disconnect();
+  }, { threshold: 0.5 }).observe(got.querySelector(".tabs"));
+}
 
 // The recording plays while it's on screen, for anyone who hasn't asked for less motion.
 const video = document.querySelector("video");
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if (!still) {
   new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) video.play().catch(() => {});
     else video.pause();

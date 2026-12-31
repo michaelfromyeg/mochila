@@ -1,6 +1,6 @@
 # What 3.1.0 really wrote for a setup with instructions, a skill, a sub-agent and an MCP server.
 - name: Claude Code
-  coat: "#d9783a"
+  logo: claudecode
   files:
     - "~/.claude/CLAUDE.md"
     - "~/.claude/skills/review/"
@@ -17,7 +17,7 @@
       }
     }
 - name: Codex
-  coat: "var(--ink)"
+  logo: codex
   files:
     - "~/.codex/AGENTS.md"
     - "~/.agents/skills/review/"
@@ -30,7 +30,7 @@
     url = "https://api.githubcopilot.com/mcp/"
     bearer_token_env_var = "GITHUB_TOKEN"
 - name: Cursor
-  coat: "#8d97a3"
+  logo: cursor
   files:
     - "~/.agents/skills/review/"
     - "~/.cursor/mcp.json"
@@ -44,7 +44,7 @@
       }
     }
 - name: Copilot
-  coat: "#8fae8b"
+  logo: githubcopilot
   files:
     - "~/.copilot/copilot-instructions.md"
     - "~/.agents/skills/review/"
@@ -64,7 +64,7 @@
       ]
     }
 - name: OpenCode
-  coat: "#f2bd45"
+  logo: opencode
   files:
     - "~/.config/opencode/AGENTS.md"
     - "~/.agents/skills/review/"
@@ -82,14 +82,14 @@
       "enabled": true
     }
 - name: Antigravity
-  coat: "#e58f9d"
+  logo: antigravity
   files:
     - "~/.gemini/GEMINI.md"
     - "~/.agents/skills/review/"
     - "~/.gemini/config/agents/tester.md"
   note: "No GitHub server for this one. Antigravity can't read a key from an environment variable, and Mochila won't write your key into a file. Servers that don't need a key are fine."
 - name: pi
-  coat: "#bfa27c"
+  logo: pi
   files:
     - "~/.pi/agent/AGENTS.md"
     - "~/.agents/skills/review/"
@@ -104,7 +104,7 @@
       }
     }
 - name: oh-my-pi
-  coat: "#a274c9"
+  logo: oh-my-pi
   files:
     - "~/.omp/agent/AGENTS.md"
     - "~/.omp/agent/skills/review/"

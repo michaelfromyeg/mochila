@@ -8,23 +8,26 @@ layout: home
     <p>Claude Code, Codex, Cursor and the rest all keep their setup in different files, in different formats. Mochila takes the setup from the one you've already configured, and writes it out for the others. You can build and test plugins for all of them, too.</p>
     <div class="copy"><code>brew install michaelfromyeg/tap/mochila</code><button type="button">Copy</button></div>
   </div>
-  <div class="herd">
-    {% for a in site.data.agents %}<button type="button" class="stall" data-agent="{{ forloop.index0 }}" aria-pressed="{% if forloop.index0 == 1 %}true{% else %}false{% endif %}">{% include horse.html coat=a.coat %}<span>{{ a.name }}</span></button>
-    {% endfor %}  </div>
 </section>
 
 <section class="got">
-  <p class="story">Click a horse to see what that agent gets. (A <em>mochila</em> was the leather mail cover that Pony Express riders moved from horse to horse.)</p>
+  <h2>What each agent gets</h2>
+  <div class="tabs">
+    {% for a in site.data.agents %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{% include logos/{{ a.logo }}.svg %}{{ a.name }}</button>
+    {% endfor %}
+  </div>
+  <div class="panels">
   {% for a in site.data.agents %}
   <article id="agent-{{ forloop.index0 }}">
     <div>
-      <h2>{{ a.name }}</h2>
+      <h3>{{ a.name }}</h3>
       <ul>{% for f in a.files %}<li><code>{{ f }}</code></li>{% endfor %}</ul>
       <p>{{ a.note }}</p>
     </div>
     {% if a.server %}<figure><figcaption>GitHub's MCP server, in <code>{{ a.path }}</code></figcaption><pre>{{ a.server | escape }}</pre></figure>{% endif %}
   </article>
   {% endfor %}
+  </div>
 </section>
 
 <section class="two">

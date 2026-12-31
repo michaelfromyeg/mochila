@@ -2301,15 +2301,15 @@ exit 0
 |   unset  ~/.gemini/config/mcp_config.json mcpServers.files
 | com.imported/my-setup: 40 change(s)
 -- stderr
-|   keep   ~/.claude/CLAUDE.md  (you had it before mochila)
-|   keep   ~/.claude/skills/review/SKILL.md  (you had it before mochila)
-|   keep   ~/.claude/agents/tester.md  (you had it before mochila)
-|   keep   ~/.claude/commands/ship.md  (you had it before mochila)
-|   keep   ~/.claude/settings.json hooks.Stop  (you had it before mochila)
-|   keep   ~/.claude.json mcpServers.linear  (you had it before mochila)
-|   keep   ~/.claude.json mcpServers.github  (you had it before mochila)
-|   keep   ~/.claude.json mcpServers.files  (you had it before mochila)
-|   keep   ~/.claude.json mcpServers.search  (you had it before mochila)
+|   keep   ~/.claude/CLAUDE.md  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude/skills/review/SKILL.md  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude/agents/tester.md  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude/commands/ship.md  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude/settings.json hooks.Stop  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude.json mcpServers.linear  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude.json mcpServers.github  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude.json mcpServers.files  (you had one before mochila; it stays as it is now)
+|   keep   ~/.claude.json mcpServers.search  (you had one before mochila; it stays as it is now)
 - home/.agents/skills/review/SKILL.md
 - home/.codex/AGENTS.md
 - home/.codex/agents/tester.toml

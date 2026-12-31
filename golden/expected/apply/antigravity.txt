@@ -3,8 +3,7 @@
 $ mochila apply dots --target antigravity
 exit 0
 -- stdout
-|   write  ~/.gemini/config/skills/greet/SKILL.md
-|   write  ~/.gemini/config/skills/greet/scripts/wave.sh
+|   write  ~/.gemini/config/skills/greet/  (2 files)
 |   write  ~/.gemini/config/agents/reviewer.md
 |   write  ~/.gemini/config/skills/ship/SKILL.md
 |   write  ~/.gemini/GEMINI.md
@@ -540,10 +539,8 @@ exit 0
 $ mochila apply dots --target antigravity,opencode
 exit 0
 -- stdout
-|   delete ~/.gemini/config/skills/greet/SKILL.md
-|   delete ~/.gemini/config/skills/greet/scripts/wave.sh
-|   write  ~/.agents/skills/greet/SKILL.md
-|   write  ~/.agents/skills/greet/scripts/wave.sh
+|   delete ~/.gemini/config/skills/greet/  (2 files)
+|   write  ~/.agents/skills/greet/  (2 files)
 |   write  ~/.config/opencode/agents/reviewer.md
 |   write  ~/.config/opencode/commands/ship.md
 |   write  ~/.config/opencode/AGENTS.md
@@ -958,8 +955,7 @@ exit 0
 $ mochila unapply com.me/dots
 exit 0
 -- stdout
-|   delete ~/.agents/skills/greet/SKILL.md
-|   delete ~/.agents/skills/greet/scripts/wave.sh
+|   delete ~/.agents/skills/greet/  (2 files)
 |   delete ~/.config/opencode/agents/reviewer.md
 |   delete ~/.config/opencode/commands/ship.md
 |   delete ~/.config/opencode/AGENTS.md

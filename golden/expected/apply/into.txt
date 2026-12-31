@@ -3,8 +3,7 @@
 $ mochila apply dots --target claude --into elsewhere
 exit 0
 -- stdout
-|   write  ~/.claude/skills/greet/SKILL.md
-|   write  ~/.claude/skills/greet/scripts/wave.sh
+|   write  ~/.claude/skills/greet/  (2 files)
 |   write  ~/.claude/agents/reviewer.md
 |   write  ~/.claude/commands/ship.md
 |   write  ~/.claude/CLAUDE.md

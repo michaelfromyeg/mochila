@@ -3,10 +3,8 @@
 $ mochila apply dots --target antigravity
 exit 0
 -- stdout
-|   delete ~/.gemini/skills/greet/SKILL.md
-|   delete ~/.gemini/skills/greet/scripts/wave.sh
-|   write  ~/.gemini/config/skills/greet/SKILL.md
-|   write  ~/.gemini/config/skills/greet/scripts/wave.sh
+|   delete ~/.gemini/skills/greet/  (2 files)
+|   write  ~/.gemini/config/skills/greet/  (2 files)
 | com.me/dots: made 4 change(s)
 + home/.gemini/config/skills/greet/SKILL.md
 | ---

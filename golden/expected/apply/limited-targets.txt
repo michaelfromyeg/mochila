@@ -3,13 +3,11 @@
 $ mochila apply dots --target claude,codex
 exit 0
 -- stdout
-|   write  ~/.claude/skills/greet/SKILL.md
-|   write  ~/.claude/skills/greet/scripts/wave.sh
+|   write  ~/.claude/skills/greet/  (2 files)
 |   write  ~/.claude/agents/reviewer.md
 |   write  ~/.claude/commands/ship.md
 |   write  ~/.claude/CLAUDE.md
-|   write  ~/.agents/skills/greet/SKILL.md
-|   write  ~/.agents/skills/greet/scripts/wave.sh
+|   write  ~/.agents/skills/greet/  (2 files)
 |   write  ~/.codex/agents/reviewer.toml
 |   write  ~/.codex/AGENTS.md
 |   write  ~/.codex/rules/dots.rules
@@ -1301,8 +1299,7 @@ $ sh: sed -i.bak '/skill: skills\/greet/d' dots/mochila.yaml && rm dots/mochila.
 $ mochila apply dots --target codex
 exit 0
 -- stdout
-|   delete ~/.agents/skills/greet/SKILL.md
-|   delete ~/.agents/skills/greet/scripts/wave.sh
+|   delete ~/.agents/skills/greet/  (2 files)
 | com.me/dots: made 2 change(s)
 -- stderr
 |   skip   com.me/dots:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
@@ -1820,8 +1817,7 @@ exit 0
 $ mochila apply dots
 exit 0
 -- stdout
-|   delete ~/.claude/skills/greet/SKILL.md
-|   delete ~/.claude/skills/greet/scripts/wave.sh
+|   delete ~/.claude/skills/greet/  (2 files)
 |   write  ~/.cursor/commands/ship.md
 |   write  ~/.copilot/agents/reviewer.agent.md
 |   write  ~/.copilot/skills/ship/SKILL.md

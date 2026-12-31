@@ -3,8 +3,7 @@
 $ mochila apply dots --target claude --only greet,tldraw
 exit 0
 -- stdout
-|   write  ~/.claude/skills/greet/SKILL.md
-|   write  ~/.claude/skills/greet/scripts/wave.sh
+|   write  ~/.claude/skills/greet/  (2 files)
 |   set    ~/.claude.json mcpServers.tldraw
 | com.me/dots: made 3 change(s)
 + home/.claude.json

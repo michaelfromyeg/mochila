@@ -70,7 +70,7 @@
     - "~/.agents/skills/review/"
     - "~/.config/opencode/agents/tester.md"
     - "~/.config/opencode/opencode.json"
-  note: "Look closely at the brackets. Cursor wants a dollar sign in front of them; OpenCode doesn't."
+  note: "OpenCode has its own way to write a variable: {env:NAME}, where Cursor uses ${env:NAME}."
   path: "~/.config/opencode/opencode.json"
   server: |
     "github": {

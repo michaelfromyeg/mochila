@@ -54,24 +54,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .herd { position: relative; max-width: 1240px; margin: 0 auto; padding: 84px 24px 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .stall { align-self: start; background: none; border: 0; padding: 0; font-size: 16px; line-height: 1.3; }
-.horse { display: block; width: 100%; overflow: visible; transform-origin: bottom; }
+.horse { display: block; width: 100%; overflow: visible; }
 .horse path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .horse .coat { stroke: var(--coat); stroke-width: 20; }
 .horse .tail { stroke: var(--coat); stroke-width: 8; }
 .horse circle { fill: var(--bg); }
-.horse .edge { stroke: var(--bg); stroke-width: 28; }
-.horse .cover, .flying path { stroke: #8a4a24; stroke-width: 21; stroke-linecap: round; fill: none; }
-.stall:not(.on) :is(.edge, .cover) { visibility: hidden; }
-.stall span { display: block; margin-top: 6px; padding: 8px 2px 12px; border-top: 4px solid var(--ink); }
+.horse .cover { stroke: #8a4a24; stroke-width: 21; stroke-linecap: round; fill: none; }
+.stall span { display: block; white-space: nowrap; margin-top: 6px; padding: 8px 2px 12px; border-top: 4px solid var(--ink); }
 .stall:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .stall[aria-pressed="true"] span { background: var(--panel); font-weight: 700; }
-.flying { position: absolute; left: 0; top: 0; width: 24px; overflow: visible; pointer-events: none; }
 
 .home main > section:not(.top-section) { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 .got { min-height: 430px; }
 .got .story { max-width: 76ch; margin: 26px 0 44px; color: var(--soft); }
-.throw { background: none; border: 0; padding: 4px 0; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.throw:disabled { opacity: 0.5; cursor: default; }
 .got article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; margin-bottom: 40px; }
 .got h2 { font-size: 30px; margin: 0 0 14px; }
 .got ul { list-style: none; padding: 0; margin: 0 0 16px; }
@@ -83,12 +78,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .home :is(.two, .ask) h2 { font-size: 34px; margin: 0 0 10px; }
 .home :is(.two, .ask) > p { max-width: 62ch; margin: 0 0 24px; }
 .two video { display: block; width: 100%; height: auto; margin-bottom: 20px; background: #1f140d; border-radius: 8px; }
-.ask { margin-top: 72px !important; }
+.ask { margin-top: 80px !important; }
+.features { padding-top: 80px !important; }
+.features h2 { font-size: 34px; margin: 0 0 28px; }
+.features article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 56px; margin-bottom: 48px; }
+.features h3 { font-size: 23px; margin: 0 0 8px; }
+.features p { margin: 0 0 12px; }
+.features pre { margin: 0 0 14px; padding: 18px 20px; background: var(--panel); border-radius: 8px; overflow-x: auto; font-size: 15px; line-height: 1.6; }
 .copy.block { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; background: var(--panel); padding: 22px; }
 .copy.block pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .plain { padding-top: 80px !important; }
-.plain h2 { font-size: 34px; margin: 0 0 12px; }
-.plain h2 ~ h2 { margin-top: 64px; }
+.plain h2 { font-size: 26px; margin: 0 0 8px; }
+.plain h2 ~ h2 { margin-top: 44px; }
 .plain p { max-width: 66ch; margin: 0 0 16px; }
 .scroll { overflow-x: auto; margin: 28px 0 0; }
 .matrix { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 16px; }
@@ -97,9 +98,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .matrix tbody th { text-align: left; padding-left: 0; white-space: nowrap; }
 .yes { position: relative; display: inline-block; width: 12px; height: 18px; border-radius: 6px; background: var(--brand); vertical-align: middle; }
 .no { position: relative; color: var(--soft); }
-.home footer { max-width: 1160px; margin: 72px auto 0; padding: 0 24px 56px; display: flex; gap: 26px; }
+.home footer { flex-wrap: wrap; max-width: 1160px; margin: 72px auto 0; padding: 0 24px 56px; display: flex; gap: 26px; }
 
-.docs { max-width: 1120px; margin: 0 auto; padding: 20px 24px 80px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 56px; }
+.docs { max-width: 1160px; margin: 0 auto; padding: 20px 24px 80px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 56px; }
 .side { font-size: 16px; position: sticky; top: 24px; align-self: start; }
 .side h2 { font-size: 16px; line-height: 1.4; margin: 22px 0 6px; color: var(--soft); }
 .side h2:first-child { margin-top: 10px; }
@@ -124,17 +125,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .highlight :is(.c, .c1, .cm) { color: var(--soft); }
 .highlight :is(.s, .s1, .s2, .nt, .na, .py) { color: var(--brand); }
 
+@media (max-width: 1000px) {
+  .stall { font-size: 14px; }
+}
 @media (max-width: 800px) {
   body { font-size: 17px; }
   .hero { padding-top: 20px; }
   .herd { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 72px 12px 0; row-gap: 26px; }
   .stall { font-size: 14px; }
-  .stall span { white-space: nowrap; }
-  .plain h2, .home :is(.two, .ask) h2 { font-size: 28px; }
-  .got article { grid-template-columns: minmax(0, 1fr); }
+  .plain h2 { font-size: 23px; }
+  .home :is(.two, .ask) h2 { font-size: 28px; }
+  :is(.got, .features) article { grid-template-columns: minmax(0, 1fr); }
+  .features h2 { font-size: 28px; }
   .two video { aspect-ratio: 4 / 5; object-fit: cover; object-position: left top; }
   .docs { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .side { position: static; order: 2; border-top: 1px solid var(--line); padding-top: 16px; }
   .side a { padding: 9px 0; }
   .prose h1 { font-size: 33px; }
+}
+@media (max-width: 480px) {
+  .copy:not(.block) { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+  .copy:not(.block) code { font-size: 13px; }
+  .home footer { gap: 10px 26px; }
+  .home footer span { width: 100%; }
+}
+@media (max-width: 360px) {
+  .top, .hero, .home main > section:not(.top-section) { padding-left: 16px; padding-right: 16px; }
+  .top nav { gap: 16px; }
+  .brand { font-size: 23px; }
+  .herd { padding-left: 6px; padding-right: 6px; }
+  .stall { font-size: 12px; }
+  .copy:not(.block) { padding: 12px 10px; }
+  .copy:not(.block) code { font-size: 11px; }
 }

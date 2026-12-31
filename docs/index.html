@@ -5,18 +5,16 @@ layout: home
   {% include top.html %}
   <div class="hero">
     <h1>One place for all your coding agents' config</h1>
-    <p>Claude Code, Codex, Cursor and the rest all keep their setup in different files, in different formats. Mochila takes the setup from the one you've already configured, and writes it out for the others.</p>
+    <p>Claude Code, Codex, Cursor and the rest all keep their setup in different files, in different formats. Mochila takes the setup from the one you've already configured, and writes it out for the others. You can build and test plugins for all of them, too.</p>
     <div class="copy"><code>brew install michaelfromyeg/tap/mochila</code><button type="button">Copy</button></div>
   </div>
   <div class="herd">
-    {% for a in site.data.agents %}<button type="button" class="stall on" data-agent="{{ forloop.index0 }}" aria-pressed="{% if forloop.index0 == 1 %}true{% else %}false{% endif %}">{% include horse.html coat=a.coat %}<span>{{ a.name }}</span></button>
-    {% endfor %}
-    <svg class="flying" viewBox="0 0 24 46" aria-hidden="true" hidden><path d="M12 12V33"/></svg>
-  </div>
+    {% for a in site.data.agents %}<button type="button" class="stall" data-agent="{{ forloop.index0 }}" aria-pressed="{% if forloop.index0 == 1 %}true{% else %}false{% endif %}">{% include horse.html coat=a.coat %}<span>{{ a.name }}</span></button>
+    {% endfor %}  </div>
 </section>
 
 <section class="got">
-  <p class="story">About the name: a <em>mochila</em> was a leather cover with mail pockets. Pony Express riders would pull it off one horse, throw it over the next and keep going. (You can click the horses to see what each one got.) <button type="button" class="throw" hidden>Throw it again</button></p>
+  <p class="story">Click a horse to see what that agent gets. (A <em>mochila</em> was the leather mail cover that Pony Express riders moved from horse to horse.)</p>
   {% for a in site.data.agents %}
   <article id="agent-{{ forloop.index0 }}">
     <div>
@@ -30,28 +28,110 @@ layout: home
 </section>
 
 <section class="two">
-  <h2>It's two commands</h2>
+  <h2>Copy your setup to every agent</h2>
   <p><code>import</code> reads what you've got, and <code>apply</code> writes it everywhere else. In between you get a folder of plain files. Keep it in your dotfiles, and a new laptop is one more <code>apply</code>.</p>
   <video src="assets/demo.mp4" poster="assets/demo.png" width="1800" height="1210" muted loop playsinline controls preload="metadata" aria-label="A terminal: mochila import reads a Claude Code setup, mochila apply writes it into the other agents' config, and Codex's config.toml then has the MCP server."></video>
-  <p>The <a href="getting-started.html">getting started guide</a> goes through it properly.</p>
+  <p>The <a href="getting-started.html">getting started guide</a> covers each step.</p>
 </section>
 
-<section class="ask">
-  <h2>Or get an agent to do it</h2>
-  <p>You've got plenty of them, after all. Paste this into whichever one is open:</p>
-  <div class="copy block"><pre>Set up Mochila for me: https://github.com/michaelfromyeg/mochila
-Install it, then import the setup of the agent I use most with "mochila import".
-Show me what "mochila apply --dry-run" would change, and wait for my OK before you apply it.</pre><button type="button">Copy</button></div>
+<section class="features">
+  <h2>Build a plugin once, for all of them</h2>
+  <article>
+    <div>
+      <h3>One plugin, every format</h3>
+      <p>A plugin can hold skills, sub-agents, commands, hooks and MCP servers. <code>mochila build</code> turns it into the format each agent installs, with a marketplace so other people can install it too.</p>
+      <p><a href="getting-started.html#a-plugin-for-other-people">Make a plugin</a></p>
+    </div>
+    <div>
+      <pre>$ mochila build changelog --out out
+Built com.example/changelog -&gt; out/
+  claude: 3 files (catalog at out/claude)
+  codex: 4 files (catalog at out/codex)
+  cursor: 3 files (catalog at out/cursor)
+  copilot: 3 files (catalog at out/copilot)
+  opencode: 2 files (catalog at out/opencode)
+  ...</pre>
+    </div>
+  </article>
+  <article>
+    <div>
+      <h3>Evals that run in the real agents</h3>
+      <p>Write a prompt and what should come back. <code>mochila eval</code> runs it in each agent and shows you which ones got it right. Evals can also check which tools the agent called, run a script afterwards, or have a model grade the answer.</p>
+      <p><a href="authoring.html#casesyaml-evals">Write an eval</a></p>
+    </div>
+    <div>
+      <pre>component: com.example/changelog:changelog
+harnesses: [claude, codex, cursor]
+cases:
+  - name: says-what-changed
+    prompt: &gt;-
+      Write a changelog entry: the login page
+      no longer crashes in Safari.
+    assert:
+      - kind: output
+        matches: "^Fixed .*Safari"</pre>
+      <pre>$ mochila eval changelog
+Eval: com.example/changelog:changelog
+  claude: PASS
+    - says-what-changed: pass
+        output: pass (1/1 samples matched (minPassRate 1))
+  codex: PASS
+    - says-what-changed: pass
+        output: pass (1/1 samples matched (minPassRate 1))
+  cursor: PASS
+    - says-what-changed: pass
+        output: pass (1/1 samples matched (minPassRate 1))</pre>
+    </div>
+  </article>
+</section>
+
+<section class="features">
+  <h2>Handy once you're set up</h2>
+  <article>
+    <div>
+      <h3>Instructions for only some agents</h3>
+      <p>Put markers around a paragraph, and only the agents you name get it. The rest of the file stays shared.</p>
+      <p><a href="authoring.html#text-for-some-harnesses-only">Text for some agents only</a></p>
+    </div>
+    <div>
+      <pre>Read the diff.
+
+&lt;!-- mochila:only claude, codex --&gt;
+Review each file in its own sub-agent.
+&lt;!-- mochila:end --&gt;
+&lt;!-- mochila:except claude, codex --&gt;
+Review the files one at a time.
+&lt;!-- mochila:end --&gt;</pre>
+    </div>
+  </article>
+  <article>
+    <div>
+      <h3>One sign-in for each MCP server</h3>
+      <p>Sign in to a server like Linear once, and all your agents can use it.</p>
+      <p>API keys stay out of your setup: <code>import</code> replaces any it finds in an MCP server with a variable, and tells you to set it.</p>
+    </div>
+    <div>
+      <pre>$ mochila mcp login https://mcp.linear.app/mcp</pre>
+    </div>
+  </article>
+  <article>
+    <div>
+      <h3>The same setup for everyone on a repo</h3>
+      <p>Commit a <code>mochila.yaml</code> and what it generates. Everyone gets the same instructions, skills and MCP servers in the agent they use, and CI can fail when the files drift.</p>
+      <p><a href="getting-started.html#a-repos-setup">Set up a repo</a></p>
+    </div>
+    <div>
+      <pre>$ mochila apply --scope project           # write the files
+$ mochila apply --scope project --check   # in CI</pre>
+    </div>
+  </article>
 </section>
 
 <section class="plain">
-  <h2>Before you run it on your real config</h2>
-  <p>Fair thing to worry about! It only touches the entries it manages, it backs up any file it replaces, and <code>mochila unapply</code> takes it all out again. Do a <code>--dry-run</code> first anyway.</p>
-  <p>Keys don't get copied around. If an MCP server has one written in its config, <code>import</code> swaps it for a variable like <code>${GITHUB_TOKEN}</code> and tells you to set it. And if you've ever signed in to Linear five times, once per agent, <code>mochila mcp login</code> does it once.</p>
-  <p>It works for repos, too. Commit a <code>mochila.yaml</code>, and everybody on the project gets the same skills and instructions, whichever agent they like. <a href="getting-started.html#a-repos-setup">Here's how</a>.</p>
-  <p>If you make plugins, write one and get a version for every agent, plus evals that run in the real thing. <a href="getting-started.html#a-plugin-for-other-people">Make a plugin</a>.</p>
-  <h2>What doesn't make it across</h2>
-  <p>Some agents just don't have a place for some things. Codex dropped commands, pi has no sub-agents, and OpenCode's hooks are code. Mochila skips those. (The <a href="where-things-go.html">full list of paths</a> is in the docs.)</p>
+  <h2>What happens to the config you already have</h2>
+  <p>Mochila adds its own entries and leaves the rest of the file alone, comments included. If it has to replace a file, it keeps a backup. <code>mochila apply --dry-run</code> lists every change without making any, and <code>mochila unapply</code> removes what Mochila added, except files you've edited since.</p>
+  <h2>What each agent supports</h2>
+  <p>If an agent has no place for something, Mochila skips it. Codex has no custom commands, for example, and pi has no sub-agents. The docs list <a href="where-things-go.html">where everything goes</a>.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="What each agent supports">
   <table class="matrix">
     <thead><tr><td></td><th scope="col">Instructions</th><th scope="col">Skills</th><th scope="col">Sub-agents</th><th scope="col">Commands</th><th scope="col">MCP servers</th><th scope="col">Hooks</th></tr></thead>
@@ -68,4 +148,12 @@ Show me what "mochila apply --dry-run" would change, and wait for my OK before y
     </tbody>
   </table>
   </div>
+</section>
+
+<section class="ask">
+  <h2>Have an agent set it up</h2>
+  <p>Paste this into any of your agents. It will show you the changes before making them.</p>
+  <div class="copy block"><pre>Set up Mochila for me: https://github.com/michaelfromyeg/mochila
+Install it, then import the setup of the agent I use most with "mochila import".
+Show me what "mochila apply --dry-run" would change, and wait for my OK before you apply it.</pre><button type="button">Copy</button></div>
 </section>

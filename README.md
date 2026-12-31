@@ -6,9 +6,9 @@
   Mochila
 </h1>
 
-Set up your coding agents once, and every one of them gets it.
+One place for all your coding agents' config.
 
-If you use Claude Code and Codex, or Cursor and Copilot, you've written the same instructions twice, copied skills between folders, and added each MCP server to four config files in four formats. Mochila keeps one copy and writes it into all of them.
+I use a lot of coding agents (probably too many), and each one keeps its setup somewhere different. Claude Code has `~/.claude.json`, Codex wants TOML, and so on. Mochila takes the setup from the one you've already configured, and writes it out for the rest: instructions, skills, sub-agents, commands, MCP servers and hooks.
 
 ![mochila import reads a Claude Code setup, and mochila apply writes it into eight other agents' config](docs/assets/demo.gif)
 
@@ -18,7 +18,7 @@ mochila apply my-setup --dry-run           # see what would change
 mochila apply my-setup                     # write it into every other agent
 ```
 
-Start from whichever agent you've set up best: `~/.codex`, `~/.cursor` and the rest import the same way. Then edit `my-setup`, apply again, and keep it in git to have it on every machine.
+You can start from any of them (`~/.codex`, `~/.cursor` and so on). `my-setup` is a folder of plain files, so keep it in git, edit it there, and apply again when it changes.
 
 ## Install
 
@@ -54,12 +54,13 @@ A dash means the agent has no such thing, or none a file can hold. Mochila tells
 
 It works for a repo too. `mochila apply --scope project` writes `.claude/`, `.codex/`, `AGENTS.md` and the rest from one `mochila.yaml`, and `--check` fails CI when they drift.
 
-## What it's careful about
+## Before you run it on your real config
 
-- Your files stay yours. Mochila changes only its own keys in a shared config file, backs up a file before it replaces it, and doesn't remove one you've edited since. `mochila unapply` takes everything out again.
-- Keys stay out of the files. `import` turns each API key it finds into a `${NAME}` reference, written the way each agent reads one.
-- `mochila mcp login` signs you in to a remote MCP server once, for all of your agents.
-- A paragraph can be for one agent only: wrap it in `<!-- mochila:only codex -->` and `<!-- mochila:end -->`.
+It only touches the entries it manages, it backs up any file it replaces, and `mochila unapply` takes it all out again (except files you've edited since). Do a `--dry-run` first anyway.
+
+Keys don't get copied around. If an MCP server has one written in its config, `import` swaps it for a variable like `${GITHUB_TOKEN}` and tells you to set it. For remote servers you sign in to, `mochila mcp login` does it once instead of once per agent.
+
+If a paragraph is only for one agent, wrap it in `<!-- mochila:only codex -->` and `<!-- mochila:end -->`.
 
 ## Making a plugin for other people
 

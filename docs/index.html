@@ -1,11 +1,11 @@
 ---
 layout: home
 ---
-<section class="sky">
+<section class="top-section">
   {% include top.html %}
   <div class="hero">
     <h1>One place for all your coding agents' config</h1>
-    <p>I use a lot of coding agents (probably too many), and each one keeps its setup somewhere different. Mochila takes the setup from the one you've already configured, and writes it out for the rest.</p>
+    <p>Claude Code, Codex, Cursor and the rest all keep their setup in different files, in different formats. Mochila takes the setup from the one you've already configured, and writes it out for the others.</p>
     <div class="copy"><code>brew install michaelfromyeg/tap/mochila</code><button type="button">Copy</button></div>
   </div>
   <div class="herd">
@@ -31,7 +31,7 @@ layout: home
 
 <section class="two">
   <h2>It's two commands</h2>
-  <p><code>import</code> reads what you've got, and <code>apply</code> writes it everywhere else. In between you get a folder of plain files. Mine lives in my dotfiles, so a new laptop is one more <code>apply</code>.</p>
+  <p><code>import</code> reads what you've got, and <code>apply</code> writes it everywhere else. In between you get a folder of plain files. Keep it in your dotfiles, and a new laptop is one more <code>apply</code>.</p>
   <video src="assets/demo.mp4" poster="assets/demo.png" width="1800" height="1210" muted loop playsinline controls preload="metadata" aria-label="A terminal: mochila import reads a Claude Code setup, mochila apply writes it into the other agents' config, and Codex's config.toml then has the MCP server."></video>
   <p>The <a href="getting-started.html">getting started guide</a> goes through it properly.</p>
 </section>
@@ -49,7 +49,7 @@ Show me what "mochila apply --dry-run" would change, and wait for my OK before y
   <p>Fair thing to worry about! It only touches the entries it manages, it backs up any file it replaces, and <code>mochila unapply</code> takes it all out again. Do a <code>--dry-run</code> first anyway.</p>
   <p>Keys don't get copied around. If an MCP server has one written in its config, <code>import</code> swaps it for a variable like <code>${GITHUB_TOKEN}</code> and tells you to set it. And if you've ever signed in to Linear five times, once per agent, <code>mochila mcp login</code> does it once.</p>
   <p>It works for repos, too. Commit a <code>mochila.yaml</code>, and everybody on the project gets the same skills and instructions, whichever agent they like. <a href="getting-started.html#a-repos-setup">Here's how</a>.</p>
-  <p>Plugins are what I first built this for: write one, and get a version for every agent, plus evals that run in the real thing. <a href="getting-started.html#a-plugin-for-other-people">That's still in here</a>.</p>
+  <p>If you make plugins, write one and get a version for every agent, plus evals that run in the real thing. <a href="getting-started.html#a-plugin-for-other-people">Make a plugin</a>.</p>
   <h2>What doesn't make it across</h2>
   <p>Some agents just don't have a place for some things. Codex dropped commands, pi has no sub-agents, and OpenCode's hooks are code. Mochila skips those. (The <a href="where-things-go.html">full list of paths</a> is in the docs.)</p>
   <div class="scroll" tabindex="0" role="region" aria-label="What each agent supports">

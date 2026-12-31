@@ -6,7 +6,8 @@ use serde_json::{Map, Value, json};
 
 use super::hooks::{plugin_paths_in, ship_plugin_path};
 use super::{
-    ImportResult, copy_tree, dir_name, files_with_ext, read_file, read_json, subdirs_with,
+    ImportResult, NeededKey, copy_tree, dir_name, files_with_ext, read_file, read_json,
+    subdirs_with,
 };
 use crate::core::diagnostics::Result;
 use crate::kit::{Artifact, ArtifactKind};
@@ -248,6 +249,30 @@ impl Components {
             }
         }
         Ok(())
+    }
+
+    /// The imported setup: `into_plugin`'s, with the keys it needs.
+    pub fn into_setup(self, name: &str, owner: Value, keys: Vec<NeededKey>) -> ImportResult {
+        match self.into_plugin(name, "0.1.0".into(), owner, None) {
+            ImportResult::Plugin {
+                plugin,
+                files,
+                warnings,
+            } => ImportResult::Setup {
+                plugin,
+                files,
+                warnings,
+                keys,
+            },
+            other => other,
+        }
+    }
+
+    /// Settings of the last component that only `target` has (mochila.yaml's `native`).
+    pub fn native_of_last(&mut self, target: &str, fields: Map<String, Value>) {
+        if let Some(last) = self.components.last_mut().filter(|_| !fields.is_empty()) {
+            last["native"] = json!({ target: fields });
+        }
     }
 
     /// An `mcp/<leaf>` component made of one reconstructed `server.json`.

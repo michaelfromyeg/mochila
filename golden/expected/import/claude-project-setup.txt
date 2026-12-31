@@ -1,0 +1,37 @@
+# import/claude-project-setup
+
+$ mochila import repo/.claude --out shared --json
+exit 0
+-- stdout
+| {"kind":"setup","name":"shared","manifest":"shared/mochila.yaml","out":"shared","files":3,"warnings":[],"keys":[]}
++ work/shared/AGENTS.md
+| Use tabs.
++ work/shared/mcp/docs/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/docs",
+|   "description": "Imported docs MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://docs.example/mcp"
+|     }
+|   ]
+| }
++ work/shared/mochila.yaml
+| name: shared
+| version: 0.1.0
+| owner:
+|   name: me
+|   namespace: com.imported
+| components:
+|   - instructions: AGENTS.md
+|   - skill: skills/lint
+|   - mcp: mcp/docs
++ work/shared/skills/lint/SKILL.md
+| ---
+| name: lint
+| description: Lints.
+| ---
+| Run the linter.

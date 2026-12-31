@@ -14,6 +14,29 @@ mochila unapply com.me/dots               # remove everything it placed
 mochila unapply                           # list the plugins applied here
 ```
 
+## Start from the setup you have
+
+If you already use Claude Code, begin with what's in `~/.claude`:
+
+```sh
+mochila import ~/.claude --out my-setup
+mochila apply my-setup --dry-run   # look first
+mochila apply my-setup             # every other harness now has it too
+```
+
+`my-setup` gets your `CLAUDE.md` (as `AGENTS.md`), skills, sub-agents, commands, hooks and the
+MCP servers in `~/.claude.json`. Edit it from then on and apply again. A project's `.claude`
+imports the same way, with its `CLAUDE.md` and `.mcp.json`.
+
+- API keys in your MCP servers aren't copied. Each becomes a `${NAME}` reference, and import
+  lists the variables to set (see [Keys for MCP servers](#keys-for-mcp-servers)). It finds
+  them by name and shape, so look through `mcp/*/server.json` before you commit it.
+- Hook scripts stay where they are; `hooks/hooks.json` runs them from there.
+- Claude Code's plugins, permissions, rules and output styles aren't imported, nor is a hook
+  that isn't a shell command. Import lists what it leaves out.
+- `mochila unapply com.imported/my-setup` takes it all out again and leaves your Claude Code
+  setup in place.
+
 ## Project scope
 
 In a repo, `--scope project` writes the project-level files each harness reads

@@ -7,6 +7,7 @@
 
 mod components;
 mod hooks;
+mod keys;
 mod marketplace;
 mod server_json;
 
@@ -23,8 +24,11 @@ pub use components::{Components, with_name};
 pub use hooks::{
     add_canonical_hooks, command_group, from_plugin_root, hook_sources, inside_plugin,
 };
+pub use keys::{Keys, NeededKey, holds_key};
 pub use marketplace::{marketplace, plugin_source};
-pub use server_json::{header_list, mcp_servers, npx_package, run_config_server, server_base};
+pub use server_json::{
+    header_list, mcp_servers, npx_package, remote_type, run_config_server, server_base,
+};
 
 #[derive(Debug, Clone, Default)]
 pub struct ImportOptions {
@@ -59,6 +63,14 @@ pub enum ImportResult {
         warnings: Vec<String>,
     },
     Marketplace(ImportedMarketplace),
+    /// A user's or project's own config: `mochila apply` puts it in every harness.
+    Setup {
+        plugin: Value,
+        files: Vec<Artifact>,
+        warnings: Vec<String>,
+        /// Keys left out of the files, for the user to set.
+        keys: Vec<NeededKey>,
+    },
 }
 
 /// A native marketplace catalog. Its plugins aren't imported yet: the caller imports

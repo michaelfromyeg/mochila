@@ -1,4 +1,4 @@
-//! `mochila import`: turn a harness-native plugin or marketplace into a mochila source.
+//! `mochila import`: turn a harness's plugin, marketplace or setup into a mochila source.
 
 use serde_json::{Value, json};
 
@@ -15,7 +15,8 @@ pub(super) fn import(dir: &str, from: &str, out: &str, namespace: Option<&str>) 
     };
     let namespace = namespace.filter(|n| !n.is_empty());
     let res = crate::core::import::import_native_plugin(dir, adapter, out, namespace)?;
-    let is_plugin = res.kind == ImportKind::Plugin;
+    let is_plugin = res.kind != ImportKind::Marketplace;
+    let is_setup = res.kind == ImportKind::Setup;
     let mut data = json!({
         "kind": res.kind.as_str(),
         "name": res.name,
@@ -24,6 +25,13 @@ pub(super) fn import(dir: &str, from: &str, out: &str, namespace: Option<&str>) 
     });
     if is_plugin {
         data["files"] = json!(res.file_count);
+        if is_setup {
+            data["warnings"] = json!(res.warnings);
+            let keys = res.keys.iter();
+            data["keys"] = keys
+                .map(|k| json!({ "name": k.name, "server": k.server }))
+                .collect();
+        }
     } else {
         let plugins: Vec<Value> = res
             .plugins
@@ -58,6 +66,17 @@ pub(super) fn import(dir: &str, from: &str, out: &str, namespace: Option<&str>) 
             "  plugin {source} is remote: kept as a reference, not imported"
         ));
     }
-    log::info(&format!("  next: mochila build {}", res.out_dir));
+    if !res.keys.is_empty() {
+        log::info("  keys left out of these files; set each one before you apply:");
+        for key in &res.keys {
+            log::info(&format!("    {}  ({})", key.name, key.server));
+        }
+    }
+    let next = if is_setup {
+        format!("mochila apply {} --dry-run", res.out_dir)
+    } else {
+        format!("mochila build {}", res.out_dir)
+    };
+    log::info(&format!("  next: {next}"));
     Ok(())
 }

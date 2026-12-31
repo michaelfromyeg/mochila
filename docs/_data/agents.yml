@@ -1,0 +1,122 @@
+# What 3.1.0 really wrote for a setup with instructions, a skill, a sub-agent and an MCP server.
+- name: Claude Code
+  coat: "#d9783a"
+  files:
+    - "~/.claude/CLAUDE.md"
+    - "~/.claude/skills/review/"
+    - "~/.claude/agents/tester.md"
+    - "~/.claude.json"
+  note: "I imported from this one. The key that was sitting in the file is now an environment variable, which is where it should have been anyway."
+  path: "~/.claude.json"
+  server: |
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      }
+    }
+- name: Codex
+  coat: "#2c2724"
+  files:
+    - "~/.codex/AGENTS.md"
+    - "~/.agents/skills/review/"
+    - "~/.codex/agents/tester.toml"
+    - "~/.codex/config.toml"
+  note: "Everything here is TOML, even the sub-agents."
+  path: "~/.codex/config.toml"
+  server: |
+    [mcp_servers.github]
+    url = "https://api.githubcopilot.com/mcp/"
+    bearer_token_env_var = "GITHUB_TOKEN"
+- name: Cursor
+  coat: "#8d97a3"
+  files:
+    - "~/.agents/skills/review/"
+    - "~/.cursor/mcp.json"
+  note: "A short list, because Cursor already reads Claude Code's sub-agents. Its global instructions live in a settings screen (not a file), so those only work per project."
+  path: "~/.cursor/mcp.json"
+  server: |
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${env:GITHUB_TOKEN}"
+      }
+    }
+- name: Copilot
+  coat: "#ffffff"
+  files:
+    - "~/.copilot/copilot-instructions.md"
+    - "~/.agents/skills/review/"
+    - "~/.copilot/agents/tester.agent.md"
+    - "~/.copilot/mcp-config.json"
+  note: "Nearly the same as Claude Code's, plus a list of which tools it's allowed to use."
+  path: "~/.copilot/mcp-config.json"
+  server: |
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      },
+      "tools": [
+        "*"
+      ]
+    }
+- name: OpenCode
+  coat: "#f2bd45"
+  files:
+    - "~/.config/opencode/AGENTS.md"
+    - "~/.agents/skills/review/"
+    - "~/.config/opencode/agents/tester.md"
+    - "~/.config/opencode/opencode.json"
+  note: "Look closely at the brackets. Cursor wants a dollar sign in front of them; OpenCode doesn't."
+  path: "~/.config/opencode/opencode.json"
+  server: |
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer {env:GITHUB_TOKEN}"
+      },
+      "enabled": true
+    }
+- name: Antigravity
+  coat: "#e58f9d"
+  files:
+    - "~/.gemini/GEMINI.md"
+    - "~/.agents/skills/review/"
+    - "~/.gemini/config/agents/tester.md"
+  note: "No GitHub server for this one. Antigravity can't read a key from an environment variable, and Mochila won't write your key into a file. Servers that don't need a key are fine."
+- name: pi
+  coat: "#bfa27c"
+  files:
+    - "~/.pi/agent/AGENTS.md"
+    - "~/.agents/skills/review/"
+    - "~/.pi/agent/mcp.json"
+  note: "pi doesn't do sub-agents, so it doesn't get one."
+  path: "~/.pi/agent/mcp.json"
+  server: |
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      }
+    }
+- name: oh-my-pi
+  coat: "#a274c9"
+  files:
+    - "~/.omp/agent/AGENTS.md"
+    - "~/.omp/agent/skills/review/"
+    - "~/.omp/agent/agents/tester.md"
+    - "~/.omp/agent/mcp.json"
+  note: "It keeps its own copy of everything, skills included."
+  path: "~/.omp/agent/mcp.json"
+  server: |
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      }
+    }

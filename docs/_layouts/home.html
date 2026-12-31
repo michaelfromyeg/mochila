@@ -3,26 +3,16 @@
 <head>
 {% include head.html %}
 </head>
-<body>
-{% include top.html %}
-<main id="main" class="home">
+<body class="home">
+<main id="main">
 {{ content }}
 </main>
-<footer class="foot">
-  {% include mark.html %}
-  <p>A <em>mochila</em> (moh-CHEE-lah) was the leather cover that carried the Pony Express mail. At each station the rider pulled it off one horse and threw it over the next.</p>
-  <p><a href="https://github.com/michaelfromyeg/mochila">GitHub</a> <a href="{{ '/getting-started.html' | relative_url }}">Docs</a> <a href="https://github.com/michaelfromyeg/mochila/releases">Releases</a></p>
+<footer>
+  <span>Made by <a href="https://michaeldemar.co">Michael DeMarco</a></span>
+  <a href="https://github.com/michaelfromyeg/mochila">GitHub</a>
+  <a href="{{ '/getting-started.html' | relative_url }}">Docs</a>
+  <a href="https://github.com/michaelfromyeg/mochila/releases">Releases</a>
 </footer>
-<script>
-  for (const button of document.querySelectorAll(".copy button")) {
-    button.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(button.previousElementSibling.textContent);
-      button.textContent = "Copied";
-      setTimeout(() => (button.textContent = "Copy"), 1500);
-    });
-  }
-  const video = document.querySelector(".demo video");
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {});
-</script>
+<script src="{{ '/assets/home.js' | relative_url }}"></script>
 </body>
 </html>

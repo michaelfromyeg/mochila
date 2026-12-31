@@ -14,6 +14,9 @@ exit 0
 |   write  ~/.codex/AGENTS.md
 |   write  ~/.codex/rules/dots.rules
 |   write  ~/.cursor/commands/ship.md
+|   write  ~/.copilot/agents/reviewer.agent.md
+|   write  ~/.copilot/skills/ship/SKILL.md
+|   write  ~/.copilot/copilot-instructions.md
 |   write  ~/.config/opencode/agents/reviewer.md
 |   write  ~/.config/opencode/commands/ship.md
 |   write  ~/.config/opencode/AGENTS.md
@@ -67,6 +70,14 @@ exit 0
 |   add    ~/.cursor/cli-config.json permissions.deny
 |   set    ~/.cursor/cli-config.json attribution.attributeCommitsToAgent
 |   set    ~/.cursor/cli-config.json attribution.attributePRsToAgent
+|   set    ~/.copilot/mcp-config.json mcpServers.tldraw
+|   set    ~/.copilot/mcp-config.json mcpServers.weather
+|   set    ~/.copilot/hooks/mochila.json version
+|   add    ~/.copilot/hooks/mochila.json hooks.SessionStart
+|   add    ~/.copilot/hooks/mochila.json hooks.PreToolUse
+|   add    ~/.copilot/hooks/mochila.json hooks.Stop
+|   set    ~/.copilot/settings.json effortLevel
+|   set    ~/.copilot/settings.json includeCoAuthoredBy
 |   set    ~/.config/opencode/opencode.json mcp.tldraw
 |   set    ~/.config/opencode/opencode.json mcp.weather
 |   set    ~/.config/opencode/opencode.json permission
@@ -97,7 +108,7 @@ exit 0
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.ask
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.deny
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.deny
-| com.me/dots: would make 94 change(s)
+| com.me/dots: would make 105 change(s)
 -- stderr
 |   skip   com.me/dots:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
 |   skip   com.me/dots:settings for codex: permissions.mode accept-edits: Codex has no edits-only mode (workspace-write also runs commands unasked)
@@ -113,6 +124,11 @@ exit 0
 |   skip   com.me/dots:settings for cursor: permissions.ask {"shell":"git push"}: Cursor has no ask list
 |   skip   com.me/dots:settings for cursor: effort: Cursor has no effort setting
 |   skip   com.me/dots:settings for cursor: env: Cursor has no setting for command environment variables
+|   skip   com.me/dots:settings for copilot: permissions.mode accept-edits: Copilot has no edits-only mode
+|   skip   com.me/dots:settings for copilot: permissions.allow: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.ask: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.deny: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: env: Copilot has no setting for command environment variables
 |   skip   com.me/dots:agent-env for opencode: OpenCode has no command hooks (its plugins are JavaScript modules)
 |   skip   com.me/dots:settings for opencode: permissions.deny {"fetch":"example.com"}: OpenCode's webfetch permission can't name a domain
 |   skip   com.me/dots:settings for opencode: effort: OpenCode sets it per model as `provider/model#variant`, and an unknown variant fails the run; use passthrough.opencode
@@ -149,6 +165,9 @@ exit 0
 |   write  ~/.codex/AGENTS.md
 |   write  ~/.codex/rules/dots.rules
 |   write  ~/.cursor/commands/ship.md
+|   write  ~/.copilot/agents/reviewer.agent.md
+|   write  ~/.copilot/skills/ship/SKILL.md
+|   write  ~/.copilot/copilot-instructions.md
 |   write  ~/.config/opencode/agents/reviewer.md
 |   write  ~/.config/opencode/commands/ship.md
 |   write  ~/.config/opencode/AGENTS.md
@@ -202,6 +221,14 @@ exit 0
 |   add    ~/.cursor/cli-config.json permissions.deny
 |   set    ~/.cursor/cli-config.json attribution.attributeCommitsToAgent
 |   set    ~/.cursor/cli-config.json attribution.attributePRsToAgent
+|   set    ~/.copilot/mcp-config.json mcpServers.tldraw
+|   set    ~/.copilot/mcp-config.json mcpServers.weather
+|   set    ~/.copilot/hooks/mochila.json version
+|   add    ~/.copilot/hooks/mochila.json hooks.SessionStart
+|   add    ~/.copilot/hooks/mochila.json hooks.PreToolUse
+|   add    ~/.copilot/hooks/mochila.json hooks.Stop
+|   set    ~/.copilot/settings.json effortLevel
+|   set    ~/.copilot/settings.json includeCoAuthoredBy
 |   set    ~/.config/opencode/opencode.json mcp.tldraw
 |   set    ~/.config/opencode/opencode.json mcp.weather
 |   set    ~/.config/opencode/opencode.json permission
@@ -232,7 +259,7 @@ exit 0
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.ask
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.deny
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.deny
-| com.me/dots: made 94 change(s)
+| com.me/dots: made 105 change(s)
 -- stderr
 |   skip   com.me/dots:ship for codex: Codex has no custom commands since 0.118; ship it as a skill instead
 |   skip   com.me/dots:settings for codex: permissions.mode accept-edits: Codex has no edits-only mode (workspace-write also runs commands unasked)
@@ -248,6 +275,11 @@ exit 0
 |   skip   com.me/dots:settings for cursor: permissions.ask {"shell":"git push"}: Cursor has no ask list
 |   skip   com.me/dots:settings for cursor: effort: Cursor has no effort setting
 |   skip   com.me/dots:settings for cursor: env: Cursor has no setting for command environment variables
+|   skip   com.me/dots:settings for copilot: permissions.mode accept-edits: Copilot has no edits-only mode
+|   skip   com.me/dots:settings for copilot: permissions.allow: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.ask: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.deny: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: env: Copilot has no setting for command environment variables
 |   skip   com.me/dots:agent-env for opencode: OpenCode has no command hooks (its plugins are JavaScript modules)
 |   skip   com.me/dots:settings for opencode: permissions.deny {"fetch":"example.com"}: OpenCode's webfetch permission can't name a domain
 |   skip   com.me/dots:settings for opencode: effort: OpenCode sets it per model as `provider/model#variant`, and an unknown variant fails the run; use passthrough.opencode
@@ -500,6 +532,76 @@ exit 0
 |     "github_get_issue": "allow"
 |   }
 | }
++ home/.copilot/agents/reviewer.agent.md
+| ---
+| name: reviewer
+| description: Reviews a diff for correctness bugs before it is committed.
+| tools: Read, Grep, Bash
+| ---
+| You review diffs. Report only high-confidence bugs, each with a file and line.
++ home/.copilot/copilot-instructions.md
+| Be concise. Prefer plain text.
++ home/.copilot/hooks/mochila.json
+| {
+|   "version": 1,
+|   "hooks": {
+|     "SessionStart": [
+|       {
+|         "type": "command",
+|         "command": "$HOME/bin/agent-env",
+|         "timeout": 10
+|       }
+|     ],
+|     "PreToolUse": [
+|       {
+|         "type": "command",
+|         "command": "$HOME/bin/guard",
+|         "matcher": "Bash"
+|       }
+|     ],
+|     "Stop": [
+|       {
+|         "type": "command",
+|         "command": "$HOME/bin/notify"
+|       }
+|     ]
+|   }
+| }
++ home/.copilot/mcp-config.json
+| {
+|   "mcpServers": {
+|     "tldraw": {
+|       "type": "http",
+|       "url": "https://tldraw.example/mcp",
+|       "tools": [
+|         "*"
+|       ]
+|     },
+|     "weather": {
+|       "type": "local",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.2.0"
+|       ],
+|       "tools": [
+|         "*"
+|       ]
+|     }
+|   }
+| }
++ home/.copilot/settings.json
+| {
+|   "effortLevel": "high",
+|   "includeCoAuthoredBy": false
+| }
++ home/.copilot/skills/ship/SKILL.md
+| ---
+| name: ship
+| description: Commit, push and open a pull request for the current branch.
+| disable-model-invocation: true
+| ---
+| Commit the staged changes, push the branch and open a pull request titled $ARGUMENTS.
 + home/.cursor/cli-config.json
 | {
 |   "permissions": {
@@ -1148,6 +1250,7 @@ exit 0
 |           "hash": "14a4d550a0e4b8b15c6a94f9e666531cbbf43e860364575e3d56bcc7aaa5f6b7",
 |           "targets": [
 |             "codex",
+|             "copilot",
 |             "opencode",
 |             "pi"
 |           ]
@@ -1158,6 +1261,7 @@ exit 0
 |           "hash": "3d71361fd67b41dbd2a5b1949f21f4fe12e216f8a830fcf458fd8329f6de62fc",
 |           "targets": [
 |             "codex",
+|             "copilot",
 |             "opencode",
 |             "pi"
 |           ]
@@ -1475,6 +1579,146 @@ exit 0
 |           "value": false,
 |           "targets": [
 |             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".copilot/agents/reviewer.agent.md",
+|           "hash": "96f5df6a949178e92ba7af4ad43a0b72ba3c9e791ccb5c8a31a94128bc946add",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".copilot/skills/ship/SKILL.md",
+|           "hash": "6faa1efbc9f500997a02f4d5314a9452b1431f1370dca842534f884797befa54",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "file",
+|           "path": ".copilot/copilot-instructions.md",
+|           "hash": "5fd59ba78e641bc196ae9b5a6e3c56ef8ecfedd54b08c6e9fd5c3408654c7bf1",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/mcp-config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "tldraw"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://tldraw.example/mcp",
+|             "tools": [
+|               "*"
+|             ]
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/mcp-config.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "weather"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": "npx",
+|             "args": [
+|               "-y",
+|               "@acme/weather-mcp@1.2.0"
+|             ],
+|             "tools": [
+|               "*"
+|             ]
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".copilot/hooks/mochila.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "SessionStart"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "$HOME/bin/agent-env",
+|             "timeout": 10
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".copilot/hooks/mochila.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "PreToolUse"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "$HOME/bin/guard",
+|             "matcher": "Bash"
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "element",
+|           "path": ".copilot/hooks/mochila.json",
+|           "format": "json",
+|           "key": [
+|             "hooks",
+|             "Stop"
+|           ],
+|           "value": {
+|             "type": "command",
+|             "command": "$HOME/bin/notify"
+|           },
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/settings.json",
+|           "format": "json",
+|           "key": [
+|             "effortLevel"
+|           ],
+|           "value": "high",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/settings.json",
+|           "format": "json",
+|           "key": [
+|             "includeCoAuthoredBy"
+|           ],
+|           "value": false,
+|           "targets": [
+|             "copilot"
 |           ]
 |         },
 |         {
@@ -2168,6 +2412,11 @@ exit 0
 |   skip   com.me/dots:settings for cursor: permissions.ask {"shell":"git push"}: Cursor has no ask list
 |   skip   com.me/dots:settings for cursor: effort: Cursor has no effort setting
 |   skip   com.me/dots:settings for cursor: env: Cursor has no setting for command environment variables
+|   skip   com.me/dots:settings for copilot: permissions.mode accept-edits: Copilot has no edits-only mode
+|   skip   com.me/dots:settings for copilot: permissions.allow: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.ask: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.deny: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: env: Copilot has no setting for command environment variables
 |   skip   com.me/dots:agent-env for opencode: OpenCode has no command hooks (its plugins are JavaScript modules)
 |   skip   com.me/dots:settings for opencode: permissions.deny {"fetch":"example.com"}: OpenCode's webfetch permission can't name a domain
 |   skip   com.me/dots:settings for opencode: effort: OpenCode sets it per model as `provider/model#variant`, and an unknown variant fails the run; use passthrough.opencode
@@ -2209,6 +2458,11 @@ exit 0
 |   skip   com.me/dots:settings for cursor: permissions.ask {"shell":"git push"}: Cursor has no ask list
 |   skip   com.me/dots:settings for cursor: effort: Cursor has no effort setting
 |   skip   com.me/dots:settings for cursor: env: Cursor has no setting for command environment variables
+|   skip   com.me/dots:settings for copilot: permissions.mode accept-edits: Copilot has no edits-only mode
+|   skip   com.me/dots:settings for copilot: permissions.allow: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.ask: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: permissions.deny: Copilot takes tool rules only as command-line flags
+|   skip   com.me/dots:settings for copilot: env: Copilot has no setting for command environment variables
 |   skip   com.me/dots:agent-env for opencode: OpenCode has no command hooks (its plugins are JavaScript modules)
 |   skip   com.me/dots:settings for opencode: permissions.deny {"fetch":"example.com"}: OpenCode's webfetch permission can't name a domain
 |   skip   com.me/dots:settings for opencode: effort: OpenCode sets it per model as `provider/model#variant`, and an unknown variant fails the run; use passthrough.opencode
@@ -2250,6 +2504,9 @@ exit 0
 |   delete ~/.codex/AGENTS.md
 |   delete ~/.codex/rules/dots.rules
 |   delete ~/.cursor/commands/ship.md
+|   delete ~/.copilot/agents/reviewer.agent.md
+|   delete ~/.copilot/skills/ship/SKILL.md
+|   delete ~/.copilot/copilot-instructions.md
 |   delete ~/.config/opencode/agents/reviewer.md
 |   delete ~/.config/opencode/commands/ship.md
 |   delete ~/.config/opencode/AGENTS.md
@@ -2303,6 +2560,13 @@ exit 0
 |   remove ~/.cursor/cli-config.json permissions.deny
 |   unset  ~/.cursor/cli-config.json attribution.attributeCommitsToAgent
 |   unset  ~/.cursor/cli-config.json attribution.attributePRsToAgent
+|   unset  ~/.copilot/mcp-config.json mcpServers.tldraw
+|   unset  ~/.copilot/mcp-config.json mcpServers.weather
+|   remove ~/.copilot/hooks/mochila.json hooks.SessionStart
+|   remove ~/.copilot/hooks/mochila.json hooks.PreToolUse
+|   remove ~/.copilot/hooks/mochila.json hooks.Stop
+|   unset  ~/.copilot/settings.json effortLevel
+|   unset  ~/.copilot/settings.json includeCoAuthoredBy
 |   unset  ~/.config/opencode/opencode.json mcp.tldraw
 |   unset  ~/.config/opencode/opencode.json mcp.weather
 |   unset  ~/.config/opencode/opencode.json permission
@@ -2333,7 +2597,7 @@ exit 0
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.ask
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.deny
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.deny
-| com.me/dots: 94 change(s)
+| com.me/dots: 104 change(s)
 
 $ mochila unapply com.me/dots
 exit 0
@@ -2349,6 +2613,9 @@ exit 0
 |   delete ~/.codex/AGENTS.md
 |   delete ~/.codex/rules/dots.rules
 |   delete ~/.cursor/commands/ship.md
+|   delete ~/.copilot/agents/reviewer.agent.md
+|   delete ~/.copilot/skills/ship/SKILL.md
+|   delete ~/.copilot/copilot-instructions.md
 |   delete ~/.config/opencode/agents/reviewer.md
 |   delete ~/.config/opencode/commands/ship.md
 |   delete ~/.config/opencode/AGENTS.md
@@ -2402,6 +2669,13 @@ exit 0
 |   remove ~/.cursor/cli-config.json permissions.deny
 |   unset  ~/.cursor/cli-config.json attribution.attributeCommitsToAgent
 |   unset  ~/.cursor/cli-config.json attribution.attributePRsToAgent
+|   unset  ~/.copilot/mcp-config.json mcpServers.tldraw
+|   unset  ~/.copilot/mcp-config.json mcpServers.weather
+|   remove ~/.copilot/hooks/mochila.json hooks.SessionStart
+|   remove ~/.copilot/hooks/mochila.json hooks.PreToolUse
+|   remove ~/.copilot/hooks/mochila.json hooks.Stop
+|   unset  ~/.copilot/settings.json effortLevel
+|   unset  ~/.copilot/settings.json includeCoAuthoredBy
 |   unset  ~/.config/opencode/opencode.json mcp.tldraw
 |   unset  ~/.config/opencode/opencode.json mcp.weather
 |   unset  ~/.config/opencode/opencode.json permission
@@ -2432,7 +2706,7 @@ exit 0
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.ask
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.deny
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.deny
-| com.me/dots: 94 change(s)
+| com.me/dots: 104 change(s)
 - home/.agents/skills/greet/SKILL.md
 - home/.agents/skills/greet/scripts/wave.sh
 - home/.claude.json
@@ -2451,6 +2725,15 @@ exit 0
 - home/.config/opencode/agents/reviewer.md
 - home/.config/opencode/commands/ship.md
 - home/.config/opencode/opencode.json
+- home/.copilot/agents/reviewer.agent.md
+- home/.copilot/copilot-instructions.md
+~ home/.copilot/hooks/mochila.json
+| {
+|   "version": 1
+| }
+- home/.copilot/mcp-config.json
+- home/.copilot/settings.json
+- home/.copilot/skills/ship/SKILL.md
 - home/.cursor/cli-config.json
 - home/.cursor/commands/ship.md
 - home/.cursor/mcp.json

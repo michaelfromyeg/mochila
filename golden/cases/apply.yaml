@@ -303,6 +303,26 @@
     - mochila: apply dots --target claude,cursor
     - mochila: unapply com.me/dots
 
+- name: copilot
+  fixtures: { work/dots: golden/fixtures/dots }
+  files:
+    home/.copilot/hooks/mine.json: |
+      { "version": 1, "hooks": { "Stop": [{ "type": "command", "command": "mine" }] } }
+    home/.copilot/settings.json: |
+      { "theme": "dark" }
+  steps:
+    - mochila: apply dots --target copilot
+    - mochila: apply dots --target claude,copilot
+    - mochila: unapply com.me/dots
+
+# Copilot reads Claude Code's files in a project, so it gets its own only without them.
+- name: copilot-project
+  fixtures: { work/dots: golden/fixtures/dots }
+  steps:
+    - mochila: apply dots --scope project --into repo --target copilot
+    - mochila: apply dots --scope project --into repo --target claude,copilot
+    - mochila: unapply com.me/dots --scope project --into repo
+
 - name: antigravity
   fixtures: { work/dots: golden/fixtures/dots }
   files:

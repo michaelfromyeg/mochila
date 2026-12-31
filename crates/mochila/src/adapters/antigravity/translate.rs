@@ -181,19 +181,8 @@ pub fn command_skill(md: &str, leaf: &str, skills: &[String]) -> Translated {
             "command {leaf}: the plugin has a skill of the same name, which Antigravity uses; command left out"
         ));
     }
-    let (data, body) = split_markdown(md);
-    let description = data
-        .get("description")
-        .and_then(Value::as_str)
-        .filter(|d| !d.trim().is_empty())
-        .map_or_else(|| format!("Run the {leaf} command."), String::from);
-    let skill = json!({
-        "name": leaf,
-        "description": description,
-        "disable-model-invocation": true,
-    });
     Translated {
-        contents: Some(frontmatter::render(&skill, &body)),
+        contents: Some(frontmatter::command_skill(md, leaf)),
         notes: Vec::new(),
     }
 }

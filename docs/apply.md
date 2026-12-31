@@ -67,14 +67,14 @@ Instructions go to the repo's `AGENTS.md`, which Codex, pi and omp read, and
 `mochila.yaml` points `instructions` at `AGENTS.md`, that file is left as it is.
 Project-scope paths differ from the user table below as follows:
 
-| kind           | Claude Code          | Codex           | Cursor              | pi                | oh-my-pi          | Antigravity         |
-|----------------|----------------------|-----------------|---------------------|-------------------|-------------------|---------------------|
-| `skill`        | `.claude/skills/`    | `.agents/skills/` | `.agents/skills/`*  | `.agents/skills/` | `.omp/skills/`  | `.agents/skills/`   |
-| `agent`        | `.claude/agents/`    | `.codex/agents/`  | `.cursor/agents/`*  | -               | `.omp/agents/`    | `.agents/agents/`   |
-| `command`      | `.claude/commands/`  | - (user only)   | `.cursor/commands/` | `.pi/prompts/`    | `.omp/commands/`  | `.agents/skills/`** |
-| `instructions` | `AGENTS.md` + `CLAUDE.md` | `AGENTS.md` | `AGENTS.md`        | `AGENTS.md`     | `AGENTS.md`       | `AGENTS.md`         |
-| `mcp`          | `.mcp.json`          | `.codex/config.toml` | `.cursor/mcp.json` | `.pi/mcp.json` | `.omp/mcp.json` | `.agents/mcp_config.json` |
-| `hook` (.json) | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json`* | -          | -                 | `.agents/hooks.json` |
+| kind           | Claude Code          | Codex           | Cursor              | pi                | oh-my-pi          | Antigravity         | Copilot CLI |
+|----------------|----------------------|-----------------|---------------------|-------------------|-------------------|---------------------| --- |
+| `skill`        | `.claude/skills/`    | `.agents/skills/` | `.agents/skills/`*  | `.agents/skills/` | `.omp/skills/`  | `.agents/skills/`   | `.agents/skills/` |
+| `agent`        | `.claude/agents/`    | `.codex/agents/`  | `.cursor/agents/`*  | -               | `.omp/agents/`    | `.agents/agents/`   | `.github/agents/` |
+| `command`      | `.claude/commands/`  | - (user only)   | `.cursor/commands/` | `.pi/prompts/`    | `.omp/commands/`  | `.agents/skills/`** | `.github/skills/`\*\*\*\* |
+| `instructions` | `AGENTS.md` + `CLAUDE.md` | `AGENTS.md` | `AGENTS.md`        | `AGENTS.md`     | `AGENTS.md`       | `AGENTS.md`         | `AGENTS.md` |
+| `mcp`          | `.mcp.json`          | `.codex/config.toml` | `.cursor/mcp.json` | `.pi/mcp.json` | `.omp/mcp.json` | `.agents/mcp_config.json` | `.mcp.json`\*\*\*\* |
+| `hook` (.json) | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json`* | -          | -                 | `.agents/hooks.json` | `.github/hooks/mochila.json`\*\*\*\* |
 
 \* Cursor also reads Claude Code's skills, agents and hooks and the shared
 `.agents/skills` (its third-party import setting, on by default and always on in its
@@ -87,8 +87,15 @@ their glob and description modes.
 
 \*\* Antigravity has no commands, so a command becomes a skill that runs only when you
 type its name. In a project that skill would sit in `.agents/skills`, where Codex,
-Cursor, OpenCode, pi and oh-my-pi would load it as one of theirs, so mochila skips it when
+Copilot, Cursor, OpenCode, pi and oh-my-pi would load it as one of theirs, so mochila skips it when
 the same apply writes for any of them.
+
+\*\*\*\* In a project, Copilot CLI also reads Claude Code's commands, hooks and `.mcp.json`
+(it reads nothing in `~/.claude`). When the same apply writes those for Claude
+Code, Copilot gets nothing extra, or each hook would run twice. Otherwise a command becomes
+a skill that runs only when you type its name. `copilot -p "/name"` can't run one; an
+interactive session can. A sub-agent's `model` is left out, since Copilot's names differ
+and one it doesn't know stops the sub-agent; set `native.copilot.model` to choose one.
 
 ### Text for some harnesses only
 
@@ -96,17 +103,17 @@ the same apply writes for any of them.
 and in a project most of them read the same `AGENTS.md` and `.agents/skills`:
 
 - When Claude Code's instructions differ from the others', `CLAUDE.md` holds its whole
-  text instead of importing `AGENTS.md`. Cursor reads `CLAUDE.md` as well, so it gets
-  Claude Code's text too, and mochila says so.
+  text instead of importing `AGENTS.md`. Cursor and Copilot read `CLAUDE.md` as well, so
+  they get Claude Code's text too, and mochila says so.
 - When harnesses that share a file would get different text, the apply fails before
   writing anything.
-- Cursor and Antigravity often read a skill or agent from another harness's directory.
+- Cursor, Copilot and Antigravity often read a skill or agent from another harness's directory.
   They then get that harness's text, and mochila says so.
 - A file with markers can't also be the file harnesses read, so keep the source somewhere
   like `agents/AGENTS.md`. A skill or agent with markers is copied rather than linked.
 
 At the user scope each harness has its own instructions file, so only skills are shared
-(`~/.agents/skills`, read by Codex, OpenCode and pi).
+(`~/.agents/skills`, read by Codex, Copilot, OpenCode and pi).
 
 ### Keys for MCP servers
 
@@ -122,7 +129,7 @@ Each harness then reads `GITHUB_TOKEN` from its own environment when it starts t
 
 | harness | reference |
 |---|---|
-| Claude Code, oh-my-pi | `${NAME}` |
+| Claude Code, Copilot CLI, oh-my-pi | `${NAME}` |
 | pi | `${NAME}`, in `env` and `headers` only |
 | Cursor | `${env:NAME}` |
 | OpenCode | `{env:NAME}` |
@@ -198,19 +205,20 @@ The selection is remembered in `.mochila/applied.local.json`, which mochila keep
 their own plugin (here `agents/mcp/mochila.yaml`), apart from the one the project scope
 applies.
 
-| kind           | Claude Code                                           | Codex, Cursor, pi, oh-my-pi, Antigravity |
+| kind           | Claude Code                                           | Codex, Copilot, Cursor, pi, oh-my-pi, Antigravity |
 |----------------|-------------------------------------------------------|-----------------------------|
 | `mcp`          | `~/.claude.json` under `projects.<repo path>` (Claude's own local scope) | the project file, if git-ignored |
-| `hook` (.json) | `.claude/settings.local.json`                         | the project file, if git-ignored (Codex, Cursor, Antigravity) |
+| `hook` (.json) | `.claude/settings.local.json`                         | the project file, if git-ignored (Codex, Copilot, Cursor, Antigravity) |
 | `instructions` | `CLAUDE.local.md`                                     | -                           |
-| `settings`     | `.claude/settings.local.json`                         | the project file, if git-ignored (not Antigravity) |
+| `settings`     | `.claude/settings.local.json`                         | the project file, if git-ignored (not Antigravity or Copilot) |
 
 Only Claude has per-developer variants of its files. For the others, the local scope
 writes the project file (`.codex/config.toml`, `.cursor/mcp.json`, `.pi/mcp.json`,
 `.omp/mcp.json`, `.agents/mcp_config.json`, `.codex/hooks.json`, `.cursor/hooks.json`,
 `.agents/hooks.json`) only when git ignores it, and otherwise skips it with the reason,
 so a personal server never lands in a commit. Codex's `AGENTS.override.md` replaces
-`AGENTS.md` rather than adding to it, so local instructions have no Codex place. Cursor runs Claude's `settings.local.json` hooks too.
+`AGENTS.md` rather than adding to it, so local instructions have no Codex place. Cursor and
+Copilot run Claude's `settings.local.json` hooks too.
 
 ## Project-scoped components
 
@@ -255,12 +263,12 @@ own settings. A value is written only where the harness means the same thing, or
 something stricter; anything else is skipped and reported with the reason
 (`mochila apply` prints it), never mapped to something looser.
 
-| mode           | Claude Code `permissions.defaultMode` | Codex `config.toml` | Cursor CLI `approvalMode` | oh-my-pi `tools.approvalMode` | Antigravity |
-|----------------|---------------------------|----------------------------------------------------|----------------|---------------|-------------|
-| `ask`          | `default`                 | `on-request` + `read-only` + `approvals_reviewer = "user"` | `allowlist`    | `always-ask`  | `agentMode ""` + `request-review` |
-| `accept-edits` | `acceptEdits`             | - (no edits-only mode)                              | -              | `write`       | `accept-edits` + `request-review` |
-| `auto`         | `auto` (user only)        | `on-request` + `workspace-write` + `approvals_reviewer = "auto_review"` | `auto-review` | - | `agentMode auto` |
-| `bypass`       | `bypassPermissions` (user only) | `never` + `danger-full-access`                | `unrestricted` | `yolo`        | `accept-edits` + `always-proceed` |
+| mode           | Claude Code `permissions.defaultMode` | Codex `config.toml` | Cursor CLI `approvalMode` | oh-my-pi `tools.approvalMode` | Antigravity | Copilot CLI `defaultPermissionMode` (user only) |
+|----------------|---------------------------|----------------------------------------------------|----------------|---------------|-------------| --- |
+| `ask`          | `default`                 | `on-request` + `read-only` + `approvals_reviewer = "user"` | `allowlist`    | `always-ask`  | `agentMode ""` + `request-review` | `manual` |
+| `accept-edits` | `acceptEdits`             | - (no edits-only mode)                              | -              | `write`       | `accept-edits` + `request-review` | - |
+| `auto`         | `auto` (user only)        | `on-request` + `workspace-write` + `approvals_reviewer = "auto_review"` | `auto-review` | - | `agentMode auto` | `assisted` |
+| `bypass`       | `bypassPermissions` (user only) | `never` + `danger-full-access`                | `unrestricted` | `yolo`        | `accept-edits` + `always-proceed` | `allow-all` |
 
 pi has no approval system (it runs every tool), so a mode other than `bypass` is
 reported as not enforceable. Cursor's approval mode is user-wide (the editor's is set
@@ -283,6 +291,8 @@ Where each harness keeps them:
   allowlists; the CLI's `cli-config.json` (user) or `.cursor/cli.json` (project) gets
   `permissions.allow/deny` for one-word commands, paths, domains and MCP tools.
   Cursor has no ask list, model, effort or env setting.
+- Copilot CLI: `~/.copilot/settings.json`, user scope only: `defaultPermissionMode`,
+  `model`, `effortLevel` and `includeCoAuthoredBy`. Tool rules are command-line flags there.
 - pi: `settings.json` `defaultProvider`/`defaultModel` (from `provider/model`) and
   `defaultThinkingLevel`.
 - oh-my-pi: `config.yml` `tools.approvalMode`, `bash.patterns` (deny first, as the
@@ -304,14 +314,14 @@ Where each harness keeps them:
 
 ## Where things go (user scope)
 
-| kind           | Claude Code                       | Codex                                  | Cursor                       | pi                         | oh-my-pi                    | Antigravity                     | Claude Desktop |
-|----------------|-----------------------------------|----------------------------------------|------------------------------|----------------------------|-----------------------------|---------------------------------|----------------|
-| `skill`        | `~/.claude/skills/<leaf>/`        | `~/.agents/skills/<leaf>/`             | `~/.agents/skills/<leaf>/`*  | `~/.agents/skills/<leaf>/` | `~/.omp/agent/skills/`      | `~/.gemini/config/skills/<leaf>/`*** | -              |
-| `agent`        | `~/.claude/agents/<leaf>.md`      | `~/.codex/agents/<leaf>.toml`          | `~/.cursor/agents/<leaf>.md`* | -                         | `~/.omp/agent/agents/`      | `~/.gemini/config/agents/<leaf>.md` | -              |
-| `command`      | `~/.claude/commands/<leaf>.md`    | - (removed in 0.118)                   | `~/.cursor/commands/<leaf>.md` | `~/.pi/agent/prompts/`   | `~/.omp/agent/commands/`    | `~/.gemini/config/skills/<leaf>/` | -              |
-| `instructions` | `~/.claude/CLAUDE.md`             | `~/.codex/AGENTS.md`                   | - (settings UI only)         | `~/.pi/agent/AGENTS.md`    | `~/.omp/agent/AGENTS.md`    | `~/.gemini/GEMINI.md`           | -              |
-| `mcp`          | `~/.claude.json`                  | `~/.codex/config.toml`                 | `~/.cursor/mcp.json`         | `~/.pi/agent/mcp.json`     | `~/.omp/agent/mcp.json`     | `~/.gemini/config/mcp_config.json` | `claude_desktop_config.json` (stdio only) |
-| `hook` (.json) | `~/.claude/settings.json`         | `~/.codex/hooks.json`                  | `~/.cursor/hooks.json`*      | -                          | -                           | `~/.gemini/config/hooks.json`   | -              |
+| kind           | Claude Code                       | Codex                                  | Cursor                       | pi                         | oh-my-pi                    | Antigravity                     | Claude Desktop | Copilot CLI |
+|----------------|-----------------------------------|----------------------------------------|------------------------------|----------------------------|-----------------------------|---------------------------------|----------------| --- |
+| `skill`        | `~/.claude/skills/<leaf>/`        | `~/.agents/skills/<leaf>/`             | `~/.agents/skills/<leaf>/`*  | `~/.agents/skills/<leaf>/` | `~/.omp/agent/skills/`      | `~/.gemini/config/skills/<leaf>/`*** | -              | `~/.agents/skills/<leaf>/` |
+| `agent`        | `~/.claude/agents/<leaf>.md`      | `~/.codex/agents/<leaf>.toml`          | `~/.cursor/agents/<leaf>.md`* | -                         | `~/.omp/agent/agents/`      | `~/.gemini/config/agents/<leaf>.md` | -              | `~/.copilot/agents/<leaf>.agent.md` |
+| `command`      | `~/.claude/commands/<leaf>.md`    | - (removed in 0.118)                   | `~/.cursor/commands/<leaf>.md` | `~/.pi/agent/prompts/`   | `~/.omp/agent/commands/`    | `~/.gemini/config/skills/<leaf>/` | -              | `~/.copilot/skills/<leaf>/` |
+| `instructions` | `~/.claude/CLAUDE.md`             | `~/.codex/AGENTS.md`                   | - (settings UI only)         | `~/.pi/agent/AGENTS.md`    | `~/.omp/agent/AGENTS.md`    | `~/.gemini/GEMINI.md`           | -              | `~/.copilot/copilot-instructions.md` |
+| `mcp`          | `~/.claude.json`                  | `~/.codex/config.toml`                 | `~/.cursor/mcp.json`         | `~/.pi/agent/mcp.json`     | `~/.omp/agent/mcp.json`     | `~/.gemini/config/mcp_config.json` | `claude_desktop_config.json` (stdio only) | `~/.copilot/mcp-config.json` |
+| `hook` (.json) | `~/.claude/settings.json`         | `~/.codex/hooks.json`                  | `~/.cursor/hooks.json`*      | -                          | -                           | `~/.gemini/config/hooks.json`   | -              | `~/.copilot/hooks/mochila.json` |
 
 \*\*\* Antigravity also reads `~/.agents/skills`, so it gets no copy of a skill the same
 apply writes there for another harness.

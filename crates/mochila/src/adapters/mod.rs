@@ -14,7 +14,7 @@ use crate::kit::HarnessAdapter;
 
 /// The targets `mochila apply` always writes skills to `.agents/skills` for, which Cursor and
 /// Antigravity read too.
-pub const SHARED_SKILLS_TARGETS: &[&str] = &["codex", "opencode", "pi"];
+pub const SHARED_SKILLS_TARGETS: &[&str] = &["codex", "copilot", "opencode", "pi"];
 
 /// Every build adapter, in the order targets are compiled and reported.
 pub struct Registry {
@@ -67,6 +67,7 @@ pub fn config_adapters() -> Vec<Box<dyn crate::kit::config::ConfigAdapter>> {
         Box::new(claude::config::ClaudeDesktopConfig),
         Box::new(codex::config::CodexConfig),
         Box::new(cursor::config::CursorConfig),
+        Box::new(copilot::config::CopilotConfig),
         Box::new(opencode::config::OpencodeConfig),
         Box::new(pi::config::PiConfig),
         Box::new(pi::config::OmpConfig),

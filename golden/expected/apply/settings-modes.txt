@@ -15,6 +15,8 @@ exit 0
 |   set    ~/.cursor/cli-config.json approvalMode
 |   add    ~/.cursor/cli-config.json permissions.deny
 |   add    ~/.cursor/cli-config.json permissions.deny
+|   set    ~/.copilot/settings.json defaultPermissionMode
+|   set    ~/.copilot/settings.json effortLevel
 |   set    ~/.config/opencode/opencode.json permission
 |   set    ~/.pi/agent/settings.json defaultThinkingLevel
 |   set    ~/.omp/agent/config.yml tools.approvalMode
@@ -25,13 +27,14 @@ exit 0
 |   set    ~/.gemini/antigravity-cli/settings.json toolPermission
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.deny
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.deny
-| com.me/modes: made 22 change(s)
+| com.me/modes: made 24 change(s)
 -- stderr
 |   skip   com.me/modes:settings for claude: effort max: Claude Code's highest effort level is xhigh
 |   skip   com.me/modes:settings for codex: permissions.deny {"mcp":"github/*"}: Codex rules match commands only
 |   skip   com.me/modes:settings for codex: permissions.deny {"read":"~/.ssh/**"}: Codex rules match commands only
 |   skip   com.me/modes:settings for cursor: permissions.deny {"shell":"rm -rf"}: Cursor's CLI matches one-word commands only
 |   skip   com.me/modes:settings for cursor: effort: Cursor has no effort setting
+|   skip   com.me/modes:settings for copilot: permissions.deny: Copilot takes tool rules only as command-line flags
 |   skip   com.me/modes:settings for opencode: permissions.deny {"read":"~/.ssh/**"}: OpenCode matches paths relative to the project, not absolute ones
 |   skip   com.me/modes:settings for opencode: effort: OpenCode sets it per model as `provider/model#variant`, and an unknown variant fails the run; use passthrough.opencode
 |   skip   com.me/modes:settings for pi: permissions rules: pi has no approval system
@@ -67,6 +70,11 @@ exit 0
 |     },
 |     "github_*": "deny"
 |   }
+| }
++ home/.copilot/settings.json
+| {
+|   "defaultPermissionMode": "allow-all",
+|   "effortLevel": "max"
 | }
 + home/.cursor/cli-config.json
 | {
@@ -244,6 +252,30 @@ exit 0
 |         },
 |         {
 |           "kind": "entry",
+|           "path": ".copilot/settings.json",
+|           "format": "json",
+|           "key": [
+|             "defaultPermissionMode"
+|           ],
+|           "value": "allow-all",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/settings.json",
+|           "format": "json",
+|           "key": [
+|             "effortLevel"
+|           ],
+|           "value": "max",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
 |           "path": ".config/opencode/opencode.json",
 |           "format": "json",
 |           "key": [
@@ -413,6 +445,8 @@ exit 0
 |   unset  ~/.cursor/cli-config.json approvalMode
 |   remove ~/.cursor/cli-config.json permissions.deny
 |   remove ~/.cursor/cli-config.json permissions.deny
+|   unset  ~/.copilot/settings.json defaultPermissionMode
+|   unset  ~/.copilot/settings.json effortLevel
 |   unset  ~/.config/opencode/opencode.json permission
 |   unset  ~/.pi/agent/settings.json defaultThinkingLevel
 |   unset  ~/.omp/agent/config.yml tools.approvalMode
@@ -423,11 +457,12 @@ exit 0
 |   unset  ~/.gemini/antigravity-cli/settings.json toolPermission
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.deny
 |   remove ~/.gemini/antigravity-cli/settings.json permissions.deny
-| com.me/modes: 22 change(s)
+| com.me/modes: 24 change(s)
 - home/.claude/settings.json
 - home/.codex/config.toml
 - home/.codex/rules/modes.rules
 - home/.config/opencode/opencode.json
+- home/.copilot/settings.json
 - home/.cursor/cli-config.json
 - home/.gemini/antigravity-cli/settings.json
 ~ home/.mochila/applied.json
@@ -448,16 +483,19 @@ exit 0
 |   set    ~/.codex/config.toml approvals_reviewer
 |   set    ~/.codex/config.toml model_reasoning_effort
 |   set    ~/.cursor/cli-config.json approvalMode
+|   set    ~/.copilot/settings.json defaultPermissionMode
+|   set    ~/.copilot/settings.json effortLevel
 |   set    ~/.pi/agent/settings.json defaultThinkingLevel
 |   set    ~/.omp/agent/config.yml defaultThinkingLevel
 |   set    ~/.gemini/antigravity-cli/settings.json agentMode
 |   add    ~/.gemini/antigravity-cli/settings.json permissions.ask
-| com.me/auto: made 11 change(s)
+| com.me/auto: made 13 change(s)
 -- stderr
 |   skip   com.me/auto:settings for claude: effort: Claude Code ignores a user-scope effortLevel for current models; set model.claude so it can go under modelSettings
 |   skip   com.me/auto:settings for codex: permissions.ask {"fetch":"github.com"}: Codex rules match commands only
 |   skip   com.me/auto:settings for cursor: permissions.ask {"fetch":"github.com"}: Cursor has no ask list
 |   skip   com.me/auto:settings for cursor: effort: Cursor has no effort setting
+|   skip   com.me/auto:settings for copilot: permissions.ask: Copilot takes tool rules only as command-line flags
 |   skip   com.me/auto:settings for opencode: permissions.mode auto: OpenCode has no reviewer mode
 |   skip   com.me/auto:settings for opencode: permissions.ask {"fetch":"github.com"}: OpenCode's webfetch permission can't name a domain
 |   skip   com.me/auto:settings for opencode: effort: OpenCode sets it per model as `provider/model#variant`, and an unknown variant fails the run; use passthrough.opencode
@@ -480,6 +518,11 @@ exit 0
 | sandbox_mode = "workspace-write"
 | approvals_reviewer = "auto_review"
 | model_reasoning_effort = "low"
++ work/q-home/.copilot/settings.json
+| {
+|   "defaultPermissionMode": "assisted",
+|   "effortLevel": "low"
+| }
 + work/q-home/.cursor/cli-config.json
 | {
 |   "approvalMode": "auto-review"
@@ -583,6 +626,30 @@ exit 0
 |           "value": "auto-review",
 |           "targets": [
 |             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/settings.json",
+|           "format": "json",
+|           "key": [
+|             "defaultPermissionMode"
+|           ],
+|           "value": "assisted",
+|           "targets": [
+|             "copilot"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".copilot/settings.json",
+|           "format": "json",
+|           "key": [
+|             "effortLevel"
+|           ],
+|           "value": "low",
+|           "targets": [
+|             "copilot"
 |           ]
 |         },
 |         {

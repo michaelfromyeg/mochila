@@ -1,20 +1,16 @@
 # Demo: real-world use cases
 
-A runnable script lives at
-[`examples/demo.sh`](https://github.com/michaelfromyeg/mochila/blob/main/examples/demo.sh):
+A runnable script lives at [`examples/demo.sh`](https://github.com/michaelfromyeg/mochila/blob/main/examples/demo.sh):
 
 ```sh
 bash examples/demo.sh
 ```
 
-It needs a Rust toolchain and this repo; the optional eval step also needs an
-authenticated `claude` CLI. Everything else runs offline. Below is the actual output,
-annotated.
+It needs a Rust toolchain and this repo; the optional eval step also needs an authenticated `claude` CLI. Everything else runs offline. Below is the actual output, annotated.
 
 ## 1. A solo dev ships one capability to every harness
 
-You author a plugin once (`mochila.yaml` + a `SKILL.md`), with no per-harness JSON, and compile
-it to all five harnesses. `install` only touches the harnesses you actually have.
+You author a plugin once (`mochila.yaml` + a `SKILL.md`), with no per-harness JSON, and compile it to all five harnesses. `install` only touches the harnesses you actually have.
 
 ```
 com.acme/code-helper: valid (1 components)
@@ -36,8 +32,7 @@ Installed com.acme/code-helper@0.1.0 (project)
 
 ## 2. A company curates an internal marketplace
 
-One `marketplace.yaml` packages many plugins into each harness's native catalog. This is the
-platform-team workflow.
+One `marketplace.yaml` packages many plugins into each harness's native catalog. This is the platform-team workflow.
 
 ```
 Built marketplace acme-tools (2 plugins) -> market/
@@ -50,8 +45,7 @@ Claude catalog lists every plugin:
 
 ## 3. Trust before you ship
 
-The publish gate runs static validation + a security scan + the deterministic eval tier,
-and computes badges. Signing makes the compiled artifacts tamper-evident.
+The publish gate runs static validation + a security scan + the deterministic eval tier, and computes badges. Signing makes the compiled artifacts tamper-evident.
 
 ```
   valid: yes
@@ -70,8 +64,7 @@ verify correctly FAILED (tamper detected)
 
 ## 4. Enterprise managed mode
 
-The same mechanism a solo dev uses, restricted by policy: an org pins installs to its own
-namespaces, and a foreign namespace is blocked.
+The same mechanism a solo dev uses, restricted by policy: an org pins installs to its own namespaces, and a foreign namespace is blocked.
 
 ```
 install correctly BLOCKED (com.acme not in the com.enterprise allowlist)
@@ -79,10 +72,7 @@ install correctly BLOCKED (com.acme not in the com.enterprise allowlist)
 
 ## 5. Evals against the REAL harness
 
-The headline of the eval system: drive the actual headless Claude and assert over what it
-did. Here Mochila installs the `code-review` skill into a scratch project, asks Claude to
-review a file with a planted bug, parses the live `stream-json` trace, and checks that
-Claude read the file and named the bug. It's a real pass, not a mock:
+The headline of the eval system: drive the actual headless Claude and assert over what it did. Here Mochila installs the `code-review` skill into a scratch project, asks Claude to review a file with a planted bug, parses the live `stream-json` trace, and checks that Claude read the file and named the bug. It's a real pass, not a mock:
 
 ```
 Eval: com.acme/sample-plugin:code-review

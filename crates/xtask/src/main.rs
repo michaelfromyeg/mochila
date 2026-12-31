@@ -106,7 +106,7 @@ fn check() -> anyhow::Result<bool> {
             return Ok(false);
         }
     }
-    if !shell(false)? {
+    if !markdown(false)? || !shell(false)? {
         return Ok(false);
     }
     // Dependency checks (deny.toml), where the tools are installed; CI always runs them.
@@ -166,17 +166,39 @@ fn fix() -> anyhow::Result<bool> {
             return Ok(false);
         }
     }
-    shell(true)
+    Ok(markdown(true)? && shell(true)?)
 }
 
-/// The repo's shell scripts: tracked files with a shell shebang.
-fn shell_scripts() -> anyhow::Result<Vec<String>> {
+/// This repo's Markdown, through `mochila fmt`. Test data keeps the bytes it was given.
+fn markdown(write: bool) -> anyhow::Result<bool> {
+    let files: Vec<String> = tracked_files()?
+        .into_iter()
+        .filter(|f| f.ends_with(".md"))
+        .filter(|f| !f.starts_with("fixtures/") && !f.starts_with("golden/"))
+        .collect();
+    let mut args = vec!["fmt"];
+    if !write {
+        args.push("--check");
+    }
+    args.extend(files.iter().map(String::as_str));
+    step(CLI, &args)
+}
+
+fn tracked_files() -> anyhow::Result<Vec<String>> {
     let out = Command::new("git")
         .arg("ls-files")
         .current_dir(root())
         .output()?;
-    let files = String::from_utf8_lossy(&out.stdout)
+    Ok(String::from_utf8_lossy(&out.stdout)
         .lines()
+        .map(String::from)
+        .collect())
+}
+
+/// The repo's shell scripts: tracked files with a shell shebang.
+fn shell_scripts() -> anyhow::Result<Vec<String>> {
+    let files = tracked_files()?
+        .into_iter()
         .filter(|f| {
             std::fs::read(root().join(f)).is_ok_and(|bytes| {
                 let first = bytes.split(|b| *b == b'\n').next().unwrap_or_default();
@@ -184,7 +206,6 @@ fn shell_scripts() -> anyhow::Result<Vec<String>> {
                 first.starts_with("#!") && ["/sh", "bash", "zsh"].iter().any(|s| first.contains(s))
             })
         })
-        .map(String::from)
         .collect();
     Ok(files)
 }

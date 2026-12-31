@@ -85,6 +85,32 @@ and in a project most of them read the same `AGENTS.md` and `.agents/skills`:
 At the user scope each harness has its own instructions file, so only skills are shared
 (`~/.agents/skills`, read by Codex, OpenCode and pi).
 
+### Keys for MCP servers
+
+Refer to a key as `${NAME}` in a server's `env`, `headers`, `args`, `command` or `url`,
+rather than writing it in `server.json`:
+
+```json
+"headers": [{ "name": "Authorization", "value": "Bearer ${GITHUB_TOKEN}" }]
+```
+
+Each harness then reads `GITHUB_TOKEN` from its own environment when it starts the server.
+`mochila apply` writes the reference the way each one spells it:
+
+| harness | reference |
+|---|---|
+| Claude Code, oh-my-pi | `${NAME}` |
+| pi | `${NAME}`, in `env` and `headers` only |
+| Cursor | `${env:NAME}` |
+| OpenCode | `{env:NAME}` |
+| Codex | `env_vars` for a variable passed on under its own name, `env_http_headers` for a whole header, `bearer_token_env_var` for `Bearer ${NAME}` |
+| Antigravity, Claude Desktop | none |
+
+A harness that can't be given a server's key this way doesn't get the server, and apply says
+so. If the variable isn't set where you run `mochila apply`, an entry you already have for that
+server stays as it is, since it may hold the only copy of the key. An app opened from the
+Dock may not see variables your shell sets.
+
 ### One sign-in for every harness
 
 Each harness keeps its own sign-in to a remote MCP server, so five harnesses mean five

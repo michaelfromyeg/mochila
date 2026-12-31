@@ -13,6 +13,7 @@ use crate::kit::config::{
     place_in_ignored_project_files, place_mcp, place_tree, read_hook_groups, read_settings, rules,
     skip,
 };
+use crate::kit::env_refs::{self, EnvSyntax};
 use crate::kit::frontmatter;
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
@@ -29,19 +30,84 @@ pub fn codex_mcp_table(launch: &McpLaunch) -> Option<Value> {
             if !args.is_empty() {
                 table.insert("args".into(), Value::Array(args.clone()));
             }
+            let (forwarded, env): (Map<_, _>, Map<_, _>) = env
+                .clone()
+                .into_iter()
+                .partition(|(name, value)| whole_ref(value).as_ref() == Some(name));
             if !env.is_empty() {
-                table.insert("env".into(), Value::Object(env.clone()));
+                table.insert("env".into(), Value::Object(env));
+            }
+            if !forwarded.is_empty() {
+                let names = forwarded.into_iter().map(|(name, _)| name.into()).collect();
+                table.insert("env_vars".into(), Value::Array(names));
             }
         }
         McpLaunch::Remote { transport, .. } if *transport == "sse" => return None,
         McpLaunch::Remote { url, headers, .. } => {
             table.insert("url".into(), url.clone().into());
-            if !headers.is_empty() {
-                table.insert("http_headers".into(), Value::Object(headers.clone()));
+            let mut fixed = Map::new();
+            let mut from_env = Map::new();
+            for (name, value) in headers {
+                if let Some(token) = bearer_ref(name, value) {
+                    table.insert("bearer_token_env_var".into(), token.into());
+                } else if let Some(var) = whole_ref(value) {
+                    from_env.insert(name.clone(), var.into());
+                } else {
+                    fixed.insert(name.clone(), value.clone());
+                }
+            }
+            if !fixed.is_empty() {
+                table.insert("http_headers".into(), Value::Object(fixed));
+            }
+            if !from_env.is_empty() {
+                table.insert("env_http_headers".into(), Value::Object(from_env));
             }
         }
     }
     Some(Value::Object(table))
+}
+
+/// The variable a value is, when it is `${NAME}` and nothing else.
+fn whole_ref(value: &Value) -> Option<String> {
+    let text = value.as_str()?;
+    let name = env_refs::names_in(text).pop()?;
+    (text == env_refs::braces(&name)).then_some(name)
+}
+
+/// The variable in `Authorization: Bearer ${NAME}`.
+fn bearer_ref(header: &str, value: &Value) -> Option<String> {
+    let token = value.as_str()?.strip_prefix("Bearer ")?;
+    whole_ref(&token.into()).filter(|_| header.eq_ignore_ascii_case("authorization"))
+}
+
+/// Codex takes no references inside a value: `env_vars` forwards a variable under its own
+/// name, `env_http_headers` makes one a whole header, and `bearer_token_env_var` a bearer
+/// token (learn.chatgpt.com/docs/config-file/config-reference, Dec 2026).
+fn env_ref_problem(launch: &McpLaunch) -> Option<String> {
+    let in_command = env_refs::names_in(&env_refs::command_line(launch).join("\0"));
+    if !in_command.is_empty() {
+        return Some(format!(
+            "it reads {} in its command, arguments or URL, which Codex doesn't fill in",
+            in_command.join(", ")
+        ));
+    }
+    let refers = |v: &Value| !env_refs::names_in(v.as_str().unwrap_or_default()).is_empty();
+    match launch {
+        McpLaunch::Stdio { env, .. } => env
+            .iter()
+            .find(|(name, value)| refers(value) && whole_ref(value).as_ref() != Some(name))
+            .map(|(name, _)| {
+                format!("Codex passes a variable on only under its own name; set {name} itself")
+            }),
+        McpLaunch::Remote { headers, .. } => headers
+            .iter()
+            .find(|(name, value)| {
+                refers(value) && whole_ref(value).is_none() && bearer_ref(name, value).is_none()
+            })
+            .map(|(name, _)| {
+                format!("Codex fills in only a whole header or a bearer token, not part of {name}")
+            }),
+    }
 }
 
 pub struct CodexConfig;
@@ -107,6 +173,7 @@ impl ConfigAdapter for CodexConfig {
                 ".codex/config.toml",
                 ConfigFormat::Toml,
                 &["mcp_servers"],
+                EnvSyntax::Fields(env_ref_problem),
                 codex_mcp_table,
             ),
             // A hook script has no place of its own; it runs from the plugin.
@@ -311,6 +378,66 @@ mod tests {
             Some(
                 json!({ "url": "https://x.test/mcp", "http_headers": { "Authorization": "Bearer t" } })
             )
+        );
+    }
+
+    fn remote(headers: Value) -> McpLaunch {
+        McpLaunch::Remote {
+            transport: "http",
+            url: "https://x.test/mcp".into(),
+            headers: headers.as_object().cloned().unwrap(),
+        }
+    }
+
+    #[test]
+    fn a_bearer_token_from_the_environment_has_its_own_field() {
+        assert_eq!(
+            codex_mcp_table(&remote(json!({ "Authorization": "Bearer ${TOKEN}" }))),
+            Some(json!({ "url": "https://x.test/mcp", "bearer_token_env_var": "TOKEN" }))
+        );
+    }
+
+    #[test]
+    fn a_header_from_the_environment_is_an_env_http_header() {
+        assert_eq!(
+            codex_mcp_table(&remote(json!({ "X-Key": "${KEY}", "X-Team": "a" }))),
+            Some(json!({
+                "url": "https://x.test/mcp",
+                "http_headers": { "X-Team": "a" },
+                "env_http_headers": { "X-Key": "KEY" }
+            }))
+        );
+    }
+
+    #[test]
+    fn part_of_a_header_from_the_environment_is_refused() {
+        assert_eq!(
+            env_ref_problem(&remote(json!({ "X-Key": "id:${KEY}" }))),
+            Some("Codex fills in only a whole header or a bearer token, not part of X-Key".into())
+        );
+    }
+
+    fn stdio(env: Value) -> McpLaunch {
+        McpLaunch::Stdio {
+            command: "srv".into(),
+            args: Vec::new(),
+            env: env.as_object().cloned().unwrap(),
+        }
+    }
+
+    #[test]
+    fn a_variable_passed_under_its_own_name_is_forwarded() {
+        assert_eq!(
+            codex_mcp_table(&stdio(json!({ "KEY": "${KEY}", "MODE": "ro" }))),
+            Some(json!({ "command": "srv", "env": { "MODE": "ro" }, "env_vars": ["KEY"] }))
+        );
+    }
+
+    #[test]
+    fn a_variable_passed_under_another_name_is_refused() {
+        assert_eq!(
+            env_ref_problem(&stdio(json!({ "KEY": "${OTHER}" }))),
+            Some("Codex passes a variable on only under its own name; set KEY itself".into())
         );
     }
 

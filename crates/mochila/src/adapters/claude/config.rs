@@ -15,6 +15,7 @@ use crate::kit::config::{
     passthrough_entries, permission_mode, place_file, place_hook_groups, place_mcp, place_tree,
     read_mcp_server, read_settings, rules, skip,
 };
+use crate::kit::env_refs::{self, EnvSyntax, braces};
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
 
@@ -71,6 +72,7 @@ fn place_local(component: &Component, ctx: &ConfigCtx) -> Result<Vec<PlaceResult
             &format!("{}/.claude.json", ctx.home),
             ConfigFormat::Json,
             &["projects", &ctx.base, "mcpServers"],
+            EnvSyntax::Everywhere(braces),
             |launch| Some(mcp_entry(launch)),
         ),
         "hook" => place_hook_groups(ctx, reference, ".claude/settings.local.json"),
@@ -156,6 +158,7 @@ impl ConfigAdapter for ClaudeConfig {
                     file,
                     ConfigFormat::Json,
                     &["mcpServers"],
+                    EnvSyntax::Everywhere(braces),
                     |launch| Some(mcp_entry(launch)),
                 )
             }
@@ -322,9 +325,13 @@ impl ConfigAdapter for ClaudeDesktopConfig {
         let (Some(path), Some(server)) = (path, server) else {
             return Ok(Vec::new());
         };
+        let used = env_refs::names(&server.launch);
         let McpLaunch::Stdio { command, args, env } = server.launch else {
             return Ok(Vec::new());
         };
+        if !used.is_empty() {
+            return Ok(vec![skip(env_refs::unsupported(&used))]);
+        }
         let mut value = Map::new();
         value.insert("command".into(), command.into());
         value.insert("args".into(), Value::Array(args));

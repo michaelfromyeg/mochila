@@ -16,6 +16,7 @@ use std::fs;
 use serde_json::{Map, Value, json};
 
 use crate::core::compile::{load_or_fail, static_pass};
+use crate::core::config_doc::ConfigDoc;
 use crate::core::diagnostics::{Diagnostic, Error, Result};
 use crate::core::harness::{HarnessCheck, check_harnesses};
 use crate::core::loader::FetchedPlugin;
@@ -169,6 +170,11 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
             .get(&pass.id)
             .and_then(|s| s.only.clone()),
     };
+    let previous: BTreeSet<String> = read_ledger(base, scope)?
+        .get(&pass.id)
+        .into_iter()
+        .flat_map(|s| s.placements.iter().map(|r| r.id()))
+        .collect();
     let selected = select_components(&pass.resolved, only.as_deref(), opts.only.is_some())?;
     let sources = source_files(&fb, &pass.resolved);
 
@@ -324,6 +330,17 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
                     });
                     continue;
                 }
+                if let Some(unset) = replaces_with_unset(&p, &previous)? {
+                    skipped.push(ApplySkip {
+                        component: rc.id.clone(),
+                        kind: rc.kind,
+                        target: target.into(),
+                        reason: Some(format!(
+                            "{unset} isn't set, and this would replace the entry you have; set it and apply again"
+                        )),
+                    });
+                    continue;
+                }
                 if let (Some(have), Some(needs)) = (&installed, &p.min_version)
                     && coerce(have) < coerce(needs)
                 {
@@ -375,6 +392,29 @@ pub fn apply(opts: &ApplyOptions) -> Result<ApplyResult> {
         harnesses,
         version_skips,
     })
+}
+
+/// The unset variable a placement refers to, when it would replace a different entry mochila
+/// didn't write: that entry may work, and hold the only copy of the variable's value.
+fn replaces_with_unset(p: &Placement, previous: &BTreeSet<String>) -> Result<Option<String>> {
+    let unset = |name: &&String| std::env::var(name).map_or(true, |v| v.is_empty());
+    let Some(name) = p.env.iter().find(unset) else {
+        return Ok(None);
+    };
+    let Owned::Entry {
+        format, key, value, ..
+    } = &p.owned
+    else {
+        return Ok(None);
+    };
+    if previous.contains(&placement_id(p)) {
+        return Ok(None);
+    }
+    let text = fs::read_to_string(&p.path).ok();
+    let current = ConfigDoc::open(*format, text.as_deref(), &p.path)?.get(key);
+    Ok(current
+        .is_some_and(|c| !crate::js::deep_equal(&c, value))
+        .then(|| name.clone()))
 }
 
 /// A placement with the component's `native` keys for its harness merged in: into an

@@ -2,6 +2,7 @@
 //! what adapters build with.
 
 pub mod config;
+pub mod env_refs;
 pub mod frontmatter;
 pub mod harness_text;
 pub mod import;

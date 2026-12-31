@@ -29,6 +29,7 @@ use crate::kit::config::{
     placed_by_another_target, read_from_another_target, read_hook_groups, read_settings, rules,
     skip,
 };
+use crate::kit::env_refs::EnvSyntax;
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
 
@@ -253,6 +254,7 @@ impl ConfigAdapter for CursorConfig {
                 ".cursor/mcp.json",
                 ConfigFormat::Json,
                 &["mcpServers"],
+                EnvSyntax::Everywhere(|name| format!("${{env:{name}}}")),
                 |launch| Some(cursor_mcp_entry(launch)),
             ),
             "hook" => {

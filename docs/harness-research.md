@@ -327,6 +327,20 @@ cursor.com/docs 308-redirects to https://docs.grok.com/build and `cursor-agent` 
   are set in the settings UI only.
 - Version: `cursor-agent --version` prints a date-hash build, e.g. `2026.12.04-3564be9`.
 
+### Environment variables in MCP servers (2026-12-31)
+
+- Claude Code 2.1.358 expands `${NAME}` in a user-scope server's `args`, `env` and `headers`
+  in `~/.claude.json` (checked with `claude mcp list`), not only in `.mcp.json`. An unset
+  one is passed on as the text `${NAME}`, with a warning (https://code.claude.com/docs/en/mcp).
+- cursor-agent expands both `${NAME}` and `${env:NAME}` in `args` and `env`, and
+  `${env:NAME}` in `headers` (checked with `cursor-agent mcp list-tools`).
+- Codex: `env_vars`, `env_http_headers` and `bearer_token_env_var`; its docs give no reference
+  inside a value (https://learn.chatgpt.com/docs/config-file/config-reference).
+- OpenCode: `{env:NAME}`; unset is an empty string (https://opencode.ai/docs/config).
+- pi: `${NAME}` in `env` and `headers` (packages/coding-agent/docs/mcp.md). oh-my-pi: `${NAME}`
+  and `${NAME:-default}` everywhere (docs/mcp-config.md).
+- Antigravity's docs mention none (https://antigravity.google/docs/mcp).
+
 ### Nested instructions
 
 - Claude Code reads AGENTS.md natively since 2.1.277, but only when no CLAUDE.md,

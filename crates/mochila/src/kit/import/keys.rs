@@ -209,6 +209,23 @@ impl Keys {
     }
 }
 
+/// Whether a shell command has a key written in it: `TOKEN=abc`, `--token abc`,
+/// `Authorization: Bearer abc`, or a word that looks like one.
+pub fn text_holds_key(command: &str) -> bool {
+    static NAMED: LazyLock<Regex> = LazyLock::new(|| {
+        regex(r#"([A-Za-z][\w-]*)(?:=|:\s*(?:(?i:bearer|basic|token)\s+)?|\s+)["']?([^\s"'$]+)"#)
+    });
+    let words = command.split(|c: char| c.is_whitespace() || "\"'=".contains(c));
+    let named = NAMED.captures_iter(command).any(|c| {
+        let assigned = !c[0][c[1].len()..].starts_with(char::is_whitespace);
+        let flag = command[..c.get(1).map_or(0, |m| m.start())].ends_with('-');
+        // `Bearer $TOKEN` stops at the scheme, since the key itself isn't there.
+        let scheme = ["bearer", "basic", "token"].contains(&c[2].to_lowercase().as_str());
+        (assigned || flag) && !scheme && is_secret(&c[1], &c[2])
+    });
+    named || words.into_iter().any(is_secret_value)
+}
+
 /// Whether a config value holds a key anywhere, for settings kept as they are.
 pub fn holds_key(name: &str, value: &Value) -> bool {
     match value {
@@ -288,6 +305,32 @@ mod tests {
             "https://x.test/s/a1b2c3d4e5f6a7b8c9d0e1f2/mcp?key=k",
         );
         assert_eq!((url.as_str(), keys.needed.len()), ("${HOME_URL}", 1));
+    }
+
+    #[test]
+    fn a_command_with_a_key_assigned_holds_one() {
+        assert!(text_holds_key("API_TOKEN=abc ./notify.sh"));
+    }
+
+    #[test]
+    fn a_command_with_a_key_in_a_header_holds_one() {
+        assert!(text_holds_key(
+            r#"curl -H "Authorization: Bearer abc" https://x.test"#
+        ));
+    }
+
+    #[test]
+    fn a_command_that_reads_its_key_from_the_environment_holds_none() {
+        assert!(!text_holds_key(
+            r#"curl -H "Authorization: Bearer $TOKEN" https://x.test"#
+        ));
+    }
+
+    #[test]
+    fn a_command_that_runs_a_script_holds_none() {
+        assert!(!text_holds_key(
+            "$HOME/.claude/hooks/token-guard.sh --auth-mode"
+        ));
     }
 
     #[test]

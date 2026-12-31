@@ -6,6 +6,8 @@ exit 0
 | {"kind":"setup","name":"shared","manifest":"shared/mochila.yaml","out":"shared","files":3,"warnings":[],"keys":[]}
 + work/shared/AGENTS.md
 | Use tabs.
+|
+| Keep functions short.
 + work/shared/mcp/docs/server.json
 | {
 |   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",

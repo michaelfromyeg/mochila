@@ -12,7 +12,7 @@ use crate::js;
 use crate::kit::ArtifactKind;
 use crate::kit::import::{
     Components, ImportOptions, ImportResult, Keys, command_group, header_list, holds_key, is_dir,
-    owner, read_file, read_json, remote_type, server_base,
+    owner, read_file, read_json, remote_type, server_base, text_holds_key,
 };
 use crate::path;
 
@@ -30,7 +30,12 @@ pub fn import_setup(dir: &str, opts: &ImportOptions) -> Result<ImportResult> {
     let mut parts = Components::default();
     let mut keys = Keys::default();
 
-    add_instructions(&[&dir, &parent], &mut parts)?;
+    // ~/.claude is the user's; any other `.claude` is a project's, whose CLAUDE.md and MCP
+    // servers may sit beside it.
+    let user = parent == crate::core::home() || exists(&path::join2(&parent, ".claude.json"));
+    let beside = if user { ".claude.json" } else { ".mcp.json" };
+
+    add_instructions(&dir, (!user).then_some(parent.as_str()), &mut parts)?;
     parts.add_skills(&dir)?;
     for (sub, key, kind) in [
         ("agents", "agent", ArtifactKind::Agent),
@@ -40,41 +45,44 @@ pub fn import_setup(dir: &str, opts: &ImportOptions) -> Result<ImportResult> {
     }
     let settings = read_json(&path::join2(&dir, "settings.json")).unwrap_or(Value::Null);
     add_hooks(&settings, &mut parts);
-    for (name, cfg) in servers(&parent) {
+    for (name, cfg) in servers(&path::join2(&parent, beside)) {
         add_server(namespace, &name, &cfg, &mut keys, &mut parts);
     }
     warn_left_out(&dir, &settings, &mut parts);
     Ok(parts.into_setup("my-setup", owner(None, "me", namespace), keys.needed))
 }
 
-/// The first CLAUDE.md there is, as the instructions every harness gets.
-fn add_instructions(dirs: &[&str], parts: &mut Components) -> Result<()> {
+/// CLAUDE.md as the instructions every harness gets. Claude Code reads a project's from its
+/// root and from `.claude`, so both go in.
+fn add_instructions(dir: &str, project: Option<&str>, parts: &mut Components) -> Result<()> {
     static IMPORT: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"(?m)(?:^|\s)@([~./\w-]+\.md)\b").unwrap());
-    for dir in dirs {
+    let mut texts = Vec::new();
+    for dir in project.into_iter().chain([dir]) {
         let file = path::join2(dir, "CLAUDE.md");
-        if !exists(&file) {
-            continue;
+        if exists(&file) {
+            let text = String::from_utf8_lossy(&read_file(&file)?).into_owned();
+            if !text.trim().is_empty() {
+                texts.push(text);
+            }
         }
-        let contents = read_file(&file)?;
-        let text = String::from_utf8_lossy(&contents).into_owned();
-        if text.trim().is_empty() {
-            continue;
-        }
-        for caps in IMPORT.captures_iter(&text) {
-            parts.warn(format!(
-                "CLAUDE.md imports @{}, which other harnesses don't follow; paste its text into AGENTS.md",
-                &caps[1]
-            ));
-        }
-        parts.add_file(
-            "instructions",
-            "AGENTS.md".into(),
-            contents,
-            ArtifactKind::Manifest,
-        );
+    }
+    if texts.is_empty() {
         return Ok(());
     }
+    let text = texts.join("\n");
+    for caps in IMPORT.captures_iter(&text) {
+        parts.warn(format!(
+            "CLAUDE.md imports @{}, which other harnesses don't follow; paste its text into AGENTS.md",
+            &caps[1]
+        ));
+    }
+    parts.add_file(
+        "instructions",
+        "AGENTS.md".into(),
+        text.into_bytes(),
+        ArtifactKind::Manifest,
+    );
     Ok(())
 }
 
@@ -89,6 +97,12 @@ fn add_hooks(settings: &Value, parts: &mut Components) {
         .flatten()
     {
         for group in groups.as_array().into_iter().flatten() {
+            if command_holds_key(group) {
+                parts.warn(format!(
+                    "a {event} hook's command may hold a key; not imported"
+                ));
+                continue;
+            }
             let mut dropped = Components::default();
             if command_group(group, event, &mut dropped).as_ref() == Some(group) {
                 let list = events.entry(event.clone()).or_insert_with(|| json!([]));
@@ -106,12 +120,19 @@ fn add_hooks(settings: &Value, parts: &mut Components) {
     }
 }
 
-/// The MCP servers beside `.claude`: the user's in `~/.claude.json`, or a project's in
-/// `.mcp.json`.
-fn servers(parent: &str) -> Vec<(String, Value)> {
-    [".claude.json", ".mcp.json"]
-        .iter()
-        .find_map(|f| read_json(&path::join2(parent, f)))
+/// Whether a hook group runs a command with a key written in it.
+fn command_holds_key(group: &Value) -> bool {
+    js::prop(Some(group), "hooks")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|h| js::prop(Some(h), "command")?.as_str())
+        .any(text_holds_key)
+}
+
+/// The `mcpServers` of a config file.
+fn servers(file: &str) -> Vec<(String, Value)> {
+    read_json(file)
         .and_then(|config| js::prop(Some(&config), "mcpServers")?.as_object().cloned())
         .into_iter()
         .flatten()

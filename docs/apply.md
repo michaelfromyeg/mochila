@@ -33,7 +33,7 @@ imports the same way, with its `CLAUDE.md` and `.mcp.json`.
   them by name and shape, so look through `mcp/*/server.json` before you commit it.
 - Hook scripts stay where they are; `hooks/hooks.json` runs them from there.
 - Claude Code's plugins, permissions, rules and output styles aren't imported, nor is a hook
-  that isn't a shell command. Import lists what it leaves out.
+  that isn't a shell command or has a key written in it. Import lists what it leaves out.
 - `mochila unapply com.imported/my-setup` takes it all out again and leaves your Claude Code
   setup in place.
 

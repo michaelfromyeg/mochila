@@ -24,7 +24,7 @@ pub use components::{Components, with_name};
 pub use hooks::{
     add_canonical_hooks, command_group, from_plugin_root, hook_sources, inside_plugin,
 };
-pub use keys::{Keys, NeededKey, holds_key};
+pub use keys::{Keys, NeededKey, holds_key, text_holds_key};
 pub use marketplace::{marketplace, plugin_source};
 pub use server_json::{
     header_list, mcp_servers, npx_package, remote_type, run_config_server, server_base,

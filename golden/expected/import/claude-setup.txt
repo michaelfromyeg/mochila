@@ -12,6 +12,7 @@ exit 0
 |   next: mochila apply my-setup --dry-run
 -- stderr
 | ! CLAUDE.md imports @~/notes/style.md, which other harnesses don't follow; paste its text into AGENTS.md
+| ! a SessionEnd hook's command may hold a key; not imported
 | ! a PreToolUse hook has more than shell commands in it; not imported
 | ! 1 Claude Code plugin(s) are enabled; they stay in Claude Code
 | ! permissions aren't imported; to share them, add a settings component (docs/authoring.md)
@@ -274,6 +275,16 @@ exit 0
 |           {
 |             "type": "command",
 |             "command": "~/.claude/chime.sh"
+|           }
+|         ]
+|       }
+|     ],
+|     "SessionEnd": [
+|       {
+|         "hooks": [
+|           {
+|             "type": "command",
+|             "command": "HOOK_TOKEN=not-a-real-token ~/.claude/notify.sh"
 |           }
 |         ]
 |       }

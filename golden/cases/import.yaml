@@ -313,6 +313,7 @@
 
       Use plain words.
       @~/notes/style.md
+    home/CLAUDE.md: "Not Claude Code's user instructions.\n"
     home/.claude/skills/review/SKILL.md: |
       ---
       name: review
@@ -336,6 +337,7 @@
         "enabledPlugins": { "a@b": true, "c@d": false },
         "hooks": {
           "Stop": [{ "hooks": [{ "type": "command", "command": "~/.claude/chime.sh" }] }],
+          "SessionEnd": [{ "hooks": [{ "type": "command", "command": "HOOK_TOKEN=not-a-real-token ~/.claude/notify.sh" }] }],
           "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "prompt", "prompt": "ok?" }, { "type": "command", "command": "guard" }] }]
         }
       }
@@ -362,6 +364,7 @@
 - name: claude-project-setup
   files:
     work/repo/CLAUDE.md: "Use tabs.\n"
+    work/repo/.claude/CLAUDE.md: "Keep functions short.\n"
     work/repo/.claude/skills/lint/SKILL.md: "---\nname: lint\ndescription: Lints.\n---\nRun the linter.\n"
     work/repo/.mcp.json: |
       { "mcpServers": { "docs": { "type": "http", "url": "https://docs.example/mcp" } } }

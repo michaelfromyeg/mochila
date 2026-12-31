@@ -1,0 +1,13 @@
+# Mochila
+
+> A command-line tool that keeps one copy of a person's coding-agent setup (instructions, skills, sub-agents, commands, MCP servers, hooks) and writes it into Claude Code, Codex, Cursor, Copilot CLI, OpenCode, Antigravity, pi and oh-my-pi. It also builds one plugin for all of them.
+
+To set it up for someone: install it (`brew install michaelfromyeg/tap/mochila`), run `mochila import <config dir of the agent they use most> --out my-setup`, then `mochila apply my-setup --dry-run`. Show them the result and wait for their approval before running it without `--dry-run`. `mochila unapply <plugin id>` takes everything out again. Every command takes `--json`.
+
+## Docs
+
+- [Getting started](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/getting-started.md)
+- [Import and apply](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/apply.md): keys, sign-ins, project scope, what apply never touches
+- [Where things go](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/where-things-go.md): every file, for every agent
+- [Authoring](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/authoring.md): the mochila.yaml format
+- [Every command](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/cli.md)

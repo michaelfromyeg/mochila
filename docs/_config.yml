@@ -2,8 +2,7 @@
 # https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/adding-a-theme-to-your-github-pages-site-using-jekyll
 title: Mochila
 description: >-
-  A cross-harness agent-plugin framework: author once, compile to every
-  coding-agent harness, with built-in evals and trust.
+  Set up your coding agents once, and every one of them gets it.
 theme: jekyll-theme-cayman
 repository: michaelfromyeg/mochila
 show_downloads: false

@@ -448,10 +448,13 @@ fn cursor_tool_name(evt: &Value) -> String {
 }
 
 /// Cursor `--output-format stream-json`: tool calls are `tool_call` events (the
-/// `completed` subtype, or none); the final text is the `result` event's `result`.
+/// `completed` subtype, or none). The final text is the last `assistant` message: the
+/// `result` event joins every message of the turn with nothing between them, so "I'll
+/// read the skill." would run into the answer (cursor-agent 2026.12.29).
 fn parse_cursor_stream(raw: &str) -> Parsed {
     let mut tool_calls = Vec::new();
-    let mut final_text = String::new();
+    let mut answer = None;
+    let mut result_text = String::new();
     for evt in parse_lines(raw)? {
         let subtype = evt.get("subtype");
         if is_str(evt.get("type"), "tool_call")
@@ -460,13 +463,23 @@ fn parse_cursor_stream(raw: &str) -> Parsed {
             tool_calls.push(ToolCall {
                 name: cursor_tool_name(&evt),
             });
+        } else if is_str(evt.get("type"), "assistant")
+            && let Some(parts) = evt.pointer("/message/content").and_then(Value::as_array)
+        {
+            let text: String = parts
+                .iter()
+                .filter_map(|part| part.get("text").and_then(Value::as_str))
+                .collect();
+            if !text.is_empty() {
+                answer = Some(text);
+            }
         } else if is_str(evt.get("type"), "result")
             && let Some(result) = evt.get("result").and_then(Value::as_str)
         {
-            final_text = result.to_string();
+            result_text = result.to_string();
         }
     }
-    Ok((final_text, tool_calls))
+    Ok((answer.unwrap_or(result_text), tool_calls))
 }
 
 /// Copilot `-p --output-format json` (1.0.129): a tool call is a `tool.execution_start`
@@ -967,6 +980,30 @@ mod tests {
     fn cursor_names_a_tool_by_its_tool_call_key() {
         let raw = r#"{"type":"tool_call","subtype":"completed","tool_call":{"readToolCall":{"args":{}}}}"#;
         assert_eq!(names(parse_cursor_stream(raw)), ["read"]);
+    }
+
+    // A cursor-agent 2026.12.29 run, with unrelated fields left out.
+    #[test]
+    fn cursor_final_text_is_the_last_message_not_the_joined_result() {
+        let raw = [
+            r#"{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"I'll read the changelog skill."}]}}"#,
+            r#"{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Fixed a crash in Safari."}]}}"#,
+            r#"{"type":"result","subtype":"success","result":"I'll read the changelog skill.Fixed a crash in Safari."}"#,
+        ]
+        .join("\n");
+        assert_eq!(
+            parse_cursor_stream(&raw).unwrap().0,
+            "Fixed a crash in Safari."
+        );
+    }
+
+    #[test]
+    fn cursor_final_text_falls_back_to_the_result() {
+        let raw = r#"{"type":"result","result":"Fixed a crash in Safari."}"#;
+        assert_eq!(
+            parse_cursor_stream(raw).unwrap().0,
+            "Fixed a crash in Safari."
+        );
     }
 
     #[test]

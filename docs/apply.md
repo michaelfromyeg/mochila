@@ -375,6 +375,6 @@ file or value since mochila wrote it, it is left in place and reported as `keep`
 
 The first apply may replace files mochila didn't place (say, a skill an older script
 copied). Those are backed up under `.mochila/backup/` first. If you already had exactly what mochila
-would write, or your own version of an MCP server it takes over, `mochila unapply` leaves it in
-place. Dropping a component from `mochila.yaml` still removes it. Two plugins placing the
+would write, or an MCP server of the same name, `mochila unapply` leaves the current version
+in place rather than leave you without one. Dropping a component from `mochila.yaml` still removes it. Two plugins placing the
 same file or key is an error, not a silent takeover.

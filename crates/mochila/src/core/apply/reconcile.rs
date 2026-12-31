@@ -97,7 +97,7 @@ pub(super) fn reconcile(
             }
             _ => ApplyAction::new("keep", &r.path),
         };
-        actions.push(action.noted("you had it before mochila"));
+        actions.push(action.noted("you had one before mochila; it stays as it is now"));
     }
     // Read before anything is written.
     let mut adopted = BTreeSet::new();

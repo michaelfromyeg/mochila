@@ -61,3 +61,15 @@ exit 0
 |     }
 |   }
 | }
+
+$ mochila unapply com.me/keys
+exit 0
+-- stdout
+| com.me/keys: 0 change(s)
+-- stderr
+|   keep   ~/.claude.json mcpServers.local  (you had one before mochila; it stays as it is now)
+~ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {}
+| }

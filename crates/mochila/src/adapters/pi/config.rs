@@ -10,6 +10,7 @@ use crate::kit::config::{
     place_in_ignored_project_files, place_markdown_file, place_mcp, place_tree, read_settings,
     rules, skip, unsupported_env_and_attribution,
 };
+use crate::kit::env_refs::{EnvSyntax, braces};
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
 
@@ -125,6 +126,7 @@ impl ConfigAdapter for PiConfig {
                     &format!("{root}/mcp.json"),
                     ConfigFormat::Json,
                     &["mcpServers"],
+                    EnvSyntax::EnvAndHeaders(braces),
                     pi_mcp_entry,
                 )?;
                 for result in &mut placed {
@@ -186,6 +188,7 @@ impl ConfigAdapter for OmpConfig {
                 &format!("{root}/mcp.json"),
                 ConfigFormat::Json,
                 &["mcpServers"],
+                EnvSyntax::Everywhere(braces),
                 omp_mcp_entry,
             ),
             "settings" => Ok(omp_settings(&read_settings(ctx, reference)?, root)),

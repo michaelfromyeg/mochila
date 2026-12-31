@@ -19,6 +19,7 @@ use crate::kit::config::{
     passthrough_entries, permission_mode, place_agents_md, place_in_ignored_project_files,
     place_mcp, place_tree, read_settings, rules, skip, unsupported_env_and_attribution,
 };
+use crate::kit::env_refs::EnvSyntax;
 use crate::kit::frontmatter;
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
@@ -262,6 +263,7 @@ impl ConfigAdapter for OpencodeConfig {
                     file,
                     ConfigFormat::Json,
                     &["mcp"],
+                    EnvSyntax::Everywhere(|name| format!("{{env:{name}}}")),
                     |launch| Some(opencode_mcp_entry(launch)),
                 )
             }

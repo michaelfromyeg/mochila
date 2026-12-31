@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 
 use crate::core::diagnostics::{Error, Result};
 use crate::core::loader::FetchedPlugin;
+use crate::kit::env_refs::{self, EnvSyntax};
 use crate::kit::{HarnessCompat, mcp, strings};
 use crate::path;
 use crate::schema::{Component, Plugin, defs};
@@ -94,6 +95,8 @@ pub struct Placement {
     pub git_ignored_only: bool,
     /// The oldest harness version that reads this placement.
     pub min_version: Option<String>,
+    /// Environment variables the placed value refers to. It works only where they're set.
+    pub env: Vec<String>,
 }
 
 impl Placement {
@@ -139,6 +142,7 @@ impl Placement {
             owned,
             git_ignored_only: false,
             min_version: None,
+            env: Vec::new(),
         }
     }
 }
@@ -411,21 +415,24 @@ pub fn place_mcp(
     path: &str,
     format: ConfigFormat,
     prefix: &[&str],
+    env: EnvSyntax,
     render: impl Fn(&McpLaunch) -> Option<Value>,
 ) -> Result<Vec<PlaceResult>> {
     let Some(server) = read_mcp_server(ctx, reference)? else {
         return Ok(Vec::new());
     };
-    let Some(value) = render(&server.launch) else {
+    let launch = match env_refs::translate(&server.launch, &env) {
+        Ok(launch) => launch,
+        Err(reason) => return Ok(vec![skip(reason)]),
+    };
+    let Some(value) = render(&launch) else {
         return Ok(vec![skip("SSE MCP servers aren't supported")]);
     };
     let key = [prefix, &[&server.name]].concat();
-    Ok(vec![PlaceResult::Place(Placement::entry(
-        path,
-        format,
-        strings(&key),
-        value,
-    ))])
+    Ok(vec![PlaceResult::Place(Placement {
+        env: env_refs::names(&server.launch),
+        ..Placement::entry(path, format, strings(&key), value)
+    })])
 }
 
 /// A canonical hooks file's groups, each appended as it is to its event's list under

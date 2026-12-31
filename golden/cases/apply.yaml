@@ -60,6 +60,43 @@
     - mochila: apply dots --target claude,codex,omp
     - mochila: unapply com.me/dots
 
+- name: mcp-env-references
+  files:
+    work/p/mochila.yaml: |
+      name: keys
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - mcp: mcp/local
+        - mcp: mcp/remote
+        - mcp: mcp/args
+    work/p/mcp/local/server.json: |
+      { "name": "com.me/local", "description": "Takes a key.", "version": "1.0.0", "command": "srv", "env": { "SRV_KEY": "${SRV_KEY}", "MODE": "ro" } }
+    work/p/mcp/remote/server.json: |
+      { "name": "com.me/remote", "description": "Takes a token.", "version": "1.0.0", "remotes": [{ "type": "streamable-http", "url": "https://api.example/mcp", "headers": [{ "name": "Authorization", "value": "Bearer ${API_TOKEN}" }] }] }
+    work/p/mcp/args/server.json: |
+      { "name": "com.me/args", "description": "Takes a key as an argument.", "version": "1.0.0", "command": "srv", "args": ["--key=${SRV_KEY}"] }
+  env: { MOCHILA_PLATFORM: darwin }
+  steps:
+    - mochila: apply p
+
+- name: mcp-env-unset-keeps-a-working-entry
+  files:
+    work/p/mochila.yaml: |
+      name: keys
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me }
+      components:
+        - mcp: mcp/local
+    work/p/mcp/local/server.json: |
+      { "name": "com.me/local", "description": "Takes a key.", "version": "1.0.0", "command": "srv", "env": { "SRV_KEY": "${SRV_KEY}" } }
+    home/.claude.json: |
+      {"mcpServers": {"local": {"command": "srv", "env": {"SRV_KEY": "the-only-copy"}}}}
+  steps:
+    - mochila: apply p --target claude
+    - mochila: apply p --target claude
+      env: { SRV_KEY: x }
+
 - name: reconcile-removals
   fixtures: { work/dots: golden/fixtures/dots }
   steps:

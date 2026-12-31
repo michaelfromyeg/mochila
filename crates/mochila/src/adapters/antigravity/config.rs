@@ -22,6 +22,7 @@ use crate::kit::config::{
     read_from_another_target, read_hook_groups, read_settings, rules, skip,
     unsupported_env_and_attribution,
 };
+use crate::kit::env_refs::EnvSyntax;
 use crate::kit::{HarnessCompat, strings};
 use crate::schema::Component;
 
@@ -121,6 +122,8 @@ impl ConfigAdapter for AntigravityConfig {
                 &format!("{dir}/mcp_config.json"),
                 ConfigFormat::Json,
                 &["mcpServers"],
+                // Its docs give no way to refer to a variable (Dec 2026).
+                EnvSyntax::Unsupported,
                 |launch| match launch {
                     McpLaunch::Remote {
                         transport: "sse", ..

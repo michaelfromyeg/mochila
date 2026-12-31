@@ -1,0 +1,62 @@
+# apply/mcp-env-unset-keeps-a-working-entry
+
+$ mochila apply p --target claude
+exit 0
+-- stdout
+| com.me/keys: made 0 change(s)
+-- stderr
+|   skip   com.me/keys:local for claude: SRV_KEY isn't set, and this would replace the entry you have; set it and apply again
++ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {}
+| }
+
+$ mochila apply p --target claude
+exit 0
+-- stdout
+|   set    ~/.claude.json mcpServers.local  (replaced a value mochila didn't set)
+| com.me/keys: made 1 change(s)
+~ home/.claude.json
+| {
+|   "mcpServers": {
+|     "local": {
+|       "type": "stdio",
+|       "command": "srv",
+|       "args": [],
+|       "env": {
+|         "SRV_KEY": "${SRV_KEY}"
+|       }
+|     }
+|   }
+| }
+~ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.me/keys": {
+|       "placements": [
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "local"
+|           ],
+|           "value": {
+|             "type": "stdio",
+|             "command": "srv",
+|             "args": [],
+|             "env": {
+|               "SRV_KEY": "${SRV_KEY}"
+|             }
+|           },
+|           "targets": [
+|             "claude"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }

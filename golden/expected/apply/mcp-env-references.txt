@@ -1,0 +1,493 @@
+# apply/mcp-env-references
+
+$ mochila apply p
+exit 0
+-- stdout
+|   set    ~/.claude.json mcpServers.local
+|   set    ~/.claude.json mcpServers.remote
+|   set    ~/.claude.json mcpServers.args
+|   set    ~/.codex/config.toml mcp_servers.local
+|   set    ~/.codex/config.toml mcp_servers.remote
+|   set    ~/.cursor/mcp.json mcpServers.local
+|   set    ~/.cursor/mcp.json mcpServers.remote
+|   set    ~/.cursor/mcp.json mcpServers.args
+|   set    ~/.config/opencode/opencode.json mcp.local
+|   set    ~/.config/opencode/opencode.json mcp.remote
+|   set    ~/.config/opencode/opencode.json mcp.args
+|   set    ~/.pi/agent/mcp.json mcpServers.local
+|   set    ~/.pi/agent/mcp.json mcpServers.remote
+|   set    ~/.omp/agent/mcp.json mcpServers.local
+|   set    ~/.omp/agent/mcp.json mcpServers.remote
+|   set    ~/.omp/agent/mcp.json mcpServers.args
+| com.me/keys: made 16 change(s)
+-- stderr
+|   skip   com.me/keys:local for claude-desktop: it reads SRV_KEY from the environment, which this harness's MCP config can't do
+|   skip   com.me/keys:args for claude-desktop: it reads SRV_KEY from the environment, which this harness's MCP config can't do
+|   skip   com.me/keys:args for codex: it reads SRV_KEY in its command, arguments or URL, which Codex doesn't fill in
+|   skip   com.me/keys:args for pi: it reads SRV_KEY outside env and headers, the only places this harness looks
+|   skip   com.me/keys:local for antigravity: it reads SRV_KEY from the environment, which this harness's MCP config can't do
+|   skip   com.me/keys:remote for antigravity: it reads API_TOKEN from the environment, which this harness's MCP config can't do
+|   skip   com.me/keys:args for antigravity: it reads SRV_KEY from the environment, which this harness's MCP config can't do
++ home/.claude.json
+| {
+|   "mcpServers": {
+|     "local": {
+|       "type": "stdio",
+|       "command": "srv",
+|       "args": [],
+|       "env": {
+|         "SRV_KEY": "${SRV_KEY}",
+|         "MODE": "ro"
+|       }
+|     },
+|     "remote": {
+|       "type": "http",
+|       "url": "https://api.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${API_TOKEN}"
+|       }
+|     },
+|     "args": {
+|       "type": "stdio",
+|       "command": "srv",
+|       "args": [
+|         "--key=${SRV_KEY}"
+|       ],
+|       "env": {}
+|     }
+|   }
+| }
++ home/.codex/config.toml
+| [mcp_servers.local]
+| command = "srv"
+| env_vars = [ "SRV_KEY" ]
+|
+| [mcp_servers.local.env]
+| MODE = "ro"
+|
+| [mcp_servers.remote]
+| url = "https://api.example/mcp"
+| bearer_token_env_var = "API_TOKEN"
++ home/.config/opencode/opencode.json
+| {
+|   "mcp": {
+|     "local": {
+|       "type": "local",
+|       "command": [
+|         "srv"
+|       ],
+|       "environment": {
+|         "SRV_KEY": "{env:SRV_KEY}",
+|         "MODE": "ro"
+|       },
+|       "enabled": true
+|     },
+|     "remote": {
+|       "type": "remote",
+|       "url": "https://api.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer {env:API_TOKEN}"
+|       },
+|       "enabled": true
+|     },
+|     "args": {
+|       "type": "local",
+|       "command": [
+|         "srv",
+|         "--key={env:SRV_KEY}"
+|       ],
+|       "enabled": true
+|     }
+|   }
+| }
++ home/.cursor/mcp.json
+| {
+|   "mcpServers": {
+|     "local": {
+|       "command": "srv",
+|       "args": [],
+|       "env": {
+|         "SRV_KEY": "${env:SRV_KEY}",
+|         "MODE": "ro"
+|       }
+|     },
+|     "remote": {
+|       "url": "https://api.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${env:API_TOKEN}"
+|       }
+|     },
+|     "args": {
+|       "command": "srv",
+|       "args": [
+|         "--key=${env:SRV_KEY}"
+|       ]
+|     }
+|   }
+| }
++ home/.mochila/applied.json
+| {
+|   "version": 1,
+|   "sources": {
+|     "com.me/keys": {
+|       "placements": [
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "local"
+|           ],
+|           "value": {
+|             "type": "stdio",
+|             "command": "srv",
+|             "args": [],
+|             "env": {
+|               "SRV_KEY": "${SRV_KEY}",
+|               "MODE": "ro"
+|             }
+|           },
+|           "targets": [
+|             "claude"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "remote"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://api.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${API_TOKEN}"
+|             }
+|           },
+|           "targets": [
+|             "claude"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".claude.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "args"
+|           ],
+|           "value": {
+|             "type": "stdio",
+|             "command": "srv",
+|             "args": [
+|               "--key=${SRV_KEY}"
+|             ],
+|             "env": {}
+|           },
+|           "targets": [
+|             "claude"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "local"
+|           ],
+|           "value": {
+|             "command": "srv",
+|             "env": {
+|               "MODE": "ro"
+|             },
+|             "env_vars": [
+|               "SRV_KEY"
+|             ]
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".codex/config.toml",
+|           "format": "toml",
+|           "key": [
+|             "mcp_servers",
+|             "remote"
+|           ],
+|           "value": {
+|             "url": "https://api.example/mcp",
+|             "bearer_token_env_var": "API_TOKEN"
+|           },
+|           "targets": [
+|             "codex"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "local"
+|           ],
+|           "value": {
+|             "command": "srv",
+|             "args": [],
+|             "env": {
+|               "SRV_KEY": "${env:SRV_KEY}",
+|               "MODE": "ro"
+|             }
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "remote"
+|           ],
+|           "value": {
+|             "url": "https://api.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${env:API_TOKEN}"
+|             }
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".cursor/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "args"
+|           ],
+|           "value": {
+|             "command": "srv",
+|             "args": [
+|               "--key=${env:SRV_KEY}"
+|             ]
+|           },
+|           "targets": [
+|             "cursor"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "local"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": [
+|               "srv"
+|             ],
+|             "environment": {
+|               "SRV_KEY": "{env:SRV_KEY}",
+|               "MODE": "ro"
+|             },
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "remote"
+|           ],
+|           "value": {
+|             "type": "remote",
+|             "url": "https://api.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer {env:API_TOKEN}"
+|             },
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".config/opencode/opencode.json",
+|           "format": "json",
+|           "key": [
+|             "mcp",
+|             "args"
+|           ],
+|           "value": {
+|             "type": "local",
+|             "command": [
+|               "srv",
+|               "--key={env:SRV_KEY}"
+|             ],
+|             "enabled": true
+|           },
+|           "targets": [
+|             "opencode"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "local"
+|           ],
+|           "value": {
+|             "command": "srv",
+|             "args": [],
+|             "env": {
+|               "SRV_KEY": "${SRV_KEY}",
+|               "MODE": "ro"
+|             }
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".pi/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "remote"
+|           ],
+|           "value": {
+|             "url": "https://api.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${API_TOKEN}"
+|             }
+|           },
+|           "targets": [
+|             "pi"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "local"
+|           ],
+|           "value": {
+|             "command": "srv",
+|             "args": [],
+|             "env": {
+|               "SRV_KEY": "${SRV_KEY}",
+|               "MODE": "ro"
+|             }
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "remote"
+|           ],
+|           "value": {
+|             "type": "http",
+|             "url": "https://api.example/mcp",
+|             "headers": {
+|               "Authorization": "Bearer ${API_TOKEN}"
+|             }
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         },
+|         {
+|           "kind": "entry",
+|           "path": ".omp/agent/mcp.json",
+|           "format": "json",
+|           "key": [
+|             "mcpServers",
+|             "args"
+|           ],
+|           "value": {
+|             "command": "srv",
+|             "args": [
+|               "--key=${SRV_KEY}"
+|             ]
+|           },
+|           "targets": [
+|             "omp"
+|           ]
+|         }
+|       ]
+|     }
+|   }
+| }
++ home/.omp/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "local": {
+|       "command": "srv",
+|       "args": [],
+|       "env": {
+|         "SRV_KEY": "${SRV_KEY}",
+|         "MODE": "ro"
+|       }
+|     },
+|     "remote": {
+|       "type": "http",
+|       "url": "https://api.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${API_TOKEN}"
+|       }
+|     },
+|     "args": {
+|       "command": "srv",
+|       "args": [
+|         "--key=${SRV_KEY}"
+|       ]
+|     }
+|   }
+| }
++ home/.pi/agent/mcp.json
+| {
+|   "mcpServers": {
+|     "local": {
+|       "command": "srv",
+|       "args": [],
+|       "env": {
+|         "SRV_KEY": "${SRV_KEY}",
+|         "MODE": "ro"
+|       }
+|     },
+|     "remote": {
+|       "url": "https://api.example/mcp",
+|       "headers": {
+|         "Authorization": "Bearer ${API_TOKEN}"
+|       }
+|     }
+|   }
+| }

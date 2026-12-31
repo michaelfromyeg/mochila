@@ -1,11 +1,6 @@
-# GitHub Pages (built from /docs). Theme docs:
-# https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/adding-a-theme-to-your-github-pages-site-using-jekyll
+# The site at mochila.michaeldemar.co, which GitHub Pages builds from this folder.
 title: Mochila
-description: >-
-  Set up your coding agents once, and every one of them gets it.
-theme: jekyll-theme-cayman
+description: Set up your coding agents once, and every one of them gets it.
+url: https://mochila.michaeldemar.co
+baseurl: ""
 repository: michaelfromyeg/mochila
-show_downloads: false
-
-# Supported swaps: jekyll-theme-minimal, jekyll-theme-architect,
-# jekyll-theme-slate, jekyll-theme-midnight, jekyll-theme-dinky, ...

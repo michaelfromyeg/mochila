@@ -1,0 +1,16 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% assign heading = page.title | default: site.title %}
+<title>{% if page.url == "/" %}Mochila: one setup for every coding agent{% else %}{{ heading }} - Mochila{% endif %}</title>
+<meta name="description" content="{{ page.description | default: site.description | strip }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:title" content="{% if page.url == "/" %}Mochila{% else %}{{ heading }}{% endif %}">
+<meta property="og:description" content="{{ page.description | default: site.description | strip }}">
+<meta property="og:image" content="{{ '/assets/card.png' | absolute_url }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ '/assets/touch-icon.png' | relative_url }}">
+<link rel="preload" href="{{ '/assets/bricolage.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">

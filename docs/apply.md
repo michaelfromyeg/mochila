@@ -1,6 +1,6 @@
 # Your setup in every agent: `mochila apply`
 
-`mochila build` and `mochila install` produce harness plugins. `mochila apply` is the other mode: it writes a plugin straight into each harness's own config files, the way a dotfiles repo or a project would by hand, so one `mochila.yaml` keeps your skills, agents, instructions, MCP servers and hooks the same in every harness. It works at two scopes: your user config (the default), and a project's.
+`mochila apply` writes one setup into each agent's own config files, so your instructions, skills, sub-agents, commands, MCP servers and hooks are the same in all of them. These docs call an agent a harness. It works at two scopes: your user config (the default), and a project's. To make plugins for other people instead, use [`mochila build`](authoring.md).
 
 ```sh
 mochila apply ~/code/dotfiles --dry-run   # show every change, write nothing

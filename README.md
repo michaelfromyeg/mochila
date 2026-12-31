@@ -1,23 +1,21 @@
-# Mochila
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img src="docs/assets/logo.svg" alt="" width="44">
+  </picture>
+  Mochila
+</h1>
 
 Set up your coding agents once, and every one of them gets it.
 
 If you use Claude Code and Codex, or Cursor and Copilot, you've written the same instructions twice, copied skills between folders, and added each MCP server to four config files in four formats. Mochila keeps one copy and writes it into all of them.
 
-```console
-$ mochila import ~/.claude --out my-setup
-Imported setup "my-setup" -> my-setup/mochila.yaml
-  keys left out of these files; set each one before you apply:
-    GITHUB_TOKEN  (github)
+![mochila import reads a Claude Code setup, and mochila apply writes it into eight other agents' config](docs/assets/demo.gif)
 
-$ mochila apply my-setup
-  write  ~/.codex/AGENTS.md
-  write  ~/.codex/agents/tester.toml
-  set    ~/.codex/config.toml mcp_servers.github
-  write  ~/.copilot/copilot-instructions.md
-  set    ~/.cursor/mcp.json mcpServers.github
-  ...
-com.imported/my-setup: made 20 change(s)
+```sh
+mochila import ~/.claude --out my-setup    # start from the setup you have
+mochila apply my-setup --dry-run           # see what would change
+mochila apply my-setup                     # write it into every other agent
 ```
 
 Start from whichever agent you've set up best: `~/.codex`, `~/.cursor` and the rest import the same way. Then edit `my-setup`, apply again, and keep it in git to have it on every machine.
@@ -90,4 +88,4 @@ Already have a plugin for one of them? `mochila import` reads it, and `mochila b
 
 A _mochila_ (moh-CHEE-lah) was the leather cover that carried the Pony Express mail. At each station the rider pulled it off one horse and threw it over the next.
 
-MIT licensed.
+[mochila.michaeldemar.co](https://mochila.michaeldemar.co). MIT licensed.

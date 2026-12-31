@@ -1,0 +1,16 @@
+- title: Your setup
+  pages:
+    - { title: Getting started, url: /getting-started.html }
+    - { title: Import and apply, url: /apply.html }
+    - { title: Where things go, url: /where-things-go.html }
+- title: Plugins
+  pages:
+    - { title: Authoring, url: /authoring.html }
+    - { title: Plugins and marketplaces, url: /concepts.html }
+- title: Reference
+  pages:
+    - { title: Every command, url: /cli.html }
+    - { title: What it's tested on, url: /tested.html }
+    - { title: What each agent reads, url: /harness-research.html }
+    - { title: Architecture, url: /architecture.html }
+    - { title: Adding an agent, url: /writing-adapters.html }

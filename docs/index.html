@@ -1,0 +1,99 @@
+---
+layout: home
+---
+<section class="hero">
+  <h1>Set up your coding agents once. Every one of them gets it.</h1>
+  <p>Mochila keeps one copy of your instructions, skills, sub-agents, commands, MCP servers and hooks, and writes it into Claude Code, Codex, Cursor, Copilot, OpenCode, Antigravity, pi and oh-my-pi.</p>
+  <div class="cta">
+    <div class="copy"><code>brew install michaelfromyeg/tap/mochila</code><button type="button">Copy</button></div>
+    <a href="getting-started.html">Get started</a>
+  </div>
+</section>
+
+<figure class="demo">
+  <video src="assets/demo.mp4" poster="assets/demo.png" width="1800" height="1210" muted loop playsinline controls preload="metadata" aria-label="A terminal: mochila import reads a Claude Code setup, mochila apply writes it into eight other agents' config, and Codex's config.toml then has the MCP server."></video>
+  <figcaption>Import the setup you have. Apply it to the rest.</figcaption>
+</figure>
+
+<section>
+  <h2>The same MCP server, spelled four ways</h2>
+  <p class="lede">Every agent wants its own file, its own format and its own way to name a key. You write it once.</p>
+  <div class="spell">
+    <figure><figcaption>Claude Code <code>~/.claude.json</code></figcaption><pre>"github": {
+  "type": "http",
+  "url": "https://api.githubcopilot.com/mcp/",
+  "headers": {
+    "Authorization": "Bearer <mark>${GITHUB_TOKEN}</mark>"
+  }
+}</pre></figure>
+    <figure><figcaption>Codex <code>~/.codex/config.toml</code></figcaption><pre>[mcp_servers.github]
+url = "https://api.githubcopilot.com/mcp/"
+bearer_token_env_var = "<mark>GITHUB_TOKEN</mark>"</pre></figure>
+    <figure><figcaption>Cursor <code>~/.cursor/mcp.json</code></figcaption><pre>"github": {
+  "url": "https://api.githubcopilot.com/mcp/",
+  "headers": {
+    "Authorization": "Bearer <mark>${env:GITHUB_TOKEN}</mark>"
+  }
+}</pre></figure>
+    <figure><figcaption>OpenCode <code>~/.config/opencode/opencode.json</code></figcaption><pre>"github": {
+  "type": "remote",
+  "url": "https://api.githubcopilot.com/mcp/",
+  "headers": {
+    "Authorization": "Bearer <mark>{env:GITHUB_TOKEN}</mark>"
+  },
+  "enabled": true
+}</pre></figure>
+  </div>
+</section>
+
+<section>
+  <h2>What each agent gets</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="What each agent gets">
+  <table class="matrix">
+    <thead><tr><td></td><th scope="col">Instructions</th><th scope="col">Skills</th><th scope="col">Sub-agents</th><th scope="col">Commands</th><th scope="col">MCP servers</th><th scope="col">Hooks</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Claude Code</th><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td></tr>
+    <tr><th scope="row">Codex</th><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td></tr>
+    <tr><th scope="row">Cursor</th><td class="some">in projects</td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td></tr>
+    <tr><th scope="row">Copilot CLI</th><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td class="some">as skills</td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td></tr>
+    <tr><th scope="row">OpenCode</th><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td></tr>
+    <tr><th scope="row">Antigravity</th><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td class="some">as skills</td><td class="some">without keys</td><td><span class="yes"><span class="sr">yes</span></span></td></tr>
+    <tr><th scope="row">pi</th><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td></tr>
+    <tr><th scope="row">oh-my-pi</th><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td><span class="yes"><span class="sr">yes</span></span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td></tr>
+    <tr><th scope="row">Claude Desktop</th><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td><td class="some">local ones</td><td class="no"><span aria-hidden="true">-</span><span class="sr">no</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>A dash means the agent has no such thing, or none a file can hold. Mochila says so when it leaves something out. <a href="where-things-go.html">See every file</a>.</p>
+</section>
+
+<section class="split">
+  <div>
+    <h2>Or have your agent do it</h2>
+    <p>Paste this into the one you're using now. It asks before it changes anything.</p>
+  </div>
+  <div class="copy block"><pre>Set up Mochila for me: https://github.com/michaelfromyeg/mochila
+Install it, then import the setup of the agent I use most with "mochila import".
+Show me what "mochila apply --dry-run" would change, and wait for my OK before you apply it.</pre><button type="button">Copy</button></div>
+</section>
+
+<section>
+  <h2>Careful with your files</h2>
+  <dl class="care">
+    <div><dt>It only touches its own keys</dt><dd>The rest of a shared config file stays as you left it, comments included. Anything it replaces is backed up first.</dd></div>
+    <div><dt>You can take it all out</dt><dd><code>mochila unapply</code> removes what it added, and leaves files you've edited since.</dd></div>
+    <div><dt>Keys stay out of files</dt><dd>Import turns the API keys it finds in MCP servers into <code>${NAME}</code> references.</dd></div>
+    <div><dt>One sign-in for all of them</dt><dd><code>mochila mcp login</code> signs you in to a remote MCP server once, instead of once per agent.</dd></div>
+  </dl>
+</section>
+
+<section class="split">
+  <div>
+    <h2>It works for a repo, too</h2>
+    <p>Commit one <code>mochila.yaml</code>, and everyone gets the project's setup in the agent they like. <a href="getting-started.html#a-repos-setup">Set up a repo</a>.</p>
+  </div>
+  <div>
+    <h2>And for plugins</h2>
+    <p>Build one plugin for every agent, with a marketplace for each, and run its evals in the real thing. <a href="getting-started.html#a-plugin-for-other-people">Make a plugin</a>.</p>
+  </div>
+</section>

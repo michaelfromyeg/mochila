@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include head.html %}
+</head>
+<body>
+{% include top.html %}
+<div class="docs">
+  <nav class="side" aria-label="Docs">
+    {% for group in site.data.nav %}
+    <h2>{{ group.title }}</h2>
+    <ul>
+      {% for p in group.pages %}<li><a href="{{ p.url | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </nav>
+  <main id="main" class="prose">
+{{ content }}
+  <p class="edit"><a href="https://github.com/michaelfromyeg/mochila/edit/main/docs/{{ page.path }}">Edit this page</a></p>
+  </main>
+</div>
+</body>
+</html>

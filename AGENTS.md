@@ -25,6 +25,7 @@ CI runs `cargo xtask check` on Linux, macOS and Windows, and builds every releas
 ## Conventions
 
 - Conventional commits (`feat:`, `fix:`, `chore:`, ...).
+- `docs/` is also the site, which GitHub Pages builds with Jekyll: `index.html`, `_layouts/` and `assets/`. Jekyll reads double braces in a page as code and drops them. When what `import` or `apply` prints changes, re-record the homepage demo with `examples/homepage-demo/record.sh`.
 - `docs/cli.md` is generated: change the command definitions, then regenerate it.
 - The golden corpus (`golden/cases/*.yaml`, expected output in `golden/expected/`) is the CLI's end-to-end spec. A change to what the CLI prints or writes re-records it (`cargo xtask golden --update <filter>`) in the same PR; review the diff.
 - Files mochila writes have one fixed format, which the golden corpus pins: JSON as `JSON.stringify` writes it, YAML as the `yaml` package does, Node path semantics, JavaScript's key order. Helpers for these live in `json`, `yaml`, `path` and `js`; use them rather than serde's defaults.

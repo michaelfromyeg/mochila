@@ -72,6 +72,8 @@ mochila build my-plugin        # a native plugin and catalog for each agent
 mochila eval my-plugin         # run it in the real agents and check what they do
 ```
 
+It also builds the shared [Agent Plugins](docs/authoring.md#agent-plugins) format.
+
 Already have a plugin for one of them? `mochila import` reads it, and `mochila build` makes the others. It's [tested on 26 real marketplaces](docs/tested.md#tested-on-real-marketplaces), Anthropic's, OpenAI's and Cursor's among them.
 
 ## Documentation

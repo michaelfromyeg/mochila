@@ -10,8 +10,34 @@ exit 0
 |   copilot: 3 files (catalog at .mochila-out/copilot)
 |   opencode: 3 files (catalog at .mochila-out/opencode)
 |   antigravity: 4 files (catalog at .mochila-out/antigravity)
+|   agent-plugins: 3 files (catalog at .mochila-out/agent-plugins)
 -- stderr
 |   warn  components[0].mcp: description is very short; harnesses route on it -- make it specific
++ work/.mochila-out/agent-plugins/plugins/gh/mcp.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+|   "mcpServers": {
+|     "github": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/github-mcp@1.2.0"
+|       ]
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/gh/mcp/github/server.json
+| { "name": "io.github.acme/github", "description": "GitHub.", "packages": [{ "registryType": "npm", "identifier": "@acme/github-mcp", "version": "1.2.0", "transport": { "type": "stdio" } }] }
++ work/.mochila-out/agent-plugins/plugins/gh/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "gh",
+|   "version": "1.0.0",
+|   "author": {
+|     "name": "Me"
+|   }
+| }
 + work/.mochila-out/antigravity/mochila-marketplace.json
 | {
 |   "name": "gh",

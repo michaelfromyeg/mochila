@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
+use crate::adapters::agent_plugins;
 use crate::core::diagnostics::{Error, Result};
 use crate::core::fsx;
 use crate::js;
@@ -171,6 +172,8 @@ fn import_plugin(
             let server = run_config_server(namespace, &server_name, &cfg);
             parts.add_mcp_server(&server_name, &server);
         }
+    } else {
+        agent_plugins::import::add_portable_files(dir, namespace, &mut parts)?;
     }
 
     let version = scalar_string(js::prop(manifest, "version")).unwrap_or_else(|| "0.1.0".into());
@@ -204,7 +207,9 @@ pub fn import_codex(dir: &str, opts: &ImportOptions) -> Result<Option<ImportResu
         return import_marketplace(dir, &catalog, namespace).map(Some);
     }
 
-    let manifest = read_json(&path::join(&[dir, ".codex-plugin", "plugin.json"]));
+    // Codex 0.147 and later also read a portable Agent Plugins manifest.
+    let manifest = read_json(&path::join(&[dir, ".codex-plugin", "plugin.json"]))
+        .or_else(|| agent_plugins::import::manifest(dir));
     let name = scalar_string(js::prop(manifest.as_ref(), "name")).unwrap_or_else(|| dir_name(dir));
 
     // A plugin is anything with the Codex component layout (manifest is best-effort).

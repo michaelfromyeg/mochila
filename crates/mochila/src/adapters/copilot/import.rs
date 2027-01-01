@@ -3,6 +3,7 @@
 
 use serde_json::{Map, Value, json};
 
+use crate::adapters::agent_plugins;
 use crate::core::diagnostics::Result;
 use crate::core::fsx;
 use crate::js;
@@ -64,12 +65,13 @@ fn claude_matcher(matcher: &str) -> String {
 /// `hooks` names) in the canonical format: Claude Code's event names, one group per
 /// handler, `bash` (or `command`) as the command.
 fn add_hooks(dir: &str, manifest: &Value, parts: &mut Components) -> Result<()> {
-    let sources = hook_sources(
-        dir,
-        &["hooks.json", "hooks/hooks.json"],
-        js::prop(Some(manifest), "hooks"),
-        parts,
-    );
+    // An Agent Plugins package's hooks.json is in that format, not Copilot's.
+    let defaults: &[&str] = if agent_plugins::import::manifest(dir).is_some() {
+        &["hooks/hooks.json"]
+    } else {
+        &["hooks.json", "hooks/hooks.json"]
+    };
+    let sources = hook_sources(dir, defaults, js::prop(Some(manifest), "hooks"), parts);
     let mut native: Map<String, Value> = Map::new();
     for (event, entries) in sources.iter().filter_map(HookSource::events).flatten() {
         if let (Value::Array(all), Some(more)) = (
@@ -163,7 +165,11 @@ fn import_plugin(dir: &str, manifest: &Value, namespace: &str) -> Result<ImportR
     if fsx::exists(&path::join2(dir, "mcp")) {
         parts.add_verbatim_mcp(dir)?;
     } else {
-        for (server_name, cfg) in mcp_servers(dir, Some(manifest), "mcp-config.json") {
+        let servers = mcp_servers(dir, Some(manifest), "mcp-config.json");
+        if servers.is_empty() {
+            agent_plugins::import::add_portable_files(dir, namespace, &mut parts)?;
+        }
+        for (server_name, cfg) in servers {
             let server = run_config_server(namespace, &server_name, &cfg);
             parts.add_mcp_server(&server_name, &server);
         }

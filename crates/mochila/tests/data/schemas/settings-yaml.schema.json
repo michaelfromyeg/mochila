@@ -250,7 +250,8 @@
           "pi",
           "omp",
           "antigravity",
-          "claude-desktop"
+          "claude-desktop",
+          "agent-plugins"
         ]
       },
       "additionalProperties": {
@@ -299,7 +300,8 @@
           "pi",
           "omp",
           "antigravity",
-          "claude-desktop"
+          "claude-desktop",
+          "agent-plugins"
         ]
       },
       "additionalProperties": {

@@ -65,7 +65,7 @@ Verified against official docs and live tools by the `harness-verify` workflow. 
   - Custom prompts (`~/.codex/prompts`) were removed in 0.118 (#16115); mochila apply skips commands for Codex.
   - A plugin's `commands/*.md` become skills on install since 0.145 (#33411), unless a command has no frontmatter `description`, uses `$ARGUMENTS`/`$1`/a double-braced placeholder/`` !` ``/ `@file`, or renders over 4,000 bytes (core-plugins/src/command_migration.rs).
   - The plugin loader reads no subagents; standalone agent files need `name`, `description` and `developer_instructions` or are skipped with a startup warning (agent-roles/src/loader.rs, same at 0.139 and 0.175).
-  - 0.146-0.147 added portable Agent Plugins: a root `plugin.json` with `$schema`, a `mcp.json`, and an `extensions["com.openai"]` overlay. `.codex-plugin/plugin.json` remains supported. mochila still emits `.codex-plugin/`.
+  - 0.146-0.147 added portable Agent Plugins: a root `plugin.json` with `$schema`, a `mcp.json`, and an `extensions["com.openai"]` overlay. `.codex-plugin/plugin.json` remains supported. mochila still emits `.codex-plugin/` for Codex, which carries more (hooks); see [Agent Plugins](#agent-plugins-100-and-110-verified-2027-01-01) for the portable target.
   - 0.169: `codex exec` leaves project config and MCP servers disabled in untrusted directories unless run with `--trust`.
 - Changes from 0.175 to 0.180 (source at both tags; 0.180.0 run against a mock model): plugin, marketplace, config, rules and agent formats are unchanged. `command_migration.rs` and the manifest parser moved to the `plugin-materialization` crate. Since 0.178 (#66906) `codex exec --json` also reports `tool_call` (`tool`), `function_call_output` (`name`), `hook_prompt` and `sub_agent_activity` (`kind`) items, and marks warnings with `severity: "warning"` on `error` items. A plugin's `.mcp.json` doesn't expand `${CLAUDE_PLUGIN_ROOT}` or `${PLUGIN_ROOT}`; a relative `cwd` resolves against the plugin root.
 
@@ -267,3 +267,23 @@ From antigravity.google/docs (skills, subagents, hooks, mcp, rules, workspace-tr
   - The hook and the MCP server loaded although the folder isn't in `trustedWorkspaces`.
   - A `PreToolUse` hook matching `run_command` that exits 2 doesn't stop the command. One that prints `{"decision": "deny", "reason": "..."}` and exits 0 does, and the model is told "tool call denied by pre-tool hook: <reason>".
   - A `PreToolUse` hook gets `{hookEventName, cwd, workspacePaths, conversationId, transcriptPath, lastUserInput, modelName, stepIdx, toolCall: {id, name, args}, ...}` on stdin. A shell command is `toolCall.args.CommandLine`, where Claude Code has `tool_input.command`.
+
+## Agent Plugins 1.0.0 and 1.1.0 (verified 2027-01-01)
+
+The vendor-neutral format at agent-plugins.org (spec and schemas: agentplugins/agent-plugins-spec, read at 3d00b03).
+
+- Fixed places, which the manifest can't move: `plugin.json` (`$schema` and `name` required), `skills/<name>/SKILL.md`, `mcp.json`, and since 1.1.0 `hooks.json`. No sub-agents, commands, instructions or marketplace.
+- `plugin.json` is closed: `$schema, name, version, description, author{name,email,url}, homepage, repository, license, keywords, extensions`; 1.1.0 adds `displayName, privacyPolicyUrl, termsOfServiceUrl`. An unknown field is ignored; any other mismatch rejects the plugin. `name` is 1-64 of `a-z 0-9 - .`, with no `-` or `.` at either end and no `--` or `..`.
+- `mcp.json` is `{$schema, mcpServers}`. `type` is required: `stdio` (`command, args, env, cwd`), `streamable-http` or `sse` (`url, headers`). A server with any other field is skipped. `command` is a bare name or a `./` path, never a command line. `cwd` defaults to the plugin root. URLs are https, or http on loopback, without user information or a fragment.
+- Clients expand only `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`, in `args`, `env` and `cwd`. Nothing refers to a user's environment variable, and a plugin must not rely on inheriting one.
+- 1.1.0's hooks are `SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Stop`, each a list of `{command, args}` with no matcher. Their contract isn't Claude Code's: a non-zero exit is a failure rather than a block, plain text on stdout is invalid, and answers are `{"decision": "deny", "reason"}` or `{"additional_context"}`. So a Claude Code hook can't be copied across: a guard that exits 2 would stop guarding.
+- A client must reject a `plugin.json` whose version it doesn't recognize, and `mcp.json` must declare the same version. What the clients do with `fixtures/eval-probe` built for this target, and with the same files marked 1.1.0:
+
+| Client | 1.0.0 | 1.1.0 |
+|---|---|---|
+| Codex 0.180.0 (`codex plugin add`, no model run) | installs; the skill is in the prompt and `codex mcp list` shows the server with its paths resolved | refused: "missing or invalid plugin.json" |
+| Cursor 2026.12.29 (`cursor-agent --plugin-dir`) | skill and MCP server work | skill works, MCP server doesn't load |
+| Copilot CLI 1.0.129 (`copilot --plugin-dir`) | skill and MCP server work | not tried |
+| Antigravity 1.6.7 (`agy plugin validate`) | valid; `mcp.json` is read only with its `enable-agent-plugins-spec` flag on | not tried |
+
+VS Code 1.151.1 contains only the 1.0.0 schema identifiers; not run. So mochila writes 1.0.0. Move to 1.1.0 once the clients above accept it.

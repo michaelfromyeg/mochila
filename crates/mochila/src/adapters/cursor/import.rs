@@ -3,6 +3,7 @@
 use serde_json::{Map, Value, json};
 
 use super::config;
+use crate::adapters::agent_plugins;
 use crate::core::diagnostics::Result;
 use crate::core::fsx;
 use crate::js;
@@ -113,6 +114,10 @@ fn import_plugin(dir: &str, manifest: &Value, namespace: &str) -> Result<ImportR
     // server.json reconstructed from the native `mcpServers` config.
     if !subdirs_with(&path::join2(dir, "mcp"), "server.json")?.is_empty() {
         parts.add_verbatim_mcp(dir)?;
+    } else if js::prop(Some(manifest), "mcpServers").is_none()
+        && agent_plugins::import::manifest(dir).is_some()
+    {
+        agent_plugins::import::add_portable_files(dir, namespace, &mut parts)?;
     } else {
         for (server_name, cfg) in mcp_servers(dir, Some(manifest), "mcp.json") {
             let server = run_config_server(namespace, &server_name, &cfg);

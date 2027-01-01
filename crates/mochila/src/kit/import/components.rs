@@ -303,7 +303,8 @@ impl Components {
         description: Option<String>,
     ) -> (Value, Vec<Artifact>, Vec<String>) {
         let mut plugin = Map::new();
-        plugin.insert("name".into(), name.into());
+        // Some formats allow a period in a name; mochila.yaml doesn't.
+        plugin.insert("name".into(), name.replace('.', "-").into());
         plugin.insert("version".into(), version.into());
         plugin.insert("owner".into(), owner);
         if let Some(d) = description {

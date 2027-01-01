@@ -10,10 +10,68 @@ exit 0
 |   copilot: 5 files
 |   opencode: 4 files
 |   antigravity: 6 files
+|   agent-plugins: 5 files
 |   zed: 1 files
 |   gemini: 1 files
 |   amp: 1 files
 |   aider: 1 files
++ work/.mochila-out/agent-plugins/plugins/code-tools/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "code-tools",
+|   "version": "1.0.0",
+|   "author": {
+|     "name": "Acme Tools"
+|   },
+|   "description": "Linting and review helpers."
+| }
++ work/.mochila-out/agent-plugins/plugins/code-tools/skills/lint/SKILL.md
+| ---
+| name: lint
+| description: Lint a file and report style and correctness issues with concrete fixes.
+| ---
+|
+| When asked to lint, read the file, list issues with `file:line` references, and
+| propose the minimal fix for each.
++ work/.mochila-out/agent-plugins/plugins/weather-tools/mcp.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+|   "mcpServers": {
+|     "weather": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.0.0"
+|       ]
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/weather-tools/mcp/weather/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.acme/weather",
+|   "description": "Weather lookup MCP server: current conditions and forecasts.",
+|   "version": "1.0.0",
+|   "packages": [
+|     {
+|       "registryType": "npm",
+|       "identifier": "@acme/weather-mcp",
+|       "version": "1.0.0",
+|       "transport": { "type": "stdio" }
+|     }
+|   ]
+| }
++ work/.mochila-out/agent-plugins/plugins/weather-tools/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "weather-tools",
+|   "version": "0.2.0",
+|   "author": {
+|     "name": "Acme Tools"
+|   },
+|   "description": "Weather lookup tooling."
+| }
 + work/.mochila-out/aider/skills/lint/SKILL.md
 | ---
 | name: lint

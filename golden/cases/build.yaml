@@ -583,3 +583,32 @@
       <!-- mochila:end -->
   steps:
     - mochila: build plugin --no-harness-check
+
+# Agent Plugins has no way to refer to a key, no shell commands and no plain http: the
+# build says what each server lost, or why it is left out.
+- name: agent-plugins
+  files:
+    work/plugin/mochila.yaml: |
+      name: portable
+      version: "1.0.0"
+      owner: { name: Me, namespace: com.me, email: me@example.com }
+      description: A plugin for every agent that reads Agent Plugins.
+      license: MIT
+      components:
+        - skill: skills/hello
+        - agent: agents/helper.md
+        - mcp: mcp/local
+        - mcp: mcp/github
+        - mcp: mcp/shell
+        - mcp: mcp/plain
+      native:
+        agent-plugins: { homepage: "https://example.com", keywords: [demo] }
+    work/plugin/skills/hello/SKILL.md: "---\nname: hello\ndescription: Says hello to the user when they greet the agent.\n---\nSay hello.\n"
+    work/plugin/agents/helper.md: "---\nname: helper\ndescription: Helps with small tasks when asked.\n---\nHelp.\n"
+    work/plugin/mcp/local/server.json: '{ "name": "com.me/local", "description": "Local.", "version": "1.0.0", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/local/server.py"], "env": { "DATA": "${CLAUDE_PLUGIN_DATA}", "KEY": "${KEY}" } }'
+    work/plugin/mcp/local/server.py: "print('hi')\n"
+    work/plugin/mcp/github/server.json: '{ "name": "com.me/github", "description": "GitHub.", "version": "1.0.0", "remotes": [{ "type": "streamable-http", "url": "https://api.githubcopilot.com/mcp/", "headers": [{ "name": "Authorization", "value": "Bearer ${GITHUB_TOKEN}" }] }] }'
+    work/plugin/mcp/shell/server.json: '{ "name": "com.me/shell", "description": "Shell.", "version": "1.0.0", "command": "node server.js" }'
+    work/plugin/mcp/plain/server.json: '{ "name": "com.me/plain", "description": "Plain.", "version": "1.0.0", "remotes": [{ "type": "streamable-http", "url": "http://example.com/mcp" }] }'
+  steps:
+    - mochila: build plugin --target agent-plugins --no-harness-check

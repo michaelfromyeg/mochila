@@ -508,3 +508,22 @@
     - mochila: import antigravity/.agents --out from-antigravity
     - mochila: apply src --scope project --into copilot --target copilot
     - mochila: import copilot/.github --out from-copilot
+
+# A portable package, 1.1.0 with hooks: read by its own importer, and by those of the
+# harnesses that load one.
+- name: agent-plugins
+  files:
+    work/native/plugin.json: '{ "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json", "name": "acme.tools", "displayName": "Acme Tools", "version": "2.0.0", "description": "Acme.", "author": { "name": "Acme" }, "license": "MIT", "extensions": { "com.example.client": { "setting": true } } }'
+    work/native/mcp.json: '{ "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json", "mcpServers": { "local": { "type": "stdio", "command": "./bin/srv", "args": ["conf/a.json", "--data", "${PLUGIN_DATA}/db"], "env": { "HOME_DIR": "${PLUGIN_ROOT}/conf" } }, "api": { "type": "streamable-http", "url": "https://x.example/mcp", "headers": { "X-Tenant": "acme" } } } }'
+    work/native/hooks.json: '{ "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json", "hooks": { "Stop": [{ "command": "./bin/srv" }] } }'
+    work/native/bin/srv: "#!/bin/sh\n"
+    work/native/conf/a.json: "{}\n"
+    work/native/com.example.client/x.json: "{}\n"
+    work/native/skills/deploy/SKILL.md: "---\nname: deploy\ndescription: Deploys the app when the user asks for a release.\n---\nDeploy it.\n"
+  steps:
+    - mochila: import native --from agent-plugins --out imported
+    - mochila: build imported --target agent-plugins,claude --no-harness-check
+    - mochila: import native --from codex --out from-codex
+    - mochila: import native --from cursor --out from-cursor
+    - mochila: import native --from copilot --out from-copilot
+    - mochila: import native --from claude --out from-claude

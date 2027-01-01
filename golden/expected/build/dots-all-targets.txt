@@ -10,6 +10,7 @@ exit 0
 |   copilot: 9 files (catalog at .mochila-out/copilot)
 |   opencode: 8 files (catalog at .mochila-out/opencode)
 |   antigravity: 12 files (catalog at .mochila-out/antigravity)
+|   agent-plugins: 6 files (catalog at .mochila-out/agent-plugins)
 |   zed: 2 files (catalog at .mochila-out/zed)
 |   gemini: 2 files (catalog at .mochila-out/gemini)
 |   amp: 2 files (catalog at .mochila-out/amp)
@@ -18,6 +19,66 @@ exit 0
 |   warn  codex: Codex plugins can't carry subagents; left out reviewer (use `mochila apply` to add it to Codex's config)
 |   warn  opencode: OpenCode has no command hooks (its plugins are JavaScript modules); hooks left out
 |   warn  antigravity: agent reviewer: Antigravity's models are inherit, flash_lite, flash, pro; model sonnet left out
+|   warn  agent-plugins: Agent Plugins 1.0.0 holds only skills and MCP servers; left out agent reviewer, command ship, hook agent-env
++ work/.mochila-out/agent-plugins/plugins/dots/mcp.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+|   "mcpServers": {
+|     "tldraw": {
+|       "type": "streamable-http",
+|       "url": "https://tldraw.example/mcp"
+|     },
+|     "weather": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.2.0"
+|       ]
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/dots/mcp/tldraw/server.json
+| {
+|   "name": "com.tldraw/tldraw",
+|   "description": "Draw on a tldraw canvas from the agent.",
+|   "version": "1.0.0",
+|   "remotes": [{ "type": "streamable-http", "url": "https://tldraw.example/mcp" }]
+| }
++ work/.mochila-out/agent-plugins/plugins/dots/mcp/weather/server.json
+| {
+|   "name": "com.acme/weather",
+|   "description": "Weather lookup: current conditions and forecasts.",
+|   "version": "1.2.0",
+|   "packages": [
+|     {
+|       "registryType": "npm",
+|       "identifier": "@acme/weather-mcp",
+|       "version": "1.2.0",
+|       "transport": { "type": "stdio" },
+|       "environmentVariables": [{ "name": "WEATHER_API_KEY", "isSecret": true }]
+|     }
+|   ]
+| }
++ work/.mochila-out/agent-plugins/plugins/dots/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "dots",
+|   "version": "1.0.0",
+|   "author": {
+|     "name": "Me"
+|   },
+|   "description": "My agent config, applied to every harness."
+| }
++ work/.mochila-out/agent-plugins/plugins/dots/skills/greet/SKILL.md
+| ---
+| name: greet
+| description: Greets the user warmly by name when they say hello.
+| ---
+| Say hi, then run `scripts/wave.sh`.
++ work/.mochila-out/agent-plugins/plugins/dots/skills/greet/scripts/wave.sh (executable)
+| #!/bin/sh
+| echo wave
 + work/.mochila-out/aider/skills/greet/SKILL.md
 | ---
 | name: greet

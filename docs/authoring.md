@@ -59,7 +59,7 @@ Each component is one object discriminated by which key is present:
 
 Shared optional fields on every kind except `passthrough`:
 
-- `targets: [claude, codex, cursor, copilot, opencode]`, which harnesses to emit for (default: all). Only targets with a registered adapter are emitted. `pi`, `omp` and `claude-desktop` have no plugin format and are reached only by `mochila apply` (user or project config).
+- `targets: [claude, codex, cursor, copilot, opencode]`, which harnesses to emit for (default: all). Only targets with a registered adapter are emitted. `pi`, `omp` and `claude-desktop` have no plugin format and are reached only by `mochila apply` (user or project config). `agent-plugins` is a format rather than a harness; see [Agent Plugins](#agent-plugins).
 - `evals: path/to/cases.yaml`.
 
 `agent` and `mcp` components also take `native`: a harness's own keys, by harness, for what has no portable form. An agent's are merged into the agent file mochila writes for that harness (frontmatter, or Codex's subagent TOML), so a model id can differ by harness; with `mochila apply --scope project` such an agent is a copy rather than a link to the source. An MCP server's are merged into its entry in the harness's config or plugin manifest (Cursor's `envFile`, Copilot's `tools`, Codex's `startup_timeout_sec`). Objects merge key by key, `null` removes a key, anything else replaces it.
@@ -185,6 +185,24 @@ A rule is one of `shell` (literal command words; matches the command with or wit
 ### MCP components
 
 The `server.json` is the MCP-standard ServerJSON (the same shape the official MCP Registry serves). The adapter derives the harness's runnable config from `packages[]` /`remotes[]` / a bare `command`, using the first of those the file has. For example an npm package becomes `npx -y <identifier>@<version>`, and an OCI one `docker run -i --rm -e <variable>... <identifier>`.
+
+### Agent Plugins
+
+[Agent Plugins](https://agent-plugins.org) is a shared plugin format that Codex, Cursor, Copilot, VS Code and others read. `mochila build` writes it as the `agent-plugins` target, beside each harness's own format:
+
+```sh
+mochila build my-plugin --target agent-plugins     # .mochila-out/agent-plugins/plugins/my-plugin/
+mochila import their-plugin --from agent-plugins   # and back
+```
+
+It holds less than the harnesses' own formats, so the build tells you what it left out:
+
+- Only skills and MCP servers. Sub-agents, commands and hooks have no place in it.
+- No way to refer to a key. An `env` value or header like `${GITHUB_TOKEN}` is dropped, and a server that needs one in its arguments or URL is left out.
+- A server's `command` is one program, by name or a file in the plugin, and its URL is `https` (or this machine).
+- No marketplace, so there is nothing to `mochila install`. Use a harness's own target for that.
+
+Mochila writes version 1.0.0 of the format and reads 1.0.0 and 1.1.0. 1.1.0 adds hooks, but a client has to refuse a version it doesn't know, and the ones we [checked](harness-research.md#agent-plugins-100-and-110-verified-2027-01-01) don't know 1.1.0 yet. A `native: { agent-plugins: {...} }` block adds manifest fields such as `homepage` and `extensions`.
 
 ### Dependencies
 

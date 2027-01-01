@@ -10,6 +10,7 @@ A plugin is the authoring unit: a directory with one `mochila.yaml` and the comp
                         +--> Claude plugin   (.claude-plugin/plugin.json + skills/ ...)
    plugin (mochila.yaml) --+--> Cursor plugin   (.cursor-plugin/plugin.json + ...)
                         +--> OpenCode layout (directory-convention, no manifest)
+                        +--> Agent Plugins   (plugin.json + skills/ + mcp.json, the shared format)
                         +--> ...
 ```
 

@@ -21,6 +21,7 @@ pub const TARGETS: &[&str] = &[
     "omp",
     "antigravity",
     "claude-desktop",
+    "agent-plugins",
 ];
 
 pub const COMPONENT_KINDS: &[&str] = &[

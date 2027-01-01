@@ -9,5 +9,6 @@ To set it up for someone: install it (`brew install michaelfromyeg/tap/mochila`)
 - [Getting started](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/getting-started.md)
 - [Import and apply](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/apply.md): keys, sign-ins, project scope, what apply never touches
 - [Where things go](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/where-things-go.md): every file, for every agent
+- [What Mochila still has to translate](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/format-gaps.md): where the agents' formats differ
 - [Authoring](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/authoring.md): the mochila.yaml format
 - [Every command](https://raw.githubusercontent.com/michaelfromyeg/mochila/main/docs/cli.md)

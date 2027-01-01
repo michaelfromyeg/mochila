@@ -10,12 +10,67 @@ exit 0
 |   copilot: 4 files (catalog at .mochila-out/copilot)
 |   opencode: 4 files (catalog at .mochila-out/opencode)
 |   antigravity: 5 files (catalog at .mochila-out/antigravity)
+|   agent-plugins: 4 files (catalog at .mochila-out/agent-plugins)
 |   zed: 1 files (catalog at .mochila-out/zed)
 |   gemini: 1 files (catalog at .mochila-out/gemini)
 |   amp: 1 files (catalog at .mochila-out/amp)
 |   aider: 1 files (catalog at .mochila-out/aider)
 -- stderr
 | ! codex: Codex CLI 0.99.0 is outside the verified range ">=0.121.0 <0.181.0" (detected). The emitted format may be stale -- check for a mochila update, or re-verify the adapter.
++ work/.mochila-out/agent-plugins/plugins/sample-plugin/mcp.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+|   "mcpServers": {
+|     "weather": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "@acme/weather-mcp@1.0.0"
+|       ]
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/sample-plugin/mcp/weather/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.acme/weather",
+|   "description": "Weather lookup MCP server: current conditions and forecasts.",
+|   "version": "1.0.0",
+|   "packages": [
+|     {
+|       "registryType": "npm",
+|       "identifier": "@acme/weather-mcp",
+|       "version": "1.0.0",
+|       "transport": { "type": "stdio" }
+|     }
+|   ]
+| }
++ work/.mochila-out/agent-plugins/plugins/sample-plugin/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "sample-plugin",
+|   "version": "0.1.0",
+|   "author": {
+|     "name": "Acme Tools",
+|     "email": "tools@acme.example"
+|   },
+|   "description": "A sample Mochila plugin with a code-review skill and a weather MCP server.",
+|   "license": "MIT"
+| }
++ work/.mochila-out/agent-plugins/plugins/sample-plugin/skills/code-review/SKILL.md
+| ---
+| name: code-review
+| description: Review a code diff for correctness bugs and suggest concrete, minimal fixes.
+| ---
+|
+| When asked to review code:
+|
+| 1. Read the diff or the files under review.
+| 2. Identify correctness issues -- logic errors, off-by-one, unhandled cases.
+| 3. Propose the smallest fix for each, with `file:line` references.
+|
+| Prefer a few high-confidence findings over a long list of speculative nits.
 + work/.mochila-out/aider/skills/code-review/SKILL.md
 | ---
 | name: code-review

@@ -4,4 +4,4 @@ $ mochila build plugin --no-harness-check
 exit 1
 -- stderr
 |
-| <SB>/work/plugin/skills/review/SKILL.md: line 5: mochila:only names "cluade", which isn't a harness (one of: claude, codex, cursor, copilot, opencode, zed, gemini, amp, aider, pi, omp, antigravity, claude-desktop)
+| <SB>/work/plugin/skills/review/SKILL.md: line 5: mochila:only names "cluade", which isn't a harness (one of: claude, codex, cursor, copilot, opencode, zed, gemini, amp, aider, pi, omp, antigravity, claude-desktop, agent-plugins)

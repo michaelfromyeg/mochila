@@ -198,6 +198,9 @@ fn import_plugin(dir: &str, opts: &ImportOptions) -> Result<Option<ImportResult>
             servers.push((name, cfg));
         }
     }
+    if servers.is_empty() {
+        crate::adapters::agent_plugins::import::add_portable_files(dir, namespace, &mut parts)?;
+    }
     for (server_name, cfg) in servers {
         let server = run_config_server(namespace, &server_name, &cfg);
         parts.add_mcp_server(&server_name, &server);

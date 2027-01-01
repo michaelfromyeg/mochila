@@ -1,6 +1,7 @@
 //! One adapter per harness. The registry below is the full set; core only sees the
 //! `HarnessAdapter` trait.
 
+pub mod agent_plugins;
 pub mod antigravity;
 pub mod claude;
 pub mod codex;
@@ -49,6 +50,7 @@ pub fn registry() -> Registry {
         Box::new(copilot::Copilot),
         Box::new(opencode::Opencode),
         Box::new(antigravity::Antigravity),
+        Box::new(agent_plugins::AgentPlugins),
     ];
     for (target, project_root, global_root) in generic {
         adapters.push(Box::new(generic::GenericSkills {

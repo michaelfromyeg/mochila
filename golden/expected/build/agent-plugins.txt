@@ -1,0 +1,73 @@
+# build/agent-plugins
+
+$ mochila build plugin --target agent-plugins --no-harness-check
+exit 0
+-- stdout
+| Built com.me/portable -> .mochila-out/
+|   agent-plugins: 8 files (catalog at .mochila-out/agent-plugins)
+-- stderr
+|   warn  components[2].mcp: description is very short; harnesses route on it -- make it specific
+|   warn  components[3].mcp: description is very short; harnesses route on it -- make it specific
+|   warn  components[4].mcp: description is very short; harnesses route on it -- make it specific
+|   warn  components[5].mcp: description is very short; harnesses route on it -- make it specific
+|   warn  agent-plugins: Agent Plugins 1.0.0 holds only skills and MCP servers; left out agent helper
+|   warn  agent-plugins: Agent Plugins can't refer to an environment variable; MCP server local goes without KEY
+|   warn  agent-plugins: Agent Plugins can't refer to an environment variable; MCP server github goes without Authorization
+|   warn  agent-plugins: left out MCP server shell: Agent Plugins runs a program by name or from the plugin's own files, and "node server.js" is neither
+|   warn  agent-plugins: left out MCP server plain: Agent Plugins needs an https URL, not http://example.com/mcp
++ work/.mochila-out/agent-plugins/plugins/portable/mcp.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+|   "mcpServers": {
+|     "local": {
+|       "type": "stdio",
+|       "command": "python3",
+|       "args": [
+|         "${PLUGIN_ROOT}/mcp/local/server.py"
+|       ],
+|       "env": {
+|         "DATA": "${PLUGIN_DATA}"
+|       }
+|     },
+|     "github": {
+|       "type": "streamable-http",
+|       "url": "https://api.githubcopilot.com/mcp/"
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/portable/mcp/github/server.json
+| { "name": "com.me/github", "description": "GitHub.", "version": "1.0.0", "remotes": [{ "type": "streamable-http", "url": "https://api.githubcopilot.com/mcp/", "headers": [{ "name": "Authorization", "value": "Bearer ${GITHUB_TOKEN}" }] }] }
+\ no newline at end
++ work/.mochila-out/agent-plugins/plugins/portable/mcp/local/server.json
+| { "name": "com.me/local", "description": "Local.", "version": "1.0.0", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/local/server.py"], "env": { "DATA": "${CLAUDE_PLUGIN_DATA}", "KEY": "${KEY}" } }
+\ no newline at end
++ work/.mochila-out/agent-plugins/plugins/portable/mcp/local/server.py
+| print('hi')
++ work/.mochila-out/agent-plugins/plugins/portable/mcp/plain/server.json
+| { "name": "com.me/plain", "description": "Plain.", "version": "1.0.0", "remotes": [{ "type": "streamable-http", "url": "http://example.com/mcp" }] }
+\ no newline at end
++ work/.mochila-out/agent-plugins/plugins/portable/mcp/shell/server.json
+| { "name": "com.me/shell", "description": "Shell.", "version": "1.0.0", "command": "node server.js" }
+\ no newline at end
++ work/.mochila-out/agent-plugins/plugins/portable/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "portable",
+|   "version": "1.0.0",
+|   "author": {
+|     "name": "Me",
+|     "email": "me@example.com"
+|   },
+|   "description": "A plugin for every agent that reads Agent Plugins.",
+|   "license": "MIT",
+|   "homepage": "https://example.com",
+|   "keywords": [
+|     "demo"
+|   ]
+| }
++ work/.mochila-out/agent-plugins/plugins/portable/skills/hello/SKILL.md
+| ---
+| name: hello
+| description: Says hello to the user when they greet the agent.
+| ---
+| Say hello.

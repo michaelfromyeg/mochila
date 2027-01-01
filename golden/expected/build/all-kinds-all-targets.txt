@@ -10,12 +10,51 @@ exit 0
 |   copilot: 7 files (catalog at .mochila-out/copilot)
 |   opencode: 6 files (catalog at .mochila-out/opencode)
 |   antigravity: 8 files (catalog at .mochila-out/antigravity)
+|   agent-plugins: 4 files (catalog at .mochila-out/agent-plugins)
 |   zed: 1 files (catalog at .mochila-out/zed)
 |   gemini: 1 files (catalog at .mochila-out/gemini)
 |   amp: 1 files (catalog at .mochila-out/amp)
 |   aider: 1 files (catalog at .mochila-out/aider)
 -- stderr
 |   warn  codex: Codex plugins can't carry subagents; left out demo-agent (use `mochila apply` to add it to Codex's config)
+|   warn  agent-plugins: Agent Plugins 1.0.0 holds only skills and MCP servers; left out agent demo-agent, command demo-command, hook hooks/demo-hook.sh
++ work/.mochila-out/agent-plugins/plugins/all-kinds/mcp.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+|   "mcpServers": {
+|     "demo-mcp": {
+|       "type": "stdio",
+|       "command": "npx",
+|       "args": [
+|         "-y",
+|         "demo-mcp@1.0.0"
+|       ]
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/all-kinds/mcp/demo-mcp/server.json
+| {
+|   "name": "com.example/demo-mcp",
+|   "description": "A demo MCP server used to prove mcp evals run.",
+|   "version": "1.0.0",
+|   "packages": [{ "registryType": "npm", "identifier": "demo-mcp", "version": "1.0.0" }]
+| }
++ work/.mochila-out/agent-plugins/plugins/all-kinds/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "all-kinds",
+|   "version": "1.0.0",
+|   "author": {
+|     "name": "Test"
+|   },
+|   "description": "One component of every kind, each declaring an eval, to prove eval coverage."
+| }
++ work/.mochila-out/agent-plugins/plugins/all-kinds/skills/demo-skill/SKILL.md
+| ---
+| name: demo-skill
+| description: A demo skill used to prove that skill evals run end to end.
+| ---
+| When asked, reply with the word DEMO.
 + work/.mochila-out/aider/skills/demo-skill/SKILL.md
 | ---
 | name: demo-skill

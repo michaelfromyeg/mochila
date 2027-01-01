@@ -95,7 +95,8 @@
               "pi",
               "omp",
               "antigravity",
-              "claude-desktop"
+              "claude-desktop",
+              "agent-plugins"
             ]
           },
           "scope": {

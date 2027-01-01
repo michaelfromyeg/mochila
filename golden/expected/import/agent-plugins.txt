@@ -1,0 +1,527 @@
+# import/agent-plugins
+
+$ mochila import native --from agent-plugins --out imported
+exit 0
+-- stdout
+| Imported plugin "acme-tools" -> imported/mochila.yaml
+|   5 component file(s)
+|   next: mochila build imported
+-- stderr
+| ! hooks.json is not imported: Agent Plugins hooks read and answer in their own JSON, not Claude Code's
+| ! com.example.client/ holds one client's own files; not imported
++ work/imported/bin/srv
+| #!/bin/sh
++ work/imported/conf/a.json
+| {}
++ work/imported/mcp/api/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/api",
+|   "description": "Imported api MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Tenant",
+|           "value": "acme"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/imported/mcp/local/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/local",
+|   "description": "Imported local MCP server.",
+|   "version": "0.0.0",
+|   "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|   "args": [
+|     "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|     "--data",
+|     "${CLAUDE_PLUGIN_DATA}/db"
+|   ],
+|   "env": {
+|     "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|   }
+| }
++ work/imported/mochila.yaml
+| name: acme-tools
+| version: 2.0.0
+| owner:
+|   name: Acme
+|   namespace: com.imported
+| description: Acme.
+| components:
+|   - skill: skills/deploy
+|   - mcp: mcp/local
+|   - file: bin
+|   - file: conf
+|   - mcp: mcp/api
+| native:
+|   agent-plugins:
+|     license: MIT
+|     extensions:
+|       com.example.client:
+|         setting: true
++ work/imported/skills/deploy/SKILL.md
+| ---
+| name: deploy
+| description: Deploys the app when the user asks for a release.
+| ---
+| Deploy it.
+
+$ mochila build imported --target agent-plugins,claude --no-harness-check
+exit 0
+-- stdout
+| Built com.imported/acme-tools -> .mochila-out/
+|   agent-plugins: 7 files (catalog at .mochila-out/agent-plugins)
+|   claude: 7 files (catalog at .mochila-out/claude)
++ work/.mochila-out/agent-plugins/plugins/acme-tools/bin/srv
+| #!/bin/sh
++ work/.mochila-out/agent-plugins/plugins/acme-tools/conf/a.json
+| {}
++ work/.mochila-out/agent-plugins/plugins/acme-tools/mcp.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+|   "mcpServers": {
+|     "local": {
+|       "type": "stdio",
+|       "command": "./bin/srv",
+|       "args": [
+|         "${PLUGIN_ROOT}/conf/a.json",
+|         "--data",
+|         "${PLUGIN_DATA}/db"
+|       ],
+|       "env": {
+|         "HOME_DIR": "${PLUGIN_ROOT}/conf"
+|       }
+|     },
+|     "api": {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": {
+|         "X-Tenant": "acme"
+|       }
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/acme-tools/mcp/api/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/api",
+|   "description": "Imported api MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Tenant",
+|           "value": "acme"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/.mochila-out/agent-plugins/plugins/acme-tools/mcp/local/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/local",
+|   "description": "Imported local MCP server.",
+|   "version": "0.0.0",
+|   "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|   "args": [
+|     "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|     "--data",
+|     "${CLAUDE_PLUGIN_DATA}/db"
+|   ],
+|   "env": {
+|     "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/acme-tools/plugin.json
+| {
+|   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+|   "name": "acme-tools",
+|   "version": "2.0.0",
+|   "author": {
+|     "name": "Acme"
+|   },
+|   "description": "Acme.",
+|   "license": "MIT",
+|   "extensions": {
+|     "com.example.client": {
+|       "setting": true
+|     }
+|   }
+| }
++ work/.mochila-out/agent-plugins/plugins/acme-tools/skills/deploy/SKILL.md
+| ---
+| name: deploy
+| description: Deploys the app when the user asks for a release.
+| ---
+| Deploy it.
++ work/.mochila-out/claude/.claude-plugin/marketplace.json
+| {
+|   "name": "acme-tools",
+|   "owner": {
+|     "name": "Acme"
+|   },
+|   "plugins": [
+|     {
+|       "name": "acme-tools",
+|       "source": "./plugins/acme-tools",
+|       "description": "Acme.",
+|       "version": "2.0.0"
+|     }
+|   ],
+|   "description": "Acme."
+| }
++ work/.mochila-out/claude/plugins/acme-tools/.claude-plugin/plugin.json
+| {
+|   "name": "acme-tools",
+|   "version": "2.0.0",
+|   "author": {
+|     "name": "Acme"
+|   },
+|   "description": "Acme.",
+|   "mcpServers": {
+|     "local": {
+|       "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|       "args": [
+|         "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|         "--data",
+|         "${CLAUDE_PLUGIN_DATA}/db"
+|       ],
+|       "env": {
+|         "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|       }
+|     },
+|     "api": {
+|       "type": "http",
+|       "url": "https://x.example/mcp",
+|       "headers": {
+|         "X-Tenant": "acme"
+|       }
+|     }
+|   }
+| }
++ work/.mochila-out/claude/plugins/acme-tools/bin/srv
+| #!/bin/sh
++ work/.mochila-out/claude/plugins/acme-tools/conf/a.json
+| {}
++ work/.mochila-out/claude/plugins/acme-tools/mcp/api/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/api",
+|   "description": "Imported api MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Tenant",
+|           "value": "acme"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/.mochila-out/claude/plugins/acme-tools/mcp/local/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/local",
+|   "description": "Imported local MCP server.",
+|   "version": "0.0.0",
+|   "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|   "args": [
+|     "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|     "--data",
+|     "${CLAUDE_PLUGIN_DATA}/db"
+|   ],
+|   "env": {
+|     "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|   }
+| }
++ work/.mochila-out/claude/plugins/acme-tools/skills/deploy/SKILL.md
+| ---
+| name: deploy
+| description: Deploys the app when the user asks for a release.
+| ---
+| Deploy it.
+
+$ mochila import native --from codex --out from-codex
+exit 0
+-- stdout
+| Imported plugin "acme-tools" -> from-codex/mochila.yaml
+|   5 component file(s)
+|   next: mochila build from-codex
+-- stderr
+| ! hooks.json is not imported: Agent Plugins hooks read and answer in their own JSON, not Claude Code's
++ work/from-codex/bin/srv
+| #!/bin/sh
++ work/from-codex/conf/a.json
+| {}
++ work/from-codex/mcp/api/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/api",
+|   "description": "Imported api MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Tenant",
+|           "value": "acme"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-codex/mcp/local/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/local",
+|   "description": "Imported local MCP server.",
+|   "version": "0.0.0",
+|   "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|   "args": [
+|     "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|     "--data",
+|     "${CLAUDE_PLUGIN_DATA}/db"
+|   ],
+|   "env": {
+|     "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|   }
+| }
++ work/from-codex/mochila.yaml
+| name: acme-tools
+| version: 2.0.0
+| owner:
+|   name: Acme
+|   namespace: com.imported
+| description: Acme.
+| components:
+|   - skill: skills/deploy
+|   - mcp: mcp/local
+|   - file: bin
+|   - file: conf
+|   - mcp: mcp/api
++ work/from-codex/skills/deploy/SKILL.md
+| ---
+| name: deploy
+| description: Deploys the app when the user asks for a release.
+| ---
+| Deploy it.
+
+$ mochila import native --from cursor --out from-cursor
+exit 0
+-- stdout
+| Imported plugin "acme-tools" -> from-cursor/mochila.yaml
+|   5 component file(s)
+|   next: mochila build from-cursor
+-- stderr
+| ! hooks.json is not imported: Agent Plugins hooks read and answer in their own JSON, not Claude Code's
++ work/from-cursor/bin/srv
+| #!/bin/sh
++ work/from-cursor/conf/a.json
+| {}
++ work/from-cursor/mcp/api/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/api",
+|   "description": "Imported api MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Tenant",
+|           "value": "acme"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-cursor/mcp/local/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/local",
+|   "description": "Imported local MCP server.",
+|   "version": "0.0.0",
+|   "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|   "args": [
+|     "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|     "--data",
+|     "${CLAUDE_PLUGIN_DATA}/db"
+|   ],
+|   "env": {
+|     "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|   }
+| }
++ work/from-cursor/mochila.yaml
+| name: acme-tools
+| version: 2.0.0
+| owner:
+|   name: Acme
+|   namespace: com.imported
+| description: Acme.
+| components:
+|   - skill: skills/deploy
+|   - mcp: mcp/local
+|   - file: bin
+|   - file: conf
+|   - mcp: mcp/api
++ work/from-cursor/skills/deploy/SKILL.md
+| ---
+| name: deploy
+| description: Deploys the app when the user asks for a release.
+| ---
+| Deploy it.
+
+$ mochila import native --from copilot --out from-copilot
+exit 0
+-- stdout
+| Imported plugin "acme-tools" -> from-copilot/mochila.yaml
+|   5 component file(s)
+|   next: mochila build from-copilot
+-- stderr
+| ! hooks.json is not imported: Agent Plugins hooks read and answer in their own JSON, not Claude Code's
++ work/from-copilot/bin/srv
+| #!/bin/sh
++ work/from-copilot/conf/a.json
+| {}
++ work/from-copilot/mcp/api/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/api",
+|   "description": "Imported api MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Tenant",
+|           "value": "acme"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-copilot/mcp/local/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/local",
+|   "description": "Imported local MCP server.",
+|   "version": "0.0.0",
+|   "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|   "args": [
+|     "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|     "--data",
+|     "${CLAUDE_PLUGIN_DATA}/db"
+|   ],
+|   "env": {
+|     "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|   }
+| }
++ work/from-copilot/mochila.yaml
+| name: acme-tools
+| version: 2.0.0
+| owner:
+|   name: Acme
+|   namespace: com.imported
+| description: Acme.
+| components:
+|   - skill: skills/deploy
+|   - mcp: mcp/local
+|   - file: bin
+|   - file: conf
+|   - mcp: mcp/api
++ work/from-copilot/skills/deploy/SKILL.md
+| ---
+| name: deploy
+| description: Deploys the app when the user asks for a release.
+| ---
+| Deploy it.
+
+$ mochila import native --from claude --out from-claude
+exit 0
+-- stdout
+| Imported plugin "acme-tools" -> from-claude/mochila.yaml
+|   5 component file(s)
+|   next: mochila build from-claude
+-- stderr
+| ! the plugin's executables added to PATH (bin/) have no mochila equivalent; not imported
+| ! hooks.json is not imported: Agent Plugins hooks read and answer in their own JSON, not Claude Code's
++ work/from-claude/bin/srv
+| #!/bin/sh
++ work/from-claude/conf/a.json
+| {}
++ work/from-claude/mcp/api/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/api",
+|   "description": "Imported api MCP server.",
+|   "version": "0.0.0",
+|   "remotes": [
+|     {
+|       "type": "streamable-http",
+|       "url": "https://x.example/mcp",
+|       "headers": [
+|         {
+|           "name": "X-Tenant",
+|           "value": "acme"
+|         }
+|       ]
+|     }
+|   ]
+| }
++ work/from-claude/mcp/local/server.json
+| {
+|   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+|   "name": "com.imported/local",
+|   "description": "Imported local MCP server.",
+|   "version": "0.0.0",
+|   "command": "${CLAUDE_PLUGIN_ROOT}/bin/srv",
+|   "args": [
+|     "${CLAUDE_PLUGIN_ROOT}/conf/a.json",
+|     "--data",
+|     "${CLAUDE_PLUGIN_DATA}/db"
+|   ],
+|   "env": {
+|     "HOME_DIR": "${CLAUDE_PLUGIN_ROOT}/conf"
+|   }
+| }
++ work/from-claude/mochila.yaml
+| name: acme-tools
+| version: 2.0.0
+| owner:
+|   name: Acme
+|   namespace: com.imported
+| description: Acme.
+| components:
+|   - skill: skills/deploy
+|   - mcp: mcp/local
+|   - file: bin
+|   - file: conf
+|   - mcp: mcp/api
++ work/from-claude/skills/deploy/SKILL.md
+| ---
+| name: deploy
+| description: Deploys the app when the user asks for a release.
+| ---
+| Deploy it.

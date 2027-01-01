@@ -79,6 +79,7 @@ Already have a plugin for one of them? `mochila import` reads it, and `mochila b
 - [Getting started](docs/getting-started.md)
 - [Your setup in every agent](docs/apply.md): `import` and `apply`, keys, sign-ins, projects
 - [Where things go](docs/where-things-go.md): every file, for every agent
+- [What Mochila still has to translate](docs/format-gaps.md): where the agents' formats differ, and what would close each gap
 - [Authoring](docs/authoring.md): everything `mochila.yaml` can say
 - [Concepts](docs/concepts.md): plugins, marketplaces and how Mochila uses them
 - [What it's tested on](docs/tested.md): agent versions, real marketplaces, speed

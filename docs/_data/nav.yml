@@ -11,6 +11,7 @@
   pages:
     - { title: Every command, url: /cli.html }
     - { title: What it's tested on, url: /tested.html }
+    - { title: What Mochila still translates, url: /format-gaps.html }
     - { title: What each agent reads, url: /harness-research.html }
     - { title: Architecture, url: /architecture.html }
     - { title: Adding an agent, url: /writing-adapters.html }
